@@ -204,7 +204,9 @@ function loadPickupTilesToVram() {
   const pObj = getImagePixels(assets.pickupTileset);
   if (!pObj) return;
   LUCKY_DROPS.forEach((id, index) => {
-    const bytes = convert8x8To2bpp(pObj.pixels, pObj.width, (id % 32) * 8, (id >> 5) * 8, false);
+    // Los pickups se dibujan como sprites: el indice 0 es transparente y los
+    // tres tonos visibles deben ocupar los indices 1, 2 y 3.
+    const bytes = convert8x8To2bpp(pObj.pixels, pObj.width, (id % 32) * 8, (id >> 5) * 8, true);
     gbc.vram[1].set(bytes, (PICKUP_SPRITE_FIRST + index) * 16);
   });
 }
