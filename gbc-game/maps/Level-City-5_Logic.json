@@ -1,0 +1,1 @@
+{"start":null,"end":null,"spawners":[],"customSpawners":[],"transitions":[{"to":"Level-City-4","from":"4-5","rect":[8,105,4,38]},{"to":"Level-City-6","from":"5-6","rect":[240,105,4,39]},{"to":"Level-City-2","from":"2-5","rect":[80,8,80,6]},{"to":"Level-City-8","from":"5-8","rect":[104,240,40,6]}],"city":true,"cityChunk":5,"origin":[29,29]}

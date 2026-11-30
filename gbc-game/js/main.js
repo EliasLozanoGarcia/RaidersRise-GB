@@ -5,6 +5,10 @@ window.pauseSel = 0;
 
 function update() {
   if (screen !== "game") { updateMenu(); return; }
+  if (typeof mapTransition !== "undefined" && mapTransition) {
+    if (++mapTransition.age >= mapTransition.duration) mapTransition = null;
+    return;
+  }
   if (shop) { updateShop(); return; }
 
   const prAll = input.pressed[0] | input.pressed[1];
@@ -22,7 +26,8 @@ function update() {
       } else if (window.pauseSel === 1) {
         paused = false;
         resetGame(); // Reiniciar
-        players[1].active = multiplayer;
+        players[1].active = multiplayer &&
+          (typeof DEBUG_DISABLE_PLAYER_2 === "undefined" || !DEBUG_DISABLE_PLAYER_2);
       } else if (window.pauseSel === 2) {
         paused = false;
         resetGame();
@@ -55,7 +60,8 @@ function update() {
     return;
   }
 
-  if (multiplayer && !players[1].active && input.held[1]) {
+  if (multiplayer && (typeof DEBUG_DISABLE_PLAYER_2 === "undefined" || !DEBUG_DISABLE_PLAYER_2) &&
+      !players[1].active && input.held[1]) {
     const firstPlayer = players[0];
     const [joinX, joinY] = findFree(
       (firstPlayer.x >> 8) + 12,
@@ -90,6 +96,12 @@ function update() {
   updateInteractives();
   updateCoins();
   for (const p of players) updatePlayer(p);
+
+  if (multiplayer && typeof activeLevel !== "undefined" && activeLevel && activeLevel.city) {
+    const trigger = players.filter((p) => p.active && p.hp > 0)
+      .map(cityTransitionForPlayer).find(Boolean);
+    if (trigger && switchCityMap(trigger.to)) return;
+  }
 
   updateCamera(live);
 

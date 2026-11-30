@@ -86,7 +86,8 @@ window.DMGLoader = (function () {
         qrImage,
         shotSmallImage,
         shotBigImage,
-        reloadImage
+        reloadImage,
+        cityTileset
       ] = await Promise.all([
         loadImage("assets/tileset_GBC_Urban.png"),
         loadImage("assets/tileset_GBC_Desert.png"),
@@ -112,7 +113,8 @@ window.DMGLoader = (function () {
         // Sprites de disparo: si faltan, el juego dibuja las balas como cuadrados (no es fatal).
         loadImage("assets/disparo_Small.png").catch(() => null), // Kurt
         loadImage("assets/disparo_Big.png").catch(() => null),   // Kathy
-        loadImage("assets/Reload.png")
+        loadImage("assets/Reload.png"),
+        loadImage("assets/tileset_City.png")
       ]);
 
       // Carga correlativa de todos los niveles Level0-N y Level1-N que haya en maps/
@@ -162,6 +164,27 @@ window.DMGLoader = (function () {
         }
       }
 
+      // La ciudad se genera desde tools/split_city_map.py y se carga como una
+      // familia independiente para que sus nueve trozos puedan enlazarse.
+      for (let i = 1; i <= 9; i++) {
+        const mapName = `Level-City-${i}`;
+        let fondo;
+        try {
+          fondo = await loadMapCSV(`maps/${mapName}_Fondo.csv`);
+        } catch (error) {
+          if (error.notFound) break;
+          throw error;
+        }
+        const items = await loadMapCSV(`maps/${mapName}_Items.csv`);
+        if (fondo.w !== items.w || fondo.h !== items.h)
+          throw new Error(`${mapName}: dimensiones distintas entre Fondo e Items`);
+        let logic = null;
+        const logicRes = await fetch(`maps/${mapName}_Logic.json`);
+        if (logicRes.ok) logic = await logicRes.json();
+        levels.push({ w: fondo.w, h: fondo.h, fondo: fondo.data, fondoAttrs: fondo.attrs,
+          items: items.data, itemsAttrs: items.attrs, logic, city: true });
+      }
+
       if (levels.length === 0) {
         throw new Error("No se encontró ningún nivel (ej: maps/Level0-1_Fondo.csv o maps/Level1-1_Fondo.csv)");
       }
@@ -169,6 +192,7 @@ window.DMGLoader = (function () {
       return {
         tilesetImage,
         biomeTilesets: [tilesetImage, desertTileset, snowTileset],
+        cityTileset,
         urbanTransparentTileset,
         playerImage,
         kurtImage,

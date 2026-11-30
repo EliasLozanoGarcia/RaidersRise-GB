@@ -11,6 +11,7 @@ let spawnPoints = [];
 let teleportEffects = [];
 let specialExplosions = [];
 let enemyDeathEffects = [];
+let mapTransition = null;
 const blasts = new Map();
 
 function overlap(ax, ay, a, bx, by, b) {

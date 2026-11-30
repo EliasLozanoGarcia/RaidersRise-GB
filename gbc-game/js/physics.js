@@ -1,6 +1,7 @@
 "use strict";
 /* Movimiento con colisiones (tryMove, nudge, findFree...). */
 function getTileCollision(tileId) {
+  if (typeof activeLevel !== "undefined" && activeLevel && activeLevel.city) return 0;
   if (tileId < 0) return 0;
   if (COL_TOTAL.has(tileId) || COL_TOTAL_T.has(tileId) || COL_TOTAL_R.has(tileId) || COL_TOTAL_D.has(tileId) || COL_TOTAL_L.has(tileId)) return 2; // Total
   if (COL_MEDIA.has(tileId) || COL_MEDIA_T.has(tileId) || COL_MEDIA_R.has(tileId) || COL_MEDIA_D.has(tileId) || COL_MEDIA_L.has(tileId)) return 1; // Media (permite balas y enemigos voladores)

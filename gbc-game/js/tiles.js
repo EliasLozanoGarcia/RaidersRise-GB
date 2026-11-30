@@ -83,6 +83,7 @@ const URBAN_FLOOR_COMPOSITE_TILES = new Set([70, 71, 72]);
 const floorCompositeTiles = () => assets.tilesetImage === assets.biomeTilesets[0]
   ? URBAN_FLOOR_COMPOSITE_TILES : FLOOR_COMPOSITE_TILES;
 const isFloorCompositeTile = (id) => floorCompositeTiles().has(id);
+const cityMapActive = () => typeof activeLevel !== "undefined" && activeLevel && activeLevel.city;
 const compSlot = new Map(), compFree = [], coinAnim = new Map(), transparentTiles = new Set();
 const compTiles = [];
 let compCtx = null;
@@ -162,10 +163,10 @@ function scanTilesetTransparency() {
   transparentTilesetImage = cv;
 }
 
-const needsComposite = (id) => id >= 0 && compCtx !== null &&
+const needsComposite = (id) => !cityMapActive() && id >= 0 && compCtx !== null &&
   (transparentTiles.has(id) || id === ALERT_CHEST || id === ALERT_CRYSTAL[0] || id === ALERT_CRYSTAL[1]);
 
-const fondoClear = (idx) => compCtx !== null && fondoLayer[idx] >= 0 && transparentTiles.has(fondoLayer[idx]);
+const fondoClear = (idx) => !cityMapActive() && compCtx !== null && fondoLayer[idx] >= 0 && transparentTiles.has(fondoLayer[idx]);
 
 // Suelo opaco que hay detras de un tile de fondo transparente: el mas frecuente entre sus vecinos.
 function baseFloor(idx) {

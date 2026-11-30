@@ -845,10 +845,35 @@ function render() {
 
   if (hasGBCPPU()) {
     renderGBC();
+    drawCityTransition(gbc.ctx);
     return;
   }
 
   renderFallback(ctx);
+  drawCityTransition(ctx);
+}
+
+function drawCityTransition(ctx) {
+  if (typeof mapTransition === "undefined" || !mapTransition) return;
+  const progress = Math.min(1, mapTransition.age / mapTransition.duration);
+  // Guardamos el frame del mapa nuevo y desplazamos ambas escenas en sentidos
+  // opuestos. Asi la transicion es un scroll visible, no un simple fundido o
+  // un salto entre camaras.
+  if (!mapTransition.frameSnapshot) {
+    mapTransition.frameSnapshot = document.createElement("canvas");
+    mapTransition.frameSnapshot.width = GBC_W;
+    mapTransition.frameSnapshot.height = GBC_H;
+    mapTransition.frameSnapshot.getContext("2d").drawImage(ctx.canvas, 0, 0);
+  }
+  const oldX = -mapTransition.dx * Math.round(progress * GBC_W);
+  const oldY = -mapTransition.dy * Math.round(progress * VIEW_H);
+  const newX = mapTransition.dx * Math.round((1 - progress) * GBC_W);
+  const newY = mapTransition.dy * Math.round((1 - progress) * VIEW_H);
+  ctx.save();
+  ctx.clearRect(0, 0, GBC_W, VIEW_H);
+  ctx.drawImage(mapTransition.snapshot, oldX, oldY);
+  ctx.drawImage(mapTransition.frameSnapshot, newX, newY);
+  ctx.restore();
 }
 
 function renderGBC() {

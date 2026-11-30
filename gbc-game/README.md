@@ -232,6 +232,13 @@ los numeros de Tiled 153–156 (IDs internos 152–155).
 - Los niveles activos están en `maps/Level0-*` y `maps/Level1-*`. Cada nivel
   puede contener sus capas `Fondo`, `Items` y su archivo `Logic.json`; se
   exportan desde Tiled con `tools/export_all_maps.py`.
+- La ciudad multijugador parte de `maps/Level-City.tmx`. Ejecuta
+  `python tools/split_city_map.py` después de cada cambio: el generador compara
+  un hash del TMX y solo regenera cuando hace falta. Produce nueve mapas de
+  32×32 con tres tiles de solape y conserva las zonas `1-2`, `2-3`, etc. como
+  transiciones. Durante una transición el mapa nuevo entra deslizándose sobre
+  el anterior; la ciudad no aplica las tablas de colisiones hasta que se
+  definan en el TMX.
 - `tools/convert_splash.py` convierte `assets/Splash_Screen.png` en
   `assets/splash_tiles.png` (191 tiles únicos) y `maps/splash.json` (mapa de tiles);
   borra las opciones originales para dibujar las opciones interactivas con la fuente.

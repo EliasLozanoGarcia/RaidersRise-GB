@@ -5,6 +5,8 @@
 let screen = "splash";
 let menuSel = 0, rosterSel = 0, setSel = 0;
 let multiplayer = false, aboutScroll = 0;
+// Pruebas del mapa City: mantiene el modo multijugador, pero oculta/desactiva J2.
+const DEBUG_DISABLE_PLAYER_2 = typeof window !== "undefined";
 const pick = { cur: [0, 1], ready: [false, false], joined: [true, false] };
 const SPLASH_OPTIONS = ["Single Player", "Multiplayer", "Raiders", "About"];
 const ABOUT_TEXT = "Raiders Rise ©2026 Penguin Armada S.L. Raiders Rise and the Raiders Rise logo are trademarks and/or registered trademarks of Penguin Armada S.L. Penguin Armada and the Penguin Armada logo are trademarks and/or registered trademarks of Penguin Armada S.L.";
@@ -37,7 +39,7 @@ const ROSTER_PORTRAITS = [
 function openSelect() {
   screen = "select";
   pick.ready = [false, false];
-  pick.joined = [true, multiplayer];
+  pick.joined = [true, multiplayer && !DEBUG_DISABLE_PLAYER_2];
   pick.cur = [chars[0], chars[1]];
 }
 function openRaiders() { screen = "raiders"; }
@@ -106,7 +108,7 @@ function updateMenu() {
     const p2 = pick.joined[1];
     screen = "game";
     resetGame();
-    players[1].active = p2;
+    players[1].active = p2 && !DEBUG_DISABLE_PLAYER_2;
   }
 }
 
