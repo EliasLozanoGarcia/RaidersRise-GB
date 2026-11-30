@@ -215,6 +215,7 @@ function drawItemInto(c, id, attr, x, y, image = assets.tilesetImage) {
 
 // Busca el tile pregenerado de suelo + item; dy desplaza el item un pixel.
 function setComposite(idx, dy, noItem = false) {
+  if (cityMapActive()) return true;
   let slot = compSlot.get(idx);
   if (slot === undefined) {
     if (!compFree.length) return false;
@@ -292,6 +293,19 @@ function pickCoinCell(idx) {
 // Una moneda cae: primero el tile con la moneda 1 px arriba (0,1 s) y despues en su sitio.
 // Con mas de 2 monedas a la vez se sueltan en grupos de 1-3 separados por 1-2 frames.
 function spawnCoins(cells) {
+  // City no usa tiles compuestos: crear la moneda directamente evita entrar
+  // en el atlas de composites al matar enemigos con recompensa.
+  if (cityMapActive()) {
+    for (const cell of cells) {
+      const idx = pickCoinCell(cell);
+      if (idx < 0) continue;
+      itemsLayer[idx] = COIN_TILE;
+      itemsAttrs[idx] = rnd(2) ? 0x20 : 0;
+      syncMapCell(idx);
+      coinAnim.set(idx, { delay: 0, fall: false, t: 0 });
+    }
+    return;
+  }
   let delay = 0;
   for (let i = 0; i < cells.length;) {
     const n = cells.length > 2 ? 1 + rnd(3) : cells.length;

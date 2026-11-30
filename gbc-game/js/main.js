@@ -145,6 +145,12 @@ function updateCamera(live) {
 // Proyectiles: movimiento, impacto en enemigos, paredes y objetos.
 function updateBullets() {
   for (const b of bullets) {
+    // Una bala siempre debe tener una vida finita, incluso en mapas sin
+    // colisiones. Evita que un proyectil mal formado bloquee el bucle del juego.
+    if (!Number.isFinite(b.life) || (!b.linger && !Number.isFinite(b.vx + b.vy))) {
+      b.dead = true;
+      continue;
+    }
     if (b.linger !== undefined) {
       if (--b.linger <= 0) b.dead = true;
       continue;

@@ -26,6 +26,7 @@ const CFG = {
   barrierHp: 1, // impactos por estado de dano de las barreras (3 estados: 19/20 -> 21/22 -> 23/24 -> destruida)
   bulletSpeed: 3 * 256,
   bulletRange: 88,
+  maxActiveBullets: 64,
   bulletGroundOffset: 6,
   bulletHitPad: 2,       // px a cada lado de la bala al impactar enemigos/objetos (caja de 2*pad+1 px, no un punto)
   bulletLinger: 4, // frames que permanece inmovil al chocar antes de desaparecer

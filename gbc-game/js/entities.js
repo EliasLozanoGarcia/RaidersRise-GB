@@ -475,6 +475,7 @@ function updatePlayer(p) {
         shot.linger = CFG.bulletLinger + 1;
       }
       bullets.push(shot);
+      if (bullets.length > CFG.maxActiveBullets) bullets.splice(0, bullets.length - CFG.maxActiveBullets);
       p.cd = fireDelay(p);
       if (!gun || stats.shots % 3 === 0) sfx("shot");
       stats.shots++;
