@@ -418,7 +418,10 @@ function drawSpecialTile(ctx, cell, id, attr, hit = false, hitImage = null, floo
 }
 
 // ------------------------------------------------------------ HUD (3 tiles de alto, parte inferior)
-const GLYPH_COIN = PICKUP.coin, GLYPH_DIGIT0 = 127; // digitos: 128-136 = 1-9, 137 = 0
+// Numeracion indicada en Tiled: moneda 186, corazon 185, mana 187, cristal 188.
+// El codigo usa ids internos desplazados una posicion.
+const HUD_GLYPHS = { heart: 184, coin: 185, mana: 186, crystal: 187 };
+const GLYPH_COIN = HUD_GLYPHS.coin, GLYPH_DIGIT0 = 127; // digitos: 128-136 = 1-9, 137 = 0
 
 // Texto: los glifos de la fuente 8x8 se componen en 32 tiles libres del banco 1.
 const FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,ñ";
@@ -432,6 +435,7 @@ const TEXT_TILES = TEXT_IDS.length, SPACE_W = 3;
 const TEXT_SLOT = new Map(TEXT_IDS.map((id, i) => [id, i]));
 const fontGlyphs = {};
 let tileBufCtx = null, lastText = null;
+let textFrameCache = new Map(), textSlotCursor = 0;
 
 function initText() {
   // Buffer de texto: solo la fila de texto del tileset; el tileset original no se toca (los mapas se dibujan desde la imagen).
@@ -479,6 +483,37 @@ function drawText(ctx, str, x, y) {
   const s = textNorm(str);
   const w = textWidth(s);
   if (!w || !tileBufCtx) return;
+
+  // En el PPU cada texto necesita conservar sus propios tiles. Antes todos
+  // apuntaban a TEXT_IDS[0..n], por lo que la ultima cadena dibujada sustituia
+  // visualmente todas las anteriores del menu de pausa.
+  if (screen === "game" && hasGBCPPU()) {
+    let base = textFrameCache.get(s);
+    const tiles = Math.min(TEXT_TILES, Math.ceil(w / 8));
+    if (base === undefined && textSlotCursor + tiles <= TEXT_TILES) {
+      base = textSlotCursor;
+      textSlotCursor += tiles;
+      textFrameCache.set(s, base);
+      tileBufCtx.clearRect(0, 0, TEXT_TILES * 8, 8);
+      let pen = 0;
+      for (const ch of s) {
+        const g = fontGlyphs[ch];
+        if (g && g.w) tileBufCtx.drawImage(assets.fontTinted, g.sx, g.sy, g.w, 8, pen, 0, g.w, 8);
+        pen += g ? g.w + 1 : SPACE_W + 1;
+        if (pen >= TEXT_TILES * 8) break;
+      }
+      for (let i = 0; i < tiles; i++) {
+        const id = TEXT_IDS[base + i];
+        TEXT_SLOT.set(id, base + i);
+        gbc.vram[1].set(convert8x8To2bpp(tileBufCtx.getImageData(i * 8, 0, 8, 8).data, 8, 0, 0, "text"), id * 16);
+      }
+    }
+    if (base !== undefined) {
+      for (let i = 0; i < tiles; i++) drawGlyph(ctx, TEXT_IDS[base + i], x + i * 8, y);
+    }
+    return;
+  }
+
   if (s !== lastText) {
     tileBufCtx.clearRect(0, 0, TEXT_TILES * 8, 8);
     let pen = 0;
@@ -511,7 +546,7 @@ function drawShop(ctx) {
   ctx.fillStyle = "#0f380f";
   ctx.fillRect(0, 0, GBC_W, GBC_H);
   const center = (str, y) => drawTextCentered(ctx, str, y);
-  center("LEVEL WIN", 6);
+  center(shopSource === "pause" ? "UPGRADES" : "LEVEL WIN", 6);
   drawGlyph(ctx, GLYPH_COIN, 56, 20);
   drawText(ctx, String(totalCoins()), 64, 20);
   const coins = totalCoins();
@@ -558,7 +593,7 @@ function drawGameOver(ctx) {
     if (!p.active) return;
     drawGlyph(ctx, GLYPH_COIN, 24 + i * 56, y + 2);
     drawText(ctx, String(p.coins), 32 + i * 56, y + 2);
-    drawGlyph(ctx, PICKUP.crystal, 56 + i * 56 - (i ? 8 : 0), y + 2);
+    drawGlyph(ctx, HUD_GLYPHS.crystal, 56 + i * 56 - (i ? 8 : 0), y + 2);
     drawText(ctx, String(p.crystals), 64 + i * 56 - (i ? 8 : 0), y + 2);
   });
   ["NUEVA PARTIDA", "MENU PRINCIPAL"].forEach((label, i) => {
@@ -597,12 +632,14 @@ function drawGlyph(ctx, id, x, y) {
 let hudBarHalf, hudBarFull, hudBarEndHalf, hudBarLoopHalf, hudBarLoopFull, hudTop;
 const HUD_VRAM_FIRST = 96;
 const HUD_TILE_IDS = [80, 81, 103, 104, 105, 119, 120,
-  ...Array.from({ length: 26 }, (_, i) => 125 + i), 152, 153, 154, 155];
+  ...Array.from({ length: 26 }, (_, i) => 125 + i),
+  HUD_GLYPHS.heart, HUD_GLYPHS.coin, HUD_GLYPHS.mana, HUD_GLYPHS.crystal];
 const HUD_TILES = new Map(HUD_TILE_IDS.map((id, i) => [id, HUD_VRAM_FIRST + i]));
 const HUD_IMAGE_TILES = new Map();
 
 function hudTileId(id) {
-  const tile = HUD_TILES.get(id);
+  const legacy = { 152: HUD_GLYPHS.heart, 153: HUD_GLYPHS.coin, 154: HUD_GLYPHS.mana, 155: HUD_GLYPHS.crystal };
+  const tile = HUD_TILES.get(legacy[id] ?? id);
   if (tile === undefined) throw new Error(`Tile ${id} no reservado para el HUD`);
   return tile;
 }
@@ -676,7 +713,7 @@ function initHud() {
 }
 
 function drawHudImage(ctx, image, sx, sy, x, y, attr = 0) {
-  if (hasGBCPPU() && gbc.mapTile) {
+  if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
     const tileId = HUD_IMAGE_TILES.get(image);
     if (tileId === undefined) throw new Error("Imagen del HUD no reservada en VRAM");
     const c = x >> 3, r = (y - VIEW_H) >> 3;
@@ -763,13 +800,13 @@ function drawHud(ctx) {
   const active = players.filter((p) => p.active);
   if (!active.length) return;
   const p = active[Math.floor(frame / 180) % active.length];
-  drawGlyph(ctx, PICKUP.heart, 8, top + 8);
+  drawGlyph(ctx, HUD_GLYPHS.heart, 8, top + 8);
   drawHudNumber(ctx, p.hp, 16, top + 8, 8);
-  drawGlyph(ctx, PICKUP.mana, 32, top + 8);
+  drawGlyph(ctx, HUD_GLYPHS.mana, 32, top + 8);
   drawHudNumber(ctx, p.coins, 96, top + 8, 16);
-  drawGlyph(ctx, PICKUP.coin, 112, top + 8);
+  drawGlyph(ctx, HUD_GLYPHS.coin, 112, top + 8);
   drawHudNumber(ctx, p.crystals, 128, top + 8, 16);
-  drawGlyph(ctx, PICKUP.crystal, 144, top + 8);
+  drawGlyph(ctx, HUD_GLYPHS.crystal, 144, top + 8);
   if (active.length > 1) drawHudNumber(ctx, p.id + 1, 120, top + 8, 8);
 
   const halves = Math.floor(Math.max(0, Math.min(CFG.specialCharge, p.mana)) * 12 / CFG.specialCharge);
@@ -835,7 +872,8 @@ function render() {
       ctx.clearRect(0, 0, GBC_W, GBC_H);
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, GBC_W, GBC_H);
-      const draw = { splash: drawSplash, raiders: drawRoster, sheet: drawSheet, settings: drawSettings, about: drawAbout }[screen] || drawSelect;
+      const draw = { splash: drawSplash, raiders: drawRoster, sheet: drawSheet, settings: drawSettings, about: drawAbout,
+        cinematic: drawCinematic }[screen] || drawSelect;
       draw(ctx);
     }
     const infoEl = document.getElementById("info");
@@ -879,6 +917,9 @@ function drawCityTransition(ctx) {
 }
 
 function renderGBC() {
+  textFrameCache = new Map();
+  textSlotCursor = 0;
+  TEXT_SLOT.clear();
   setupGBCPalettes();
   ensureTilesetLoaded();
   initFixedSpritesVram();
@@ -933,7 +974,8 @@ function renderGBC() {
       } else if (compSlot.has(idx) && !isFlashed) {
         tid = 160 + compSlot.get(idx);
         attr = compTiles[compSlot.get(idx)].flip;
-      } else if (itemsLayer[idx] >= 0 && !coinWaiting(idx) && !LUCKY_DROPS.includes(itemsLayer[idx])) {
+      } else if (itemsLayer[idx] >= 0 && !coinWaiting(idx) &&
+        (itemsLayer[idx] === PICKUP.coin || !LUCKY_DROPS.includes(itemsLayer[idx]))) {
         tid = itemsLayer[idx];
         attr = itemsAttrs[idx] || 0;
       } else {
@@ -1049,7 +1091,7 @@ function renderGBC() {
   for (let ty = Math.max(0, (cam.y >> 3) - 1); ty <= Math.min(MAP_H - 1, ((cam.y + VIEW_H) >> 3) + 1); ty++) {
     for (let tx = Math.max(0, (cam.x >> 3) - 1); tx <= Math.min(MAP_W - 1, ((cam.x + GBC_W) >> 3) + 1); tx++) {
       const idx = ty * MAP_W + tx;
-      const pickup = LUCKY_DROPS.indexOf(itemsLayer[idx]);
+      const pickup = itemsLayer[idx] === PICKUP.coin ? -1 : LUCKY_DROPS.indexOf(itemsLayer[idx]);
       if (pickup < 0 || coinWaiting(idx) || oamIdx >= 40) continue;
       const coin = coinAnim.get(idx);
       const px = tx * 8 - cam.x + shakeX;
@@ -1074,16 +1116,26 @@ function renderGBC() {
     }
     const rank = (e) => (e.hid >= 2 ? 0 : e.hid === 1 ? 1 : 2);
     cand.sort((a, b) => rank(a) - rank(b) || a.dist - b.dist);
+    // El límite de 10 sprites por línea cuenta también jugadores, balas,
+    // pickups y efectos que ya se han escrito en OAM. Antes el culling de
+    // enemigos empezaba cada frame con lineCount=0 y aceptaba enemigos que
+    // luego hacían superar el límite real del PPU.
     const lineCount = new Map();
-    let spriteCount = CFG.maxSprites - Math.min(CFG.maxSprites, oamIdx);
+    const addLineUsage = (top, height, amount) => {
+      const first = Math.max(0, top), last = Math.min(VIEW_H, top + height);
+      for (let ly = first; ly < last; ly++) lineCount.set(ly, (lineCount.get(ly) || 0) + amount);
+    };
+    for (let i = 0; i < oamIdx; i++) addLineUsage(gbc.oam[i * 4] - 16, 8, 1);
+    let spriteCount = oamIdx;
     for (const e of cand) {
       const py = enemySpriteY(e);
       const cells = e.size >> 3;
       let ok = spriteCount + cells * cells <= CFG.maxSprites;
-      for (let r = 0; r < cells && ok; r++) ok = (lineCount.get((py >> 3) + r) || 0) + cells <= CFG.maxSpritesPerLine;
+      for (let ly = Math.max(0, py); ly < Math.min(VIEW_H, py + e.size) && ok; ly++)
+        ok = (lineCount.get(ly) || 0) + cells <= CFG.maxSpritesPerLine;
       if (ok) {
         spriteCount += cells * cells;
-        for (let r = 0; r < cells; r++) lineCount.set((py >> 3) + r, (lineCount.get((py >> 3) + r) || 0) + cells);
+        addLineUsage(py, e.size, cells);
         e.vis = true;
         e.hid = 0;
       } else {
@@ -1177,7 +1229,7 @@ function renderGBC() {
     gbc.mapTile[1].fill(49);
     gbc.mapAttr[1].fill(2);
     drawTextCentered(gbc.ctx, "PAUSA", 28);
-    ["CONTINUAR", "REINICIAR", "SALIR"].forEach((label, i) => {
+    ["CONTINUAR", "UPGRADES", "REINICIAR", "SALIR"].forEach((label, i) => {
       const lx = (GBC_W - textWidth(label)) >> 1;
       const ly = 54 + i * 14;
       drawText(gbc.ctx, label, lx, ly);
@@ -1251,14 +1303,20 @@ function renderFallback(ctx) {
   for (let ty = firstTileY; ty <= lastTileY; ty++) {
     for (let tx = firstTileX; tx <= lastTileX; tx++) {
       const idx = ty * MAP_W + tx;
-      if (itemsLayer[idx] < 0 || coinWaiting(idx) || LUCKY_DROPS.includes(itemsLayer[idx])) continue;
+      if (itemsLayer[idx] < 0 || coinWaiting(idx) ||
+          (LUCKY_DROPS.includes(itemsLayer[idx]) && itemsLayer[idx] !== PICKUP.coin)) continue;
       const hasOffX = tileOffX.has(idx);
       const slot = compSlot.get(idx);
       if (slot !== undefined && !flashed(idx) && !tileOffY.has(idx) && !hasOffX) continue;
-      for (const [part, flags] of itemTileParts(itemsLayer[idx], itemsAttrs[idx]))
-        drawMapTile(ctx, tx, ty, part, flags, flashed(idx), tileOffY.get(idx) || 0,
-          hasOffX ? tileOffX.get(idx) : 0,
-          hitCells.has(idx) ? hitImages.luckyTileset : null);
+      if (itemsLayer[idx] === PICKUP.coin) {
+        drawMapTile(ctx, tx, ty, PICKUP.coin, itemsAttrs[idx], flashed(idx), tileOffY.get(idx) || 0,
+          hasOffX ? tileOffX.get(idx) : 0, null, assets.tilesetImage);
+      } else {
+        for (const [part, flags] of itemTileParts(itemsLayer[idx], itemsAttrs[idx]))
+          drawMapTile(ctx, tx, ty, part, flags, flashed(idx), tileOffY.get(idx) || 0,
+            hasOffX ? tileOffX.get(idx) : 0,
+            hitCells.has(idx) ? hitImages.luckyTileset : null);
+      }
     }
   }
 
@@ -1286,7 +1344,7 @@ function renderFallback(ctx) {
   for (let ty = firstTileY; ty <= lastTileY; ty++) {
     for (let tx = firstTileX; tx <= lastTileX; tx++) {
       const idx = ty * MAP_W + tx, id = itemsLayer[idx];
-      if (!LUCKY_DROPS.includes(id) || coinWaiting(idx)) continue;
+      if (id === PICKUP.coin || !LUCKY_DROPS.includes(id) || coinWaiting(idx)) continue;
       const coin = coinAnim.get(idx);
       const dy = (tileOffY.get(idx) || 0) - (coin && coin.fall ? 1 : 0);
       drawMapTile(ctx, tx, ty, id, itemsAttrs[idx], false, dy, tileOffX.get(idx) || 0,
@@ -1446,7 +1504,7 @@ function renderFallback(ctx) {
     ctx.fillStyle = "rgba(15,56,15,0.85)";
     ctx.fillRect(0, 0, GBC_W, VIEW_H);
     drawTextCentered(ctx, "PAUSA", 28);
-    ["CONTINUAR", "REINICIAR", "SALIR"].forEach((label, i) => {
+    ["CONTINUAR", "UPGRADES", "REINICIAR", "SALIR"].forEach((label, i) => {
       const lx = (GBC_W - textWidth(label)) >> 1;
       const ly = 54 + i * 14;
       drawText(ctx, label, lx, ly);

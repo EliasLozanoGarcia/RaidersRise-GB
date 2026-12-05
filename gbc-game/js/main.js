@@ -4,6 +4,7 @@
 window.pauseSel = 0;
 
 function update() {
+  if (screen === "cinematic") { updateCinematic(); return; }
   if (screen !== "game") { updateMenu(); return; }
   if (typeof mapTransition !== "undefined" && mapTransition) {
     if (++mapTransition.age >= mapTransition.duration) mapTransition = null;
@@ -18,17 +19,19 @@ function update() {
     return;
   }
   if (paused) {
-    if (prAll & BTN.UP) window.pauseSel = (window.pauseSel + 2) % 3;
-    if (prAll & BTN.DOWN) window.pauseSel = (window.pauseSel + 1) % 3;
+    if (prAll & BTN.UP) window.pauseSel = (window.pauseSel + 3) % 4;
+    if (prAll & BTN.DOWN) window.pauseSel = (window.pauseSel + 1) % 4;
     if (prAll & (BTN.A | BTN.START)) {
       if (window.pauseSel === 0) {
         paused = false; // Continuar
       } else if (window.pauseSel === 1) {
+        openShop("pause");
+      } else if (window.pauseSel === 2) {
         paused = false;
-        resetGame(); // Reiniciar
+        resetGame(false, true); // Reiniciar el nivel sin consolidar compras de este intento
         players[1].active = multiplayer &&
           (typeof DEBUG_DISABLE_PLAYER_2 === "undefined" || !DEBUG_DISABLE_PLAYER_2);
-      } else if (window.pauseSel === 2) {
+      } else if (window.pauseSel === 3) {
         paused = false;
         resetGame();
         openSelect(); // Salir al menú
@@ -51,12 +54,36 @@ function update() {
   const end = levelLogic && levelLogic.end;
 
   // Llegada a la zona END: todos los jugadores vivos dentro.
-  if (end && live.length && live.every((p) => {
+  const storyActive = typeof storyModeActive === "function" && storyModeActive();
+  const missionComplete = !storyActive ||
+    (typeof storyObjectiveComplete === "function" && storyObjectiveComplete());
+  if (missionComplete &&
+      end && live.length && live.every((p) => {
     const cx = (p.x >> 8) + 8, cy = (p.y >> 8) + 8;
     return cx >= end[0] && cx < end[0] + end[2] && cy >= end[1] && cy < end[1] + end[3];
   })) {
+    if (typeof storyModeActive === "function" && storyModeActive() &&
+        typeof storyObjectiveComplete === "function" && !storyObjectiveComplete()) return;
     sfx("open");
-    openShop("win");
+    if (typeof storyModeActive === "function" && storyModeActive()) {
+      commitStoryLevel();
+      if (storyCampaignComplete()) {
+        gameOver = true;
+        goSel = 0;
+      } else {
+        const savedResources = players.map((p) => ({
+          coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades, active: p.active,
+        }));
+        level++;
+        resetGame(true);
+        players.forEach((p, i) => Object.assign(p, savedResources[i] || {}));
+        if (typeof captureLevelStartResources === "function") captureLevelStartResources();
+        if (typeof startCinematic === "function" && typeof storyLevelDefinition === "function") {
+          const intro = storyLevelDefinition(level).intro;
+          if (intro) startCinematic(intro);
+        }
+      }
+    } else openShop("win");
     return;
   }
 

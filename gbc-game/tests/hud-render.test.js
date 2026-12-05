@@ -93,7 +93,7 @@ test("el panel sigue el mockup y alterna jugadores sin cambiar sus datos", () =>
   assert.equal(run("calls.filter(c => c.kind === 'bar' && c.image === 'top').length"), 18);
   assert.equal(run("[80,81,103,104,105,119,120,125,126,127].every(id => calls.some(c => c.kind === 'tile' && c.id === id))"), true);
   assert.equal(run("calls.some(c => c.kind === 'tile' && c.id === 105 && c.x === 48 && c.y === 120)"), true);
-  assert.equal(run("calls.filter(c => c.kind === 'icon').map(c => c.id).join(',')"), "152,154,153,155");
+  assert.equal(run("calls.filter(c => c.kind === 'icon').map(c => c.id).join(',')"), "184,186,185,187");
   assert.equal(run("calls.filter(c => c.kind === 'number').map(c => c.value).join(',')"), "9,99,99");
   run(`
     players.push({ id: 1, active: true, hp: 3, mana: 120, coins: 12, crystals: 4 });

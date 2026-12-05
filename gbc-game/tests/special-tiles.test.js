@@ -78,7 +78,7 @@ test("los siete premios usan el atlas propio sin crear composites", () => {
   for (const biome of ["urban", "desert", "snow"]) for (let i = 0; i < 7; i++) {
     run(`assets.tilesetImage = ${biome}; drawn.length = 0; setItemTile(0, LUCKY_DROPS[${i}])`);
     assert.equal(run("!compSlot.has(0) && drawn.length === 0"), true);
-    assert.equal(run("gbc.mapTile[0][0] === fondoLayer[0]"), true);
+    assert.equal(run(`gbc.mapTile[0][0] === ${i === 1 ? "PICKUP.coin" : "fondoLayer[0]"}`), true);
     assert.equal(run("getCellCollision(0, 0)"), 0);
   }
 });
@@ -742,8 +742,8 @@ test("dibuja el marcador sobre items sin modificar las capas y lo sustituye por 
       facing: 0, row: 0, sp: { state: "aim", tx: 2, ty: 2, w: 1, h: 1 } }];
     render();
   `);
-  assert.equal(run("draws.filter(c => c.tx === 2 && c.ty === 2).map(c => c.id).join(',')"), "49,90,153");
+  assert.equal(run("draws.filter(c => c.tx === 2 && c.ty === 2).map(c => c.id).join(',')"), "49,153,90");
   run("draws.length = 0; specialExplosions.push({cells:specialMarkerCells(players[0].sp),age:0}); players[0].sp.state = 'active'; players[0].sp.instant = true; render()");
-  assert.equal(run("draws.filter(c => c.tx === 2 && c.ty === 2).map(c => c.id).join(',')"), "49,156,153");
+  assert.equal(run("draws.filter(c => c.tx === 2 && c.ty === 2).map(c => c.id).join(',')"), "49,153,156");
   assert.equal(run("itemsLayer[2 * MAP_W + 2]"), 153);
 });

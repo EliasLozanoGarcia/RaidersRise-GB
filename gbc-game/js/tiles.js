@@ -34,7 +34,8 @@ let initialItemsAttrs = [];
 
 function syncMapCell(idx) {
   const itemTile = itemsLayer[idx];
-  const hasItem = itemTile >= 0 && !LUCKY_DROPS.includes(itemTile);
+  // La moneda del suelo es un tile opaco del mapa (Tiled 154, interno 153).
+  const hasItem = itemTile >= 0 && (itemTile === PICKUP.coin || !LUCKY_DROPS.includes(itemTile));
   const tileId = hasItem ? itemTile : fondoLayer[idx];
   if (gbc && gbc.mapTile) {
     gbc.mapTile[0][idx] = tileId >= 0 ? tileId : 0;
@@ -49,12 +50,14 @@ function syncMapCell(idx) {
 }
 
 function setItemTile(idx, gid, attr = 0) {
+  const previousItem = itemsLayer[idx];
   itemsLayer[idx] = gid;
   itemsAttrs[idx] = attr;
   coinAnim.delete(idx);
   releaseComposite(idx);
   syncMapCell(idx);
-  if (needsComposite(gid) || fondoClear(idx)) setComposite(idx, 0);
+  if (!LUCKY_DROPS.includes(gid) && !LUCKY_DROPS.includes(previousItem) &&
+      (needsComposite(gid) || fondoClear(idx))) setComposite(idx, 0);
 }
 
 function setFloorTile(idx, gid, attr = 0) {
@@ -62,7 +65,7 @@ function setFloorTile(idx, gid, attr = 0) {
   fondoAttrs[idx] = attr;
   releaseComposite(idx);
   syncMapCell(idx);
-  if (needsComposite(itemsLayer[idx]) || fondoClear(idx)) {
+  if (!LUCKY_DROPS.includes(itemsLayer[idx]) && (needsComposite(itemsLayer[idx]) || fondoClear(idx))) {
     const coin = coinAnim.get(idx);
     setComposite(idx, coin && coin.fall ? -1 : 0, !!coin && !coin.fall);
   }
@@ -189,7 +192,13 @@ function resetComposites() {
   compTiles.length = 0;
   compFree.length = 0;
   for (let i = COMP_SLOTS - 1; i >= 0; i--) compFree.push(i);
-  for (let idx = 0; idx < itemsLayer.length; idx++) if (needsComposite(itemsLayer[idx]) || fondoClear(idx)) setComposite(idx, 0);
+  for (let idx = 0; idx < itemsLayer.length; idx++) {
+    // Los pickups se dibujan como sprites en OAM. No generamos un composite
+    // adicional para ellos sobre suelos transparentes: si la receta no está
+    // en el atlas, el placeholder de cuadros se veía como una moneda tramada.
+    if (!LUCKY_DROPS.includes(itemsLayer[idx]) && (needsComposite(itemsLayer[idx]) || fondoClear(idx)))
+      setComposite(idx, 0);
+  }
   if (typeof syncAllCompositesToVram === "function") syncAllCompositesToVram();
 }
 
@@ -301,8 +310,8 @@ function spawnCoins(cells) {
       if (idx < 0) continue;
       itemsLayer[idx] = COIN_TILE;
       itemsAttrs[idx] = rnd(2) ? 0x20 : 0;
-      syncMapCell(idx);
       coinAnim.set(idx, { delay: 0, fall: false, t: 0 });
+      syncMapCell(idx);
     }
     return;
   }
@@ -315,9 +324,10 @@ function spawnCoins(cells) {
       releaseComposite(idx);
       itemsLayer[idx] = COIN_TILE;
       itemsAttrs[idx] = rnd(2) ? 0x20 : 0;
-      syncMapCell(idx);
-      if (fondoClear(idx)) setComposite(idx, 0, true);
+      // La moneda se dibuja después como sprite; el suelo se resuelve con
+      // baseFloor() y no necesita una receta dinámica de composite.
       coinAnim.set(idx, { delay, fall: false, t: 0 });
+      syncMapCell(idx);
     }
     delay += 1 + rnd(2);
   }
@@ -328,9 +338,8 @@ function updateCoins() {
     if (a.delay > 0) { a.delay--; if (a.delay > 0) continue; }
     if (!a.fall) {
       a.fall = true;
-      if (!setComposite(idx, -1)) coinAnim.delete(idx);
+      syncMapCell(idx);
     } else if (++a.t >= FALL_FRAMES) {
-      setComposite(idx, 0);
       coinAnim.delete(idx);
     }
   }

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raiders Rise - Editor de cinematicas</title>
+<style>
+  body { background:#101014; color:#d5e6a1; font:14px monospace; max-width:900px; margin:24px auto; }
+  textarea, input { width:100%; box-sizing:border-box; background:#182418; color:#d5e6a1; border:1px solid #55742a; padding:8px; }
+  textarea { min-height:240px; }
+  button { margin:8px 8px 8px 0; padding:8px 14px; background:#55742a; color:#0f380f; border:0; cursor:pointer; }
+  pre { white-space:pre-wrap; background:#182418; padding:12px; }
+</style>
+<h1>Editor de cinematicas</h1>
+<p>Escribe el identificador de escena y una pagina por bloque. El JSON exportado se puede copiar a la definicion de campana.</p>
+<label>ID de escena</label><input id="id" value="kathy-01-intro">
+<label>Paginas JSON</label><textarea id="pages">[
+  {"image":"","text":{"es":"Texto en espanol.","en":"Text in English."},"sound":"open"}
+]</textarea>
+<button id="preview">Validar</button><button id="export">Exportar JSON</button>
+<pre id="output"></pre>
+<script>
+  const pages = () => JSON.parse(document.querySelector('#pages').value);
+  preview.onclick = () => { try { output.textContent = JSON.stringify({ pages: pages() }, null, 2); } catch (e) { output.textContent = e.message; } };
+  export.onclick = () => {
+    try {
+      const data = JSON.stringify({ [id.value]: { pages: pages() } }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = id.value + '.json'; a.click();
+    } catch (e) { output.textContent = e.message; }
+  };
+</script>

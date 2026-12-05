@@ -30,6 +30,15 @@ function startPos(i) {
 }
 
 function pickLevel() {
+  if (typeof storyModeActive === "function" && storyModeActive()) {
+    const definition = storyLevelDefinition(level);
+    const storyMap = definition && allLevels.find((candidate) => candidate.mapKey === definition.map);
+    if (!storyMap) {
+      throw new Error(`No se encontró el mapa de historia ${definition ? definition.map : `(nivel ${level})`}.`);
+    }
+    useLayout(storyMap);
+    return;
+  }
   const candidates = layouts.filter((l) => {
     if (Boolean(l.city) !== (typeof multiplayer !== "undefined" && Boolean(multiplayer))) return false;
     const rewards = findMapRewards(l.items, l.w, l.h);
@@ -40,8 +49,18 @@ function pickLevel() {
   useLayout(candidates.includes(preferred) ? preferred : candidates[rnd(candidates.length)]);
 }
 
-function resetGame(keepUpgrades) {
-  if (!keepUpgrades) { upg = {}; level = 1; buildLayouts(); }
+function resetGame(keepUpgrades, retryLevel = false) {
+  const retryResources = retryLevel && typeof levelStartResources !== "undefined"
+    ? levelStartResources : null;
+  if (!keepUpgrades) {
+    if (retryLevel && typeof storyModeActive === "function" && storyModeActive()) {
+      upg = { ...levelStartUpg };
+    } else {
+      upg = {};
+      level = 1;
+      buildLayouts();
+    }
+  }
   pickLevel();
   assets.tilesetImage = activeLevel && activeLevel.city ? assets.cityTileset : assets.biomeTilesets[biomeIndex(level)];
   scanTilesetTransparency();
@@ -56,6 +75,14 @@ function resetGame(keepUpgrades) {
   itemsAttrs = initialItemsAttrs.slice();
   for (let i = 0; i < MAP_W * MAP_H; i++) syncMapCell(i);
   players = [newPlayer(0, ...startPos(0)), newPlayer(1, ...startPos(1))];
+  if (retryResources) players.forEach((p, i) => {
+    const saved = retryResources[i];
+    if (!saved) return;
+    p.coins = saved.coins;
+    p.crystals = saved.crystals;
+    p.keys = saved.keys;
+    p.grenades = saved.grenades;
+  });
   enemies = [];
   bullets = [];
   teleportEffects = [];
@@ -73,6 +100,8 @@ function resetGame(keepUpgrades) {
   resetComposites();
   for (const p of players) unstickPlayer(p, true); // Start mal colocado (fuera del mapa/camara o sobre un muro)
   initSpawnPoints();
+  if (typeof levelStartUpg !== "undefined") levelStartUpg = { ...upg };
+  if (!retryLevel && typeof captureLevelStartResources === "function") captureLevelStartResources();
 }
 
 function cityTransitionForPlayer(p) {

@@ -148,6 +148,7 @@ window.DMGLoader = (function () {
             }
 
             levels.push({
+              mapKey: mapName,
               w: fondo.w,
               h: fondo.h,
               fondo: fondo.data,
@@ -181,7 +182,7 @@ window.DMGLoader = (function () {
         let logic = null;
         const logicRes = await fetch(`maps/${mapName}_Logic.json`);
         if (logicRes.ok) logic = await logicRes.json();
-        levels.push({ w: fondo.w, h: fondo.h, fondo: fondo.data, fondoAttrs: fondo.attrs,
+        levels.push({ mapKey: mapName, w: fondo.w, h: fondo.h, fondo: fondo.data, fondoAttrs: fondo.attrs,
           items: items.data, itemsAttrs: items.attrs, logic, city: true });
       }
 

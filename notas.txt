@@ -1,32 +1,4 @@
-Errores:
 
-
-
-
-
-Mejorar dash de Kurt, los sprites.
-Hacer sprites de Atabusk
-
-Kathy al disparar ha de ir mas lenta, por el retroceso de 1 pixel.
-
-Hacer mas nivels, almenos 99.
-
-
-Mejorar menus:
--Cinematica intro.
--Iconos de las abilidades, tipo cartas
--Diseño del profile de cada raider.
--Mejorar avatares.
--Imagen del personaje de media pantalla para el profile, con pose chula.
--Result Screen
--Tienda co ncartas o iconos
-
-
-
-
--Pasivas
- 1.Granada se lanza cada X tiempo.
- 2.Invulneravilidad al quedarte con 1 corazon.
 
 
 Índice	Color         	RGB	      Hex
@@ -34,3 +6,197 @@ Mejorar menus:
 1	Verde medio	85, 116, 42     #55742A
 2	Verde oscuro	42, 78, 25	     #2A4E19
 3	Verde muy oscuro	15, 56, 15	     #0F380F
+
+
+Plan propuesto
+Fase 1: definir el nuevo modelo de datos
+Crear una estructura de campaña independiente del número global de nivel. Por ejemplo:
+
+
+Subtareas:
+
+Definir campañas y capítulos.
+Definir niveles ordenados.
+Definir personajes desbloqueables.
+Definir objetivos extensibles.
+Definir eventos de inicio y final de nivel.
+Separar “nivel de campaña” de “nivel de dificultad”.
+Definir el estado persistente de la partida.
+Mantener un adaptador separado para el modo multijugador actual.
+Fase 2: sustituir la selección aleatoria de niveles
+Modificar js/levels.js para que:
+
+El modo historia seleccione el mapa declarado por la campaña.
+El siguiente nivel sea siempre el siguiente elemento de la campaña.
+No se use shuffle() en Single Player.
+Se eliminen las reglas que deciden automáticamente cuándo aparece un cristal.
+Se conserve la selección actual para Multiplayer, si se decide mantenerla.
+Se puedan cargar niveles por identificador estable, no solo por índice.
+Se añadan errores claros cuando falte un mapa o una definición.
+Modificar js/loader_dmg.js para:
+
+Cargar un archivo de definición de campaña.
+Validar que todos los mapas referenciados existan.
+Validar objetivos y escenas.
+Separar mapas de historia de mapas multijugador.
+Evitar tener que probar Level0-1, Level0-2, etc. hasta encontrar el último.
+Fase 3: crear el sistema de objetivos
+Crear un módulo nuevo, por ejemplo js/objectives.js, con:
+
+Estado del objetivo actual.
+Progreso del objetivo.
+Texto del objetivo en el HUD.
+Comprobación de finalización.
+Eventos de enemigos derrotados.
+Eventos de objetos recogidos.
+Eventos de gatos de la suerte obtenidos.
+Temporizadores de supervivencia.
+Objetivos de llegada a salida.
+Objetivos combinados.
+Condiciones de derrota específicas.
+Los enemigos y objetos deberán notificar eventos al sistema de objetivos, en vez de que el objetivo tenga que inspeccionar todo el estado cada frame.
+
+Fase 4: reemplazar cristales por gatos de la suerte
+Subtareas:
+
+Decidir si el reemplazo afecta también a los drops de lucky blocks.
+Crear el nuevo tipo de objeto.
+Añadir sus tiles o sprites.
+Añadir su icono al HUD si hace falta.
+Actualizar js/interactives.js.
+Eliminar la lógica de niveles n % 3 === 0.
+Eliminar crystalCount.
+Eliminar isCrystalLevel().
+Sustituir players[].crystals.
+Actualizar tests de cofres, drops, HUD y progresión.
+Revisar los tiles compuestos y alertas específicas de cristal.
+Actualizar README y nombres de assets.
+Fase 5: sistema de cinemáticas
+Crear un módulo nuevo, por ejemplo js/cinematics.js.
+
+Debe encargarse de:
+
+Cargar escenas desde JSON.
+Mostrar texto paginado.
+Mostrar imágenes estáticas.
+Mostrar retratos o fondos.
+Avanzar con A/Start.
+Retroceder o cancelar con B, si se desea.
+Controlar escenas ya vistas.
+Bloquear el juego mientras se reproduce una escena.
+Reanudar el nivel o abrir el siguiente al terminar.
+Soportar español e inglés.
+Usar el mismo sistema de texto de js/render.js.
+Herramienta externa:
+
+Crear una carpeta tools/cinematics/.
+Crear editor visual HTML.
+Permitir añadir, borrar y reordenar páginas.
+Editar texto, imagen, posición y duración.
+Previsualizar a resolución Game Boy.
+Exportar JSON.
+Validar que las imágenes existan.
+Añadir ejemplos de escenas.
+Documentar el flujo de trabajo.
+Fase 6: nuevo menú de pausa
+Modificar js/main.js y js/render.js para:
+
+Añadir opción “Upgrades”.
+Abrir la tienda sin descongelar el juego.
+Permitir volver de la tienda al menú de pausa.
+Mantener el nivel congelado mientras se compra.
+Mostrar monedas actuales.
+Mostrar el coste y el nivel de cada upgrade.
+Mostrar upgrades agotados o bloqueados.
+Distinguir la tienda de pausa de la pantalla de victoria.
+Evitar que la compra avance de nivel automáticamente.
+Revisar controles y textos de ayuda.
+La lógica de js/upgrades.js debería pasar de “ofertas aleatorias entre niveles” a una tienda persistente y navegable.
+
+Fase 7: desbloqueo de personajes
+Subtareas:
+
+Añadir estado unlockedCharacters.
+Desbloquear el siguiente personaje al completar la campaña anterior.
+Mostrar personajes bloqueados y la condición de desbloqueo.
+Impedir seleccionar personajes no disponibles.
+Añadir la historia y descripción de cada personaje.
+Conectar las habilidades explicadas en cinemáticas con cada campaña.
+Revisar js/menus.js.
+Mantener los personajes de galería que todavía no sean jugables.
+Fase 8: guardado y progreso
+Crear un módulo de guardado para:
+
+Campaña actual.
+Nivel desbloqueado.
+Personajes disponibles.
+Upgrades.
+Monedas.
+Escenas vistas.
+Configuración de idioma y audio.
+Subtareas:
+
+Usar localStorage.
+Versionar el formato de guardado.
+Migrar o invalidar partidas antiguas.
+Añadir “Nueva partida”.
+Añadir “Continuar”.
+Añadir “Borrar progreso”.
+Probar datos corruptos o incompletos.
+Fase 9: limpieza de código antiguo
+Eliminar o aislar:
+
+buildLayouts().
+Selección aleatoria de mapas para Single Player.
+pickLevel() cuando se use para historia.
+isCrystalLevel().
+crystalCount.
+Contadores crystals de los jugadores.
+Lógica de cristales extraíbles.
+Restricciones de mapa basadas en cristales.
+Reducción de monedas por número global de nivel.
+Oleadas progresivas basadas únicamente en level.
+Tienda automática después de la victoria.
+shopSource === "win" si deja de ser necesario.
+Uso de level++ como mecanismo principal de progresión.
+Textos de HUD relacionados con cristales.
+Tests que solo validen progresión aleatoria o niveles de cristal.
+Documentación antigua de cristales y niveles aleatorios.
+No eliminaría todavía los objetos lucky blocks, cofres, puertas, trampas ni drops de monedas: pueden ser útiles para los objetivos nuevos.
+
+Fase 10: pruebas
+Añadir pruebas para:
+
+Orden de niveles.
+Bloqueo y desbloqueo de campañas.
+Objetivo de matar enemigos.
+Objetivo de recoger objetos.
+Objetivo de conseguir gatos de la suerte.
+Objetivo de supervivencia.
+Objetivo de salida.
+Objetivos combinados.
+Pausa y tienda.
+Compra desde pausa.
+Compra sin avanzar de nivel.
+Guardado y carga.
+Cinemáticas.
+Cambio de idioma.
+Reinicio de nivel.
+Muerte y conservación de progreso.
+Compatibilidad del multijugador actual.
+Después habría que actualizar las pruebas existentes de tests/spawn-progression.test.js y tests/game-over.test.js, además de las relacionadas con cristales y HUD.
+
+Orden recomendado
+Cerrar las decisiones de diseño.
+Crear el modelo de campañas y objetivos.
+Implementar la carga ordenada de niveles.
+Implementar los objetivos.
+Implementar la pausa con tienda.
+Implementar cinemáticas y su herramienta.
+Implementar desbloqueos y guardado.
+Sustituir cristales por gatos.
+Limpiar código y assets antiguos.
+Actualizar tests y documentación.
+Las decisiones más importantes antes de empezar son: estructura de campañas, comportamiento de los gatos, alcance de la tienda, persistencia del guardado y compatibilidad del multijugador.
+
+20:52

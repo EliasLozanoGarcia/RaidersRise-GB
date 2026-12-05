@@ -106,8 +106,17 @@ function updateMenu() {
     chars[0] = pick.cur[0];
     chars[1] = pick.joined[1] ? pick.cur[1] : (pick.cur[0] + 1) % CHARS.length;
     const p2 = pick.joined[1];
+    if (!multiplayer && typeof campaignProgress !== "undefined" &&
+        !campaignProgress.unlocked.includes(chars[0])) {
+      chars[0] = 0;
+    }
     screen = "game";
+    if (!multiplayer && typeof beginCampaign === "function") beginCampaign(chars[0], true);
     resetGame();
+    if (!multiplayer && typeof startCinematic === "function" && typeof storyLevelDefinition === "function") {
+      const intro = storyLevelDefinition(1).intro;
+      if (intro) startCinematic(intro);
+    }
     players[1].active = p2 && !DEBUG_DISABLE_PLAYER_2;
   }
 }

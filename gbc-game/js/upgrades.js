@@ -55,7 +55,15 @@ const UPGRADES = [
 ];
 const upgCost = (u) => u.base + u.step * lv(u.key);
 let shop = null, level = 1;
-let shopSource = "death"; // "death" | "win"
+let shopSource = "pause"; // "pause" | "death" | "win"
+let levelStartUpg = {};
+let levelStartResources = [];
+
+function captureLevelStartResources() {
+  levelStartResources = players.map((p) => ({
+    coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades,
+  }));
+}
 
 function totalCoins() {
   return players.reduce((n, p) => n + (p.active ? p.coins : 0), 0);
@@ -90,7 +98,9 @@ function openShop(source = "death") {
 function closeShopAndContinue() {
   shop = null;
 
-  if (shopSource === "win") {
+  if (shopSource === "pause") {
+    paused = true;
+  } else if (shopSource === "win") {
     // Si veníamos de ganar el nivel (llegar al END), SÍ avanzamos al siguiente nivel
     nextLevel();
   } else {

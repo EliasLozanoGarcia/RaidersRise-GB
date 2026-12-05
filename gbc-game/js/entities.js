@@ -75,7 +75,9 @@ function initSpawnPoints() {
     return;
   }
   spawnPoints.forEach((point) => {
-    point.limit = wavesPerPoint(level);
+    // Single Player usa encuentros diseñados a mano: cada spawner participa
+    // una sola vez. City conserva sus oleadas actuales.
+    point.limit = typeof storyModeActive === "function" && storyModeActive() ? 1 : wavesPerPoint(level);
     point.wave = 0;
     point.pending = 0;
     point.timer = 60;

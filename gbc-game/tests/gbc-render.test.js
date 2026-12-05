@@ -180,7 +180,7 @@ test("los siete premios se cargan como sprites desde el atlas de pickups", () =>
   assert.deepEqual(Array.from(result), [true, true, true, true, true, true, true]);
 });
 
-test("los premios se dibujan en OAM sin ocupar el tilemap ni crear composites", () => {
+test("la moneda se dibuja como tile opaco sin ocupar OAM ni crear composites", () => {
   const run = setup();
   run(`
     const idx = 2 * MAP_W + 3;
@@ -192,8 +192,8 @@ test("los premios se dibujan en OAM sin ocupar el tilemap ni crear composites", 
     loadPickupTilesToVram();
     render();
   `);
-  assert.equal(run("gbc.mapTile[0][2 * 32 + 3]"), 49);
-  assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && tile === PICKUP_SPRITE_FIRST + 1).length"), 1);
+  assert.equal(run("gbc.mapTile[0][2 * 32 + 3]"), 153);
+  assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && tile === PICKUP_SPRITE_FIRST + 1).length"), 0);
   assert.equal(run("compSlot.size"), 0);
 });
 
