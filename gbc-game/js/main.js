@@ -57,6 +57,7 @@ function update() {
   const storyActive = typeof storyModeActive === "function" && storyModeActive();
   const missionComplete = !storyActive ||
     (typeof storyObjectiveComplete === "function" && storyObjectiveComplete());
+  if (storyActive && missionComplete && typeof openExitDoors === "function") openExitDoors();
   if (missionComplete &&
       end && live.length && live.every((p) => {
     const cx = (p.x >> 8) + 8, cy = (p.y >> 8) + 8;

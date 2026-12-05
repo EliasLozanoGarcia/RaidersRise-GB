@@ -24,6 +24,7 @@ const DOOR_OPEN_IDS = [72, 71, 70];
 let coinChests = [];
 let crystals = [];
 let doors = [];
+let exitDoorsOpened = false;
 let buttons = [];
 let lowerWalls = [];
 let wallShake = 0;
@@ -100,6 +101,7 @@ function initInteractives() {
   wallShake = 0;
   spikes = [];
   doors = [];
+  exitDoorsOpened = false;
   buttons = [];
   lowerWalls = [];
   luckyBoxes = [];
@@ -182,17 +184,23 @@ function initInteractives() {
       else if ((t === WALL_STAGES[0].top[0] || t === WALL_STAGES[1].top[0]) && !(itemsAttrs[idx] & 0x20) && ty + 1 < MAP_H) {
         const g = t === WALL_STAGES[0].top[0] ? 0 : 1, S = WALL_STAGES[g];
         if (itemsLayer[idx + MAP_W] === S.bottom[0]) {
+          let width = 1;
           for (let col = 1; tx + col < MAP_W; col++) {
             const top = idx + col, bottom = top + MAP_W;
-            if (itemsLayer[top] === S.top[0] && (itemsAttrs[top] & 0x20) && itemsLayer[bottom] === S.bottom[0]) {
-              const width = col + 1, cells = [];
-              for (let row = 0; row < 2; row++) {
-                for (let c = 0; c < width; c++) cells.push({ idx: idx + row * MAP_W + c, row, kind: (c === 0 || c === width - 1) ? 0 : 1 });
-              }
-              lowerWalls.push({ tx, ty, width, cells, shown: g, timer: 0 });
-              break;
+            // Los CSV nuevos pueden traer el espejo en otra columna. La forma
+            // de la puerta se identifica por sus tiles, no por el atributo flip.
+            if (S.top.includes(itemsLayer[top]) && S.bottom.includes(itemsLayer[bottom])) {
+              width = col + 1;
+              continue;
             }
-            if (itemsLayer[top] !== S.top[1] || itemsLayer[bottom] !== S.bottom[1]) break;
+            if (!S.top.includes(itemsLayer[top]) || !S.bottom.includes(itemsLayer[bottom])) break;
+          }
+          if (width >= 2) {
+            const cells = [];
+            for (let row = 0; row < 2; row++) {
+              for (let c = 0; c < width; c++) cells.push({ idx: idx + row * MAP_W + c, row, kind: (c === 0 || c === width - 1) ? 0 : 1 });
+            }
+            lowerWalls.push({ tx, ty, width, cells, shown: g, timer: 0 });
           }
         }
       }
@@ -225,6 +233,9 @@ function initInteractives() {
   }
   const useSpikes = level >= 4 && (level < 10 || rnd(2) === 1);
   const useWalls = level >= 7 && (level < 10 || rnd(2) === 1) && (lowerWalls.length === 0 || buttons.length > 0);
+  // Las puertas de salida de historia usan la misma geometria que un muro
+  // bajable, pero deben existir tambien en los niveles 1-3.
+  const exitWalls = lowerWalls.filter(wallNearExit);
   if (!useSpikes) {
     for (const s of spikes) {
       const idx = s.ty * MAP_W + s.tx;
@@ -234,12 +245,63 @@ function initInteractives() {
     spikes = [];
   }
   if (!useWalls) {
-    for (const w of lowerWalls) for (const cell of w.cells) setItemTile(cell.idx, -1);
+    for (const w of lowerWalls) {
+      if (exitWalls.includes(w)) continue;
+      for (const cell of w.cells) setItemTile(cell.idx, -1);
+    }
     for (const b of buttons) for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++)
       setItemTile((b.ty + y) * MAP_W + b.tx + x, -1);
-    lowerWalls = [];
+    lowerWalls = exitWalls;
     buttons = [];
   }
+}
+
+// Abre una puerta usando el mismo estado final que la apertura manual.
+function openDoor(d) {
+  if (!d || d.open) return false;
+  d.open = true;
+  d.locked = true;
+  d.pushTime = 0;
+  d.closeTime = 0;
+  if (d.cells) {
+    d.cells.forEach((cell) => { setTileOff(cell, 0, 0); setItemTile(cell, -1); });
+  }
+  const openDoorTiles = d.openIds || [70, 69, 68];
+  (d.openTiles || []).forEach((cell, i) => setItemTile(cell, openDoorTiles[i], d.openAttrs[i] || 0));
+  return true;
+}
+
+function doorNearExit(d) {
+  const end = levelLogic && levelLogic.end;
+  if (!end) return false;
+  return [...(d.cells || []), ...(d.openTiles || [])].some((cell) => {
+    const x = (cell % MAP_W) * 8, y = ((cell / MAP_W) | 0) * 8;
+    return x + 8 > end[0] - 16 && x < end[0] + end[2] + 16 &&
+      y + 8 > end[1] - 16 && y < end[1] + end[3] + 16;
+  });
+}
+
+function wallNearExit(w) {
+  const end = levelLogic && levelLogic.end;
+  if (!end) return false;
+  return (w.cells || []).some((cell) => {
+    const x = (cell.idx % MAP_W) * 8, y = ((cell.idx / MAP_W) | 0) * 8;
+    return x + 8 > end[0] - 16 && x < end[0] + end[2] + 16 &&
+      y + 8 > end[1] - 16 && y < end[1] + end[3] + 16;
+  });
+}
+
+function openExitDoors() {
+  if (exitDoorsOpened) return;
+  const candidates = doors.filter(doorNearExit);
+  const exitWalls = lowerWalls.filter(wallNearExit);
+  if (!candidates.length && !exitWalls.length) return;
+  candidates.forEach(openDoor);
+  for (const wall of exitWalls) {
+    if (wall.shown < WALL_STAGES.length) wall.autoOpen = true;
+  }
+  exitDoorsOpened = true;
+  if (candidates.length) sfx("open");
 }
 
 function playerPushing(p, box, upOnly = false, mark = true) {
@@ -524,15 +586,18 @@ function updateButtonsAndWalls() {
     if (on) held = true;
     setButtonLook(b, b.done || on);
   }
-  if (!held) return;
+  const autoOpening = lowerWalls.some((w) => w.autoOpen && w.shown < WALL_STAGES.length);
+  if (!held && !autoOpening) return;
   for (const w of lowerWalls) {
     if (w.shown >= WALL_STAGES.length) continue;
+    if (!held && !w.autoOpen) continue;
     if (w.timer > 0 && --w.timer > 0) continue;
     if (!w.started) { w.started = true; sfx("open"); }
     w.shown++;
     applyWallStage(w, w.shown);
     wallShake = WALL_SHAKE_FRAMES;
     w.timer = WALL_STAGE_FRAMES;
+    if (w.shown >= WALL_STAGES.length) w.autoOpen = false;
   }
   if (lowerWalls.every((w) => w.shown >= WALL_STAGES.length)) {
     for (const b of buttons) { b.done = true; setButtonLook(b, true); }
