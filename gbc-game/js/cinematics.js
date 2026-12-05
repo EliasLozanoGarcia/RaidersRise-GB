@@ -13,6 +13,12 @@ const CINEMATICS = {
     { image: "", text: { es: "El camino acaba de empezar.", en: "The journey has only just begun." }, sound: "open" },
   ] },
 };
+const CINEMATIC_IMAGES = {};
+
+function registerCinematics(scenes, images = {}) {
+  if (scenes && typeof scenes === "object") Object.assign(CINEMATICS, scenes);
+  if (images && typeof images === "object") Object.assign(CINEMATIC_IMAGES, images);
+}
 
 let cinematic = null;
 
@@ -46,17 +52,18 @@ function drawCinematic(ctx) {
   ctx.fillStyle = "#0f380f";
   ctx.fillRect(0, 0, GBC_W, GBC_H);
   const page = cinematic.scene.pages[cinematic.page];
-  if (page.image && typeof assets !== "undefined" && assets[page.image]) {
-    ctx.drawImage(assets[page.image], 0, 0, GBC_W, VIEW_H);
+  const image = page.image && ((typeof assets !== "undefined" && assets[page.image]) || CINEMATIC_IMAGES[page.image]);
+  if (image) {
+    ctx.drawImage(image, 8, 8, 144, 64);
   } else {
     ctx.fillStyle = "#2a4e19";
-    ctx.fillRect(8, 8, GBC_W - 16, VIEW_H - 16);
+    ctx.fillRect(8, 8, 144, 64);
   }
   const text = typeof page.text === "string" ? page.text : page.text[settings.lang ? "en" : "es"];
   const lines = wrapText(text || "", 136);
   ctx.fillStyle = "#0f380f";
-  ctx.fillRect(4, VIEW_H - 48, GBC_W - 8, 44);
-  lines.slice(0, 4).forEach((line, i) => drawText(ctx, line, 12, VIEW_H - 42 + i * 8));
+  ctx.fillRect(4, 76, GBC_W - 8, 44);
+  lines.slice(0, 4).forEach((line, i) => drawText(ctx, line, 12, 82 + i * 8));
   drawText(ctx, `${cinematic.page + 1}/${cinematic.scene.pages.length}`, 136, GBC_H - 10);
   drawText(ctx, "F CONTINUAR", 8, GBC_H - 10);
 }

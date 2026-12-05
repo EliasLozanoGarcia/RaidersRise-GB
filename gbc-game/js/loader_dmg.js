@@ -63,6 +63,18 @@ window.DMGLoader = (function () {
     }
   }
 
+  async function loadCinematics() {
+    const response = await fetch("cinematics/kathy-01-intro.json", { cache: "no-store" });
+    if (!response.ok) return { scenes: {}, images: {} };
+    const scenes = await response.json();
+    const images = {};
+    const names = new Set();
+    for (const scene of Object.values(scenes)) for (const page of scene.pages || [])
+      if (page.image && /\.png$/i.test(page.image)) names.add(page.image);
+    await Promise.all([...names].map(async (name) => { images[name] = await loadImage(`cinematics/${name}`); }));
+    return { scenes, images };
+  }
+
   return {
     init: async function () {
       const [
@@ -87,7 +99,8 @@ window.DMGLoader = (function () {
         shotSmallImage,
         shotBigImage,
         reloadImage,
-        cityTileset
+        cityTileset,
+        cinematicBundle
       ] = await Promise.all([
         loadImage("assets/tileset_GBC_Urban.png"),
         loadImage("assets/tileset_GBC_Desert.png"),
@@ -114,7 +127,8 @@ window.DMGLoader = (function () {
         loadImage("assets/disparo_Small.png").catch(() => null), // Kurt
         loadImage("assets/disparo_Big.png").catch(() => null),   // Kathy
         loadImage("assets/Reload.png"),
-        loadImage("assets/tileset_City.png")
+        loadImage("assets/tileset_City.png"),
+        loadCinematics()
       ]);
 
       // Carga correlativa de todos los niveles Level0-N y Level1-N que haya en maps/
@@ -194,6 +208,8 @@ window.DMGLoader = (function () {
         tilesetImage,
         biomeTilesets: [tilesetImage, desertTileset, snowTileset],
         cityTileset,
+        cinematicScenes: cinematicBundle.scenes,
+        cinematicImages: cinematicBundle.images,
         urbanTransparentTileset,
         playerImage,
         kurtImage,

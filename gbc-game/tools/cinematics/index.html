@@ -1,29 +1,125 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>Raiders Rise - Editor de cinematicas</title>
-<style>
-  body { background:#101014; color:#d5e6a1; font:14px monospace; max-width:900px; margin:24px auto; }
-  textarea, input { width:100%; box-sizing:border-box; background:#182418; color:#d5e6a1; border:1px solid #55742a; padding:8px; }
-  textarea { min-height:240px; }
-  button { margin:8px 8px 8px 0; padding:8px 14px; background:#55742a; color:#0f380f; border:0; cursor:pointer; }
-  pre { white-space:pre-wrap; background:#182418; padding:12px; }
-</style>
-<h1>Editor de cinematicas</h1>
-<p>Escribe el identificador de escena y una pagina por bloque. El JSON exportado se puede copiar a la definicion de campana.</p>
-<label>ID de escena</label><input id="id" value="kathy-01-intro">
-<label>Paginas JSON</label><textarea id="pages">[
-  {"image":"","text":{"es":"Texto en espanol.","en":"Text in English."},"sound":"open"}
-]</textarea>
-<button id="preview">Validar</button><button id="export">Exportar JSON</button>
-<pre id="output"></pre>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raiders Rise - Editor de cinemáticas</title>
+  <style>
+    :root { color-scheme: dark; --ink:#d5e6a1; --dark:#0f380f; --mid:#55742a; --panel:#182418; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#101014; color:var(--ink); font:14px/1.35 monospace; }
+    main { max-width:1180px; margin:24px auto; padding:0 18px 40px; }
+    h1 { margin:0 0 6px; font-size:24px; } h2 { font-size:16px; margin:0 0 10px; }
+    p { color:#b5c887; } label { display:block; margin:9px 0 4px; }
+    input, textarea, select { width:100%; border:1px solid var(--mid); border-radius:3px; background:var(--panel); color:var(--ink); padding:8px; font:inherit; }
+    textarea { min-height:82px; resize:vertical; }
+    button { border:0; border-radius:3px; background:var(--mid); color:var(--dark); padding:8px 12px; font:inherit; font-weight:bold; cursor:pointer; }
+    button:hover { background:#789b3b; } button.danger { background:#793b35; color:#f4d0b8; }
+    button.small { padding:5px 8px; }
+    .toolbar, .page-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .toolbar { margin:16px 0; } .toolbar input { width:260px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
+    .panel, .page { border:1px solid var(--mid); background:#121b12; border-radius:4px; padding:14px; }
+    .page { margin-bottom:12px; } .page-title { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .page-title strong { color:#fff; } .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+    .preview-wrap { position:sticky; top:14px; } #preview { width:320px; height:288px; image-rendering:pixelated; display:block; margin:auto; border:8px solid #050805; background:var(--dark); }
+    .preview-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    pre { min-height:160px; max-height:350px; overflow:auto; white-space:pre-wrap; background:var(--panel); border:1px solid var(--mid); padding:10px; }
+    .hint { font-size:12px; color:#9caf73; } .status { min-height:20px; color:#fff; }
+    @media (max-width:800px) { .layout { grid-template-columns:1fr; } .preview-wrap { position:static; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Editor de cinemáticas</h1>
+  <p>Define una escena por páginas. La vista previa respeta la pantalla de juego (160×144) y la exportación genera el formato que usa <code>CINEMATICS</code>.</p>
+  <div class="toolbar">
+    <label for="scene-id">ID de escena</label><input id="scene-id" value="kathy-01-intro" spellcheck="false">
+    <button id="add-page">+ Página</button><button id="find-images">Buscar imágenes</button><button id="import">Importar JSON</button>
+    <button id="export">Exportar escena</button><button id="copy">Copiar JSON</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="status" class="status"></div>
+  <div class="layout">
+    <section><div id="pages"></div></section>
+    <aside class="preview-wrap">
+      <div class="panel">
+        <h2>Vista previa</h2><canvas id="preview" width="160" height="144"></canvas>
+        <div class="preview-controls"><button id="previous">← Anterior</button><button id="next">Siguiente →</button></div>
+        <p id="counter" class="hint"></p>
+        <p class="hint">Imagen: usa una clave de <code>assets</code>, por ejemplo <code>selectionImage</code>, o una ruta que después se incorpore al cargador.</p>
+      </div>
+      <div class="panel" style="margin-top:12px"><h2>JSON exportado</h2><pre id="output"></pre></div>
+    </aside>
+  </div>
+</main>
 <script>
-  const pages = () => JSON.parse(document.querySelector('#pages').value);
-  preview.onclick = () => { try { output.textContent = JSON.stringify({ pages: pages() }, null, 2); } catch (e) { output.textContent = e.message; } };
-  export.onclick = () => {
-    try {
-      const data = JSON.stringify({ [id.value]: { pages: pages() } }, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = id.value + '.json'; a.click();
-    } catch (e) { output.textContent = e.message; }
-  };
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { page: 0, pages: [] };
+  const previewSources = new Map();
+  const defaults = () => ({ image: "", text: { es: "", en: "" }, sound: "" });
+  function normalizePage(page) {
+    const text = typeof page.text === "string" ? { es: page.text, en: page.text } : (page.text || {});
+    return { image: page.image || "", text: { es: text.es || "", en: text.en || "" }, sound: page.sound || "" };
+  }
+  function sceneData() { return { pages: state.pages.map((p) => ({ image:p.image, text:{ es:p.text.es, en:p.text.en }, ...(p.sound ? {sound:p.sound} : {}) })) }; }
+  function exportData() {
+    const id = $("scene-id").value.trim() || "cinematic";
+    const pages = state.pages.map((page) => ({
+      image: page.image,
+      text: { es: page.text.es, en: page.text.en },
+      ...(page.sound ? { sound: page.sound } : {})
+    }));
+    if (!pages.length) throw new Error("La escena debe tener al menos una página.");
+    return { id, data: { [id]: { pages } } };
+  }
+  function setStatus(message, error = false) { $("status").textContent = message; $("status").style.color = error ? "#f0a08a" : "#d5e6a1"; }
+  function renderPages() {
+    const host = $("pages"); host.innerHTML = "";
+    state.pages.forEach((page, index) => {
+      const card = document.createElement("article"); card.className = "page";
+      card.innerHTML = `<div class="page-title"><strong>Página ${index+1}</strong><div class="page-actions"><button class="small up" ${index===0?"disabled":""}>↑</button><button class="small down" ${index===state.pages.length-1?"disabled":""}>↓</button><button class="small danger remove" ${state.pages.length===1?"disabled":""}>Eliminar</button></div></div><div class="grid"><div><label>Imagen / clave de assets</label><input class="image" spellcheck="false"><input class="image-file" type="file" accept="image/png,image/webp,image/jpeg" hidden><button class="small choose-image" type="button">Importar imagen</button></div><div><label>Sonido</label><select class="sound"><option value="">Sin sonido</option><option value="open">open</option><option value="hit">hit</option><option value="coin">coin</option><option value="hurt">hurt</option></select></div></div><label>Texto en español</label><textarea class="es" placeholder="Texto de la página..." spellcheck="true"></textarea><label>Text in English</label><textarea class="en" placeholder="Page text..." spellcheck="true"></textarea>`;
+      card.querySelector(".image").value = page.image; card.querySelector(".sound").value = page.sound; card.querySelector(".es").value = page.text.es; card.querySelector(".en").value = page.text.en;
+      card.querySelector(".choose-image").onclick = () => card.querySelector(".image-file").click();
+      card.querySelector(".image-file").onchange = () => { const file=card.querySelector(".image-file").files[0]; if(!file)return; page.image=file.name; previewSources.set(file.name,URL.createObjectURL(file)); card.querySelector(".image").value=page.image; renderPreview(); updateOutput(); setStatus(`Imagen importada en la página ${index+1}: ${file.name}`); };
+      card.querySelectorAll("input, textarea, select").forEach((input) => input.addEventListener("input", () => { page.image=card.querySelector(".image").value.trim(); page.sound=card.querySelector(".sound").value; page.text.es=card.querySelector(".es").value; page.text.en=card.querySelector(".en").value; state.page=index; renderPreview(); updateOutput(); }));
+      card.querySelector(".up").onclick = () => { [state.pages[index-1],state.pages[index]]=[state.pages[index],state.pages[index-1]]; state.page--; renderPages(); renderPreview(); updateOutput(); };
+      card.querySelector(".down").onclick = () => { [state.pages[index+1],state.pages[index]]=[state.pages[index],state.pages[index+1]]; state.page++; renderPages(); renderPreview(); updateOutput(); };
+      card.querySelector(".remove").onclick = () => { state.pages.splice(index,1); state.page=Math.min(state.page,state.pages.length-1); renderPages(); renderPreview(); updateOutput(); };
+      host.appendChild(card);
+    });
+  }
+  let previewToken = 0;
+  const knownImages = { selectionImage:"../../assets/selection%20Screen.png", profileImage:"../../assets/riders%20Profile.png", splashTiles:"../../assets/splash_tiles.png" };
+  function renderPreview() {
+    const token=++previewToken, canvas=$("preview"), ctx=canvas.getContext("2d"), page=state.pages[state.page]||defaults(); ctx.imageSmoothingEnabled=false;
+    const draw = () => {
+      if (token !== previewToken) return;
+      ctx.fillStyle="#0f380f"; ctx.fillRect(0,0,160,144); ctx.fillStyle="#2a4e19"; ctx.fillRect(8,8,144,96); ctx.fillStyle="#0f380f"; ctx.fillRect(4,104,152,36);
+      ctx.fillStyle="#d5e6a1"; ctx.font="8px monospace";
+      const words=(page.text.es||page.text.en||"").split(/\s+/), lines=[]; let line=""; for(const word of words){const next=line?`${line} ${word}`:word;if(next.length>26){lines.push(line);line=word;}else line=next;} if(line)lines.push(line); lines.slice(0,4).forEach((v,i)=>ctx.fillText(v,12,114+i*8));
+      ctx.fillText(`${state.page+1}/${state.pages.length}`,136,137); ctx.fillText("F CONTINUAR",8,137); $("counter").textContent=`Página ${state.page+1} de ${state.pages.length}`;
+    };
+    const imagePath = previewSources.get(page.image) || knownImages[page.image] || (page.image.startsWith("assets/") ? `../../${page.image}` : (page.image ? `../../cinematics/${page.image}` : ""));
+    if (!imagePath) { draw(); return; }
+    const image = new Image(); image.onload=()=>{ if(token===previewToken){ctx.fillStyle="#0f380f";ctx.fillRect(0,0,160,144);ctx.drawImage(image,0,0,160,104);}; draw(); }; image.onerror=draw; image.src=imagePath;
+  }
+  function updateOutput() { try { const exported=exportData(); $("output").textContent=JSON.stringify(exported.data,null,2); } catch(error) { $("output").textContent=error.message; } }
+  function loadScene(data,id) { const source=data[id]||data; if(!source||!Array.isArray(source.pages)||!source.pages.length) throw new Error("El JSON debe contener pages con al menos una página."); $("scene-id").value=id||$("scene-id").value; state.pages=source.pages.map(normalizePage); state.page=0; renderPages(); renderPreview(); updateOutput(); }
+  $("scene-id").addEventListener("input",updateOutput);
+  function imageCandidates(page, index) {
+    const id=$("scene-id").value.trim(), n=String(index+1).padStart(2,"0");
+    return [...new Set([page.image, `${id}_${n}.png`, `${id.replace(/-intro|-outro/g, "")}_${n}.png`, `kathy_intro_${n}.png`].filter(Boolean))];
+  }
+  function findImage(name) { return new Promise((resolve) => { const image=new Image(); image.onload=()=>resolve({name,url:`../../cinematics/${name}`}); image.onerror=()=>resolve(null); image.src=`../../cinematics/${name}`; }); }
+  $("find-images").onclick=async()=>{ let found=0; for(let i=0;i<state.pages.length;i++){const result=(await Promise.all(imageCandidates(state.pages[i],i).map(findImage))).find(Boolean); if(result){state.pages[i].image=result.name;previewSources.set(result.name,result.url);found++;}} renderPages();renderPreview();updateOutput();setStatus(found?`Encontradas ${found} imágenes en cinematics/.`:`No se encontraron imágenes. Puedes importarlas página a página.`,!found); };
+  $("add-page").onclick=()=>{state.pages.push(defaults());state.page=state.pages.length-1;renderPages();renderPreview();updateOutput();};
+  $("previous").onclick=()=>{state.page=Math.max(0,state.page-1);renderPreview();}; $("next").onclick=()=>{state.page=Math.min(state.pages.length-1,state.page+1);renderPreview();};
+  $("export").onclick=()=>{try{const exported=exportData();const blob=new Blob([JSON.stringify(exported.data,null,2)],{type:"application/json"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${exported.id}.json`;link.click();URL.revokeObjectURL(link.href);setStatus(`Exportadas ${exported.data[exported.id].pages.length} páginas en ${exported.id}.json`);}catch(error){setStatus(error.message,true);}};
+  $("copy").onclick=async()=>{try{const exported=exportData();await navigator.clipboard.writeText(JSON.stringify(exported.data,null,2));setStatus(`Copiadas ${exported.data[exported.id].pages.length} páginas al portapapeles.`);}catch(error){setStatus("No se pudo copiar; usa el bloque JSON exportado.",true);}};
+  $("import").onclick=()=>$("file").click(); $("file").onchange=async(e)=>{const file=e.target.files[0];if(!file)return;try{loadScene(JSON.parse(await file.text()));setStatus(`Importada ${file.name}`);}catch(error){setStatus(error.message,true);}e.target.value="";};
+  loadScene({pages:[{image:"",text:{es:"La ciudad vuelve a llenarse de criaturas.",en:"The city is filling with creatures again."},sound:"open"},{image:"",text:{es:"Kathy tendra que abrirse paso y encontrar la salida.",en:"Kathy must fight her way through and find the exit."},sound:"hit"}]});
 </script>
+</body>
+</html>

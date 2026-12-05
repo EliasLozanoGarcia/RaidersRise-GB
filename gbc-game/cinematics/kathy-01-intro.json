@@ -1,0 +1,29 @@
+{
+  "kathy-01-intro": {
+    "pages": [
+      {
+        "image": "kathy_intro_01.png",
+        "text": {
+          "es": "La ciudad vuelve a llenarse de criaturas.",
+          "en": "The city is filling with creatures again."
+        },
+        "sound": "open"
+      },
+      {
+        "image": "kathy_intro_02.png",
+        "text": {
+          "es": "Kathy tendra que abrirse paso y encontrar la salida.",
+          "en": "Kathy must fight her way through and find the exit."
+        },
+        "sound": "hit"
+      },
+      {
+        "image": "kathy_intro_03.png",
+        "text": {
+          "es": "szdlfkngjsñdkfjbngsdxkfjgbnsñdkfjgblsdk.fjgblsdkjfhgbdlfkjgbdñfkjgndfgdfg dfgfh fdgh fgh fgh fgh fg",
+          "en": "szdlfkngjsñdkfjbngsdxkfjgbnsñdkfjgblsdk.fjgblsdkjfhgbdlfkjgbdñfkjgndfgdfg dfgfh fdgh fgh fgh fgh fg"
+        }
+      }
+    ]
+  }
+}

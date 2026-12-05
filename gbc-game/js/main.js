@@ -249,6 +249,7 @@ const ENEMY_HIT_SPRITES = ["enemyImage", "bigSlugImage", "beeImage"];
 
 async function start() {
   assets = await DMGLoader.init();
+  if (typeof registerCinematics === "function") registerCinematics(assets.cinematicScenes, assets.cinematicImages);
   await window.CompositeTiles.load();
   allLevels = assets.levels;
   initPickupTiles();

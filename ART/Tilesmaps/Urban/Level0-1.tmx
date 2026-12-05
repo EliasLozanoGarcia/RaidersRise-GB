@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="16" tilewidth="8" tileheight="8" infinite="0" nextlayerid="5" nextobjectid="23">
  <editorsettings>
-  <export target="../../gbc-game/maps/Level0-1.csv" format="csv"/>
+  <export target="../../../gbc-game/maps/Level0-1.csv" format="csv"/>
  </editorsettings>
  <tileset firstgid="1" source="Urban.tsx"/>
  <layer id="1" name="Fondo" width="20" height="16">
@@ -27,8 +27,8 @@
  <layer id="3" name="Items" width="20" height="16">
   <data encoding="csv">
 0,0,0,0,0,0,0,75,76,76,2147483724,2147483724,2147483723,0,0,0,0,0,0,0,
-0,2147483678,30,28,29,0,0,107,108,108,2147483756,2147483756,2147483755,0,0,28,29,2147483678,30,0,
-0,2147483710,62,60,61,0,0,0,0,0,0,0,0,0,0,60,61,2147483710,62,0,
+0,0,0,0,0,0,0,107,108,108,2147483756,2147483756,2147483755,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -44,7 +44,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="2" name="Logica" visible="0">
+ <objectgroup id="2" name="Logica">
   <object id="14" name="Start" x="64.1516" y="120.451" width="32.2045" height="7.65909"/>
   <object id="15" name="End" x="55.7727" y="0.768773" width="48.3182" height="7.36364"/>
   <object id="16" name="EnemiSpawner_Slug" x="8.77313" y="24.3449" width="45.4545" height="30.4318"/>
