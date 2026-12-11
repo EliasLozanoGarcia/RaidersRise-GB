@@ -39,3 +39,13 @@ test("Y es SELECT del mando y ya no activa B", () => {
   assert.equal(input.held[0] & BTN.SELECT, BTN.SELECT);
   assert.equal(input.held[0] & BTN.B, 0);
 });
+
+test("K queda latcheada como cheat del jugador 1", () => {
+  const { input, listeners, BTN } = createInput();
+  listeners.keydown({ code: "KeyK", preventDefault() {} });
+  input.poll();
+  assert.equal(input.pressed[0] & BTN.CHEAT_K, BTN.CHEAT_K);
+  listeners.keyup({ code: "KeyK", preventDefault() {} });
+  input.poll();
+  assert.equal(input.held[0] & BTN.CHEAT_K, 0);
+});

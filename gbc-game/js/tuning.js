@@ -5,6 +5,11 @@
 (function buildTuningPanel() {
   const panel = document.getElementById("tuning");
   if (!panel) return;
+  const debugToggle = document.getElementById("debug-overlay");
+  if (debugToggle) {
+    window.DEBUG_OVERLAY = false;
+    debugToggle.addEventListener("change", () => { window.DEBUG_OVERLAY = debugToggle.checked; });
+  }
   const addSlider = (group, obj, key, label, fixedMax) => {
     const def = obj[key];
     const frac = !Number.isInteger(def);

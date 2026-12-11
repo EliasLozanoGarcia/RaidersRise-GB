@@ -596,7 +596,9 @@ function updateButtonsAndWalls() {
     w.shown++;
     applyWallStage(w, w.shown);
     wallShake = WALL_SHAKE_FRAMES;
-    w.timer = WALL_STAGE_FRAMES;
+    // Las puertas de salida se abren al completar el objetivo; no deben
+    // dejar al jugador esperando las pausas de los muros accionados por boton.
+    w.timer = w.autoOpen ? 1 : WALL_STAGE_FRAMES;
     if (w.shown >= WALL_STAGES.length) w.autoOpen = false;
   }
   if (lowerWalls.every((w) => w.shown >= WALL_STAGES.length)) {

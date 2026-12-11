@@ -3,13 +3,23 @@
 
 const CAMPAIGN_SAVE_KEY = "raidersCampaignProgress";
 
-// Durante el prototipo se reutilizan los mapas Level0 existentes. La tabla es
-// deliberadamente declarativa para poder sustituirlos por mapas Kathy-01, etc.
+// La campaña de Kathy usa los catorce mapas Level0 preparados en Tiled.
 const CAMPAIGNS = [
   { character: 0, name: "KATHY", levels: [
     { id: "kathy-01", map: "Level0-1", intro: "kathy-01-intro", objective: { type: "clear-and-exit" } },
     { id: "kathy-02", map: "Level0-2", intro: "kathy-02-intro", objective: { type: "clear-and-exit" } },
     { id: "kathy-03", map: "Level0-3", outro: "kathy-03-outro", objective: { type: "clear-and-exit" } },
+    { id: "kathy-04", map: "Level0-4", objective: { type: "clear-and-exit" } },
+    { id: "kathy-05", map: "Level0-5", objective: { type: "clear-and-exit" } },
+    { id: "kathy-06", map: "Level0-6", objective: { type: "clear-and-exit" } },
+    { id: "kathy-07", map: "Level0-7", objective: { type: "clear-and-exit" } },
+    { id: "kathy-08", map: "Level0-8", objective: { type: "clear-and-exit" } },
+    { id: "kathy-09", map: "Level0-9", objective: { type: "clear-and-exit" } },
+    { id: "kathy-10", map: "Level0-10", objective: { type: "clear-and-exit" } },
+    { id: "kathy-11", map: "Level0-11", objective: { type: "clear-and-exit" } },
+    { id: "kathy-12", map: "Level0-12", objective: { type: "clear-and-exit" } },
+    { id: "kathy-13", map: "Level0-13", objective: { type: "clear-and-exit" } },
+    { id: "kathy-14", map: "Level0-14", objective: { type: "clear-and-exit" } },
   ] },
   { character: 1, name: "KURT", unlockAfter: 0, levels: [
     { id: "kurt-01", map: "Level1-1", objective: { type: "clear-and-exit" } },

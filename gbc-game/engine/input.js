@@ -4,13 +4,13 @@
  */
 (function () {
   "use strict";
-  const BTN = { UP: 1, DOWN: 2, LEFT: 4, RIGHT: 8, A: 16, B: 32, START: 64, SELECT: 128 };
+  const BTN = { UP: 1, DOWN: 2, LEFT: 4, RIGHT: 8, A: 16, B: 32, START: 64, SELECT: 128, CHEAT_K: 256 };
 
   // Teclado (por posicion fisica de la tecla, valido para QWERTY/espanol)
   const KEYMAP = [
     { // Jugador 1
       KeyW: BTN.UP, KeyS: BTN.DOWN, KeyA: BTN.LEFT, KeyD: BTN.RIGHT,
-      KeyF: BTN.A, KeyG: BTN.B, Enter: BTN.START, KeyR: BTN.SELECT,
+      KeyF: BTN.A, KeyG: BTN.B, Enter: BTN.START, KeyR: BTN.SELECT, KeyK: BTN.CHEAT_K,
     },
     { // Jugador 2
       ArrowUp: BTN.UP, ArrowDown: BTN.DOWN, ArrowLeft: BTN.LEFT, ArrowRight: BTN.RIGHT,

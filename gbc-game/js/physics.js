@@ -20,7 +20,11 @@ function getCellCollision(tx, ty) {
 
 function boxBlocked(x, y, b, isFlying = false, limitToCam = false, ignoredItems = null) {
   const l = x + b.x, t = y + b.y, r = l + b.w - 1, bt = t + b.h - 1;
-  if (limitToCam && (l < cam.x || r >= cam.x + 160 || t < cam.y || bt >= cam.y + VIEW_H)) return true;
+  // La cámara sigue al jugador con unos frames de retraso. Un pequeño margen
+  // evita que el borde de la cámara bloquee salidas situadas arriba/abajo.
+  const cameraMargin = b === PBOX ? 16 : 0;
+  if (limitToCam && (l < cam.x - cameraMargin || r >= cam.x + 160 + cameraMargin ||
+      t < cam.y - cameraMargin || bt >= cam.y + VIEW_H + cameraMargin)) return true;
 
   for (let ty = t >> 3; ty <= bt >> 3; ty++) {
     for (let tx = l >> 3; tx <= r >> 3; tx++) {
@@ -28,6 +32,10 @@ function boxBlocked(x, y, b, isFlying = false, limitToCam = false, ignoredItems 
       if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) col = 2;
       else {
         const idx = ty * MAP_W + tx;
+        const openWall = typeof lowerWalls !== "undefined" && lowerWalls.some((wall) =>
+          wall.shown >= WALL_STAGES.length && wall.cells.some((cell) => cell.idx === idx)
+        );
+        if (openWall) continue;
         const top = ty * 8, left = tx * 8;
         const layerCol = (id) => {
           const c = getTileCollision(id);

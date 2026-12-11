@@ -14,12 +14,25 @@ function newPlayer(i, x, y) {
 function spawnEnemyAt(tileX, tileY, typeName, spawnPoint) {
   const type = CFG.enemyTypes[typeName];
   const box = type.size === 8 ? EBOX : { x: 2, y: 2, w: type.size - 4, h: type.size - 4 };
+  // La búsqueda de una celda libre no puede sacar al enemigo del rectángulo
+  // del spawner. Después podrá abandonarlo moviéndose normalmente.
+  const minSpawnTileX = spawnPoint ? Math.max(0, Math.floor(spawnPoint.x / 8)) : 0;
+  const maxSpawnTileX = spawnPoint
+    ? Math.min(MAP_W - 1, Math.floor((spawnPoint.x + spawnPoint.w - 1) / 8))
+    : MAP_W - 1;
+  const minSpawnTileY = spawnPoint ? Math.max(0, Math.floor(spawnPoint.y / 8)) : 0;
+  const maxSpawnTileY = spawnPoint
+    ? Math.min(MAP_H - 1, Math.floor((spawnPoint.y + spawnPoint.h - 1) / 8))
+    : MAP_H - 1;
   for (let radius = 0; radius < Math.max(MAP_W, MAP_H); radius++) {
     for (let oy = -radius; oy <= radius; oy++) {
       for (let ox = -radius; ox <= radius; ox++) {
         if (radius && Math.abs(ox) !== radius && Math.abs(oy) !== radius) continue;
-        const x = (tileX + ox) * 8;
-        const y = (tileY + oy) * 8;
+        const spawnTileX = tileX + ox, spawnTileY = tileY + oy;
+        if (spawnTileX < minSpawnTileX || spawnTileX > maxSpawnTileX ||
+            spawnTileY < minSpawnTileY || spawnTileY > maxSpawnTileY) continue;
+        const x = spawnTileX * 8;
+        const y = spawnTileY * 8;
         if (boxBlocked(x, y, box, type.flying) || enemies.some((e) => overlap(x, y, box, e.x >> 8, e.y >> 8, e.box))) continue;
         enemies.push({
           x: x << 8,

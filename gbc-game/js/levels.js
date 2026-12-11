@@ -31,8 +31,16 @@ function startPos(i) {
 
 function pickLevel() {
   if (typeof storyModeActive === "function" && storyModeActive()) {
-    const definition = storyLevelDefinition(level);
-    const storyMap = definition && allLevels.find((candidate) => candidate.mapKey === definition.map);
+    let definition = storyLevelDefinition(level);
+    let storyMap = definition && allLevels.find((candidate) => candidate.mapKey === definition.map);
+    // Recupera partidas antiguas que apuntan a una campaña cuyos mapas ya no
+    // están instalados, en lugar de abortar el arranque con un mapa inexistente.
+    if (!storyMap && typeof campaignProgress !== "undefined" && campaignProgress.character !== 0 &&
+        typeof beginCampaign === "function") {
+      beginCampaign(0);
+      definition = storyLevelDefinition(level);
+      storyMap = definition && allLevels.find((candidate) => candidate.mapKey === definition.map);
+    }
     if (!storyMap) {
       throw new Error(`No se encontró el mapa de historia ${definition ? definition.map : `(nivel ${level})`}.`);
     }
@@ -84,6 +92,7 @@ function resetGame(keepUpgrades, retryLevel = false) {
     p.grenades = saved.grenades;
   });
   enemies = [];
+  globalThis.noVisibleEnemyFrames = 0;
   bullets = [];
   teleportEffects = [];
   specialExplosions = [];
@@ -144,7 +153,7 @@ function switchCityMap(targetName) {
     p.y = (globalPositions[i][1] - toOrigin[1] * 8) << 8;
     unstickPlayer(p, true);
   });
-  enemies = []; bullets = []; teleportEffects = []; specialExplosions = []; enemyDeathEffects = [];
+  enemies = []; globalThis.noVisibleEnemyFrames = 0; bullets = []; teleportEffects = []; specialExplosions = []; enemyDeathEffects = [];
   blasts.clear();
   initInteractives();
   resetComposites();

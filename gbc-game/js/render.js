@@ -885,12 +885,50 @@ function render() {
 
   if (hasGBCPPU()) {
     renderGBC();
+    debugExitOverlay(gbc.ctx);
     drawCityTransition(gbc.ctx);
     return;
   }
 
   renderFallback(ctx);
+  debugExitOverlay(ctx);
   drawCityTransition(ctx);
+}
+
+function debugExitOverlay(ctx) {
+  const infoEl = document.getElementById("debug-info");
+  if (!window.DEBUG_OVERLAY || screen !== "game") {
+    if (infoEl) infoEl.hidden = true;
+    return;
+  }
+
+  const end = levelLogic && levelLogic.end;
+  ctx.save();
+  ctx.fillStyle = "#f00";
+  for (const p of players) {
+    if (!p.active || p.hp <= 0) continue;
+    const cx = (p.x >> 8) + 8 - cam.x, cy = (p.y >> 8) + 8 - cam.y;
+    ctx.fillRect(cx, cy, 1, 1);
+  }
+  if (end) {
+    ctx.strokeStyle = "#f00";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(end[0] - cam.x, end[1] - cam.y, end[2], end[3]);
+  }
+  ctx.restore();
+
+  if (!infoEl) return;
+  const endText = end ? `END x=${end[0]} y=${end[1]} w=${end[2]} h=${end[3]}` : "END ausente";
+  const playerText = players.filter((p) => p.active).map((p) => {
+    const x = p.x >> 8, y = p.y >> 8, cx = x + 8, cy = y + 8;
+    const inside = end && cx >= end[0] && cx < end[0] + end[2] && cy >= end[1] && cy < end[1] + end[3];
+    return `J${p.id + 1} pos=${x},${y} centro=${cx},${cy} dentroEND=${inside ? "SI" : "NO"}`;
+  });
+  const spawnText = spawnPoints.length
+    ? spawnPoints.map((p) => `${p.type || "?"}: oleada ${p.wave}/${p.limit} pendientes=${p.pending}`).join(" | ")
+    : "sin spawners";
+  infoEl.hidden = false;
+  infoEl.textContent = `${endText}\n${playerText.join("\n")}\n${spawnText}\nobjetivo=${typeof storyObjectiveComplete === "function" ? (storyObjectiveComplete() ? "COMPLETO" : "PENDIENTE") : "n/d"}`;
 }
 
 function drawCityTransition(ctx) {

@@ -1,7 +1,7 @@
 window.DMGLoader = (function () {
   "use strict";
   async function loadMapCSV(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) {
       const err = new Error(`HTTP ${response.status} al cargar ${url}`);
       err.notFound = response.status === 404;
@@ -155,7 +155,7 @@ window.DMGLoader = (function () {
             // Intenta cargar su archivo _Logic.json (si algún nivel no tiene, pone null y no falla)
             let logic = null;
             try {
-              const logicRes = await fetch(`maps/${mapName}_Logic.json`);
+              const logicRes = await fetch(`maps/${mapName}_Logic.json`, { cache: "no-store" });
               if (logicRes.ok) logic = await logicRes.json();
             } catch (err) {
               logic = null;
@@ -194,7 +194,7 @@ window.DMGLoader = (function () {
         if (fondo.w !== items.w || fondo.h !== items.h)
           throw new Error(`${mapName}: dimensiones distintas entre Fondo e Items`);
         let logic = null;
-        const logicRes = await fetch(`maps/${mapName}_Logic.json`);
+        const logicRes = await fetch(`maps/${mapName}_Logic.json`, { cache: "no-store" });
         if (logicRes.ok) logic = await logicRes.json();
         levels.push({ mapKey: mapName, w: fondo.w, h: fondo.h, fondo: fondo.data, fondoAttrs: fondo.attrs,
           items: items.data, itemsAttrs: items.attrs, logic, city: true });

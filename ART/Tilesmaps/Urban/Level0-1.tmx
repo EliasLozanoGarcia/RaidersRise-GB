@@ -46,7 +46,7 @@
  </layer>
  <objectgroup id="2" name="Logica">
   <object id="14" name="Start" x="64.1516" y="120.451" width="32.2045" height="7.65909"/>
-  <object id="15" name="End" x="55.7727" y="0.768773" width="48.3182" height="7.36364"/>
+  <object id="15" name="End" x="56.5227" y="0.081273" width="47.0682" height="16.0625"/>
   <object id="16" name="EnemiSpawner_Slug" x="8.77313" y="24.3449" width="45.4545" height="30.4318"/>
   <object id="22" name="EnemiSpawner_Slug" x="105.455" y="24.0568" width="45.4545" height="30.4318"/>
  </objectgroup>

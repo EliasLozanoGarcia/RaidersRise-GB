@@ -2,6 +2,7 @@
 /* Bucle principal: update(), inicializacion y game loop. */
 
 window.pauseSel = 0;
+const EXIT_FAILSAFE_FRAMES = 600; // diez segundos a ~60 FPS sin enemigos visibles
 
 function update() {
   if (screen === "cinematic") { updateCinematic(); return; }
@@ -37,6 +38,22 @@ function update() {
         openSelect(); // Salir al menú
       }
     }
+    return;
+  }
+
+  // `vis` solo se activa durante el render cuando el sprite ha pasado el
+  // culling y realmente se ha reservado para dibujarse en pantalla.
+  const visibleEnemy = enemies.some((enemy) => enemy.hp > 0 && enemy.vis === true);
+  const noVisibleFrames = globalThis.noVisibleEnemyFrames || 0;
+  globalThis.noVisibleEnemyFrames = visibleEnemy ? 0 : Math.min(EXIT_FAILSAFE_FRAMES, noVisibleFrames + 1);
+  if (typeof storyModeActive === "function" && storyModeActive() &&
+      globalThis.noVisibleEnemyFrames >= EXIT_FAILSAFE_FRAMES && typeof openExitDoors === "function") {
+    openExitDoors();
+  }
+
+  // Cheat de desarrollo: K elimina los enemigos activos durante la partida.
+  if (!gameOver && (prAll & BTN.CHEAT_K)) {
+    for (const enemy of enemies) if (enemy.hp > 0) damageEnemy(enemy, enemy.hp);
     return;
   }
 

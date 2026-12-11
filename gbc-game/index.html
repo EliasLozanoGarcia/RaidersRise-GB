@@ -22,6 +22,8 @@
   #tuning input { flex: 1; min-width: 0; }
   #tuning b { flex: 0 0 44px; text-align: right; font-weight: normal; }
   #help { opacity: .7; text-align: center; max-width: 90vw; }
+  #debug-controls { display: flex; align-items: center; gap: 6px; }
+  #debug-info { margin: 0; max-width: 95vw; white-space: pre-wrap; color: #d66; text-align: left; }
 </style>
 </head>
 <body>
@@ -36,10 +38,12 @@
   </select>
 </label>
 <div id="info"></div>
+<label id="debug-controls"><input id="debug-overlay" type="checkbox"> Depuración de salida (centro, END, oleadas y coordenadas)</label>
+<pre id="debug-info" hidden></pre>
 <div id="composite-status"></div>
 <div id="composite-missing"></div>
 <div id="tuning"></div>
-<div id="help">J1: WASD + F (disparo) + G (teletransporte) &nbsp;|&nbsp; J2: flechas + "," (disparo) + "." (teletransporte) &nbsp;|&nbsp; Empuja cofres/puertas 1,5 s · P pausa · Enter reinicia</div>
+<div id="help">J1: WASD + F (disparo) + G (teletransporte) + K (cheat: elimina enemigos) &nbsp;|&nbsp; J2: flechas + "," (disparo) + "." (teletransporte) &nbsp;|&nbsp; Empuja cofres/puertas 1,5 s · P pausa · Enter reinicia</div>
 
 <script src="engine/gbc.js"></script>
 <script src="engine/input.js"></script>
