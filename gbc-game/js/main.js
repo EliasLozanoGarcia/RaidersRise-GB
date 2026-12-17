@@ -67,11 +67,20 @@ function update() {
   }
 
   stats.time++;
+  const storyActive = typeof storyModeActive === "function" && storyModeActive();
+  if (storyActive && typeof campaignTimeRemaining !== "undefined" && campaignTimeRemaining > 0) {
+    campaignTimeRemaining--;
+    if (campaignTimeRemaining === 0) {
+      campaignTimeExpired = true;
+      gameOver = true;
+      goSel = 0;
+      return;
+    }
+  }
   const live = players.filter(p => p.active && p.hp > 0);
   const end = levelLogic && levelLogic.end;
 
   // Llegada a la zona END: todos los jugadores vivos dentro.
-  const storyActive = typeof storyModeActive === "function" && storyModeActive();
   const missionComplete = !storyActive ||
     (typeof storyObjectiveComplete === "function" && storyObjectiveComplete());
   if (storyActive && missionComplete && typeof openExitDoors === "function") openExitDoors();
@@ -84,11 +93,11 @@ function update() {
         typeof storyObjectiveComplete === "function" && !storyObjectiveComplete()) return;
     sfx("open");
     if (typeof storyModeActive === "function" && storyModeActive()) {
+      const completedLevel = level;
+      const completedDefinition = storyLevelDefinition(completedLevel);
       commitStoryLevel();
-      if (storyCampaignComplete()) {
-        gameOver = true;
-        goSel = 0;
-      } else {
+      const campaignComplete = storyCampaignComplete();
+      if (!campaignComplete) {
         const savedResources = players.map((p) => ({
           coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades, active: p.active,
         }));
@@ -96,11 +105,22 @@ function update() {
         resetGame(true);
         players.forEach((p, i) => Object.assign(p, savedResources[i] || {}));
         if (typeof captureLevelStartResources === "function") captureLevelStartResources();
-        if (typeof startCinematic === "function" && typeof storyLevelDefinition === "function") {
-          const intro = storyLevelDefinition(level).intro;
-          if (intro) startCinematic(intro);
-        }
       }
+      const nextDefinition = campaignComplete ? null : storyLevelDefinition(level);
+      const cinematicId = (completedDefinition && completedDefinition.outro) ||
+        (nextDefinition && nextDefinition.intro);
+      const continueCampaign = () => {
+        if (cinematicId && typeof startCinematic === "function") {
+          startCinematic(cinematicId, () => {
+            if (campaignComplete) { gameOver = true; goSel = 0; }
+          });
+        } else if (campaignComplete) {
+          gameOver = true;
+          goSel = 0;
+        }
+      };
+      if (completedLevel >= 4) openShop("story-win", continueCampaign);
+      else continueCampaign();
     } else openShop("win");
     return;
   }

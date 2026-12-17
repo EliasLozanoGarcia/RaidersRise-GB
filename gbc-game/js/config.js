@@ -17,7 +17,7 @@ const CFG = {
   wanderFactor: 128,
   speedJitter: 26,
   teleportDistance: 2,
-  teleportCooldown: 40,
+  teleportCooldown: Math.round(30 * 59.73),
   teleportStepFrames: 4,
   teleportEffectFrames: 32,
   teleportOffset: 8,

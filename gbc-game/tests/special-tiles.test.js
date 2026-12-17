@@ -26,6 +26,7 @@ function setup() {
     const lv = () => 0, specialSize = () => 3;
     let specialFrames = () => 240;
     const specialDamage = () => 1, manaRegen = () => 1;
+    const moveCooldownFrames = () => CFG.teleportCooldown;
     const sounds = [], itemHits = [];
     function sfx(name) { sounds.push(name); }
     function checkBulletHitItems(x, y) { itemHits.push([x, y]); }

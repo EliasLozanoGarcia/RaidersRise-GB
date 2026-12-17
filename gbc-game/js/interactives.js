@@ -76,7 +76,8 @@ function findMapRewards(items, width, height) {
 function cullItems() {
   const groups = findMapRewards(itemsLayer, MAP_W, MAP_H);
   const keep = {
-    crystal: isCrystalLevel(level) ? CFG.crystalCount : 0,
+    crystal: isCrystalLevel(level) &&
+      !(typeof storyModeActive === "function" && storyModeActive()) ? CFG.crystalCount : 0,
     chest: groups.chest.length > 2
       ? Math.min(groups.chest.length, 1 + rnd(2) + (isCrystalLevel(level) ? 1 : 0))
       : groups.chest.length,

@@ -243,7 +243,7 @@ function updateTeleport(player) {
     player.y = teleport.destination[1] << 8;
   } else if (teleport.step >= 3) {
     player.tp = null;
-    player.tpCooldown = CFG.teleportCooldown;
+    player.tpCooldown = moveCooldownFrames();
   }
 }
 
@@ -382,7 +382,7 @@ function updatePlayer(p) {
   if ((input.pressed[p.id] & BTN.B) && p.tpCooldown === 0) {
     if (p.ch.dash) {
       p.dash = { d: DIRS[p.facing], left: 240 };
-      p.tpCooldown = CFG.teleportCooldown;
+      p.tpCooldown = moveCooldownFrames();
       sfx("teleport");
       return;
     }

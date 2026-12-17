@@ -96,6 +96,7 @@ const RGB_G1 = toRGB555(85, 116, 42);  // #55742a - tono medio claro
 const RGB_G2 = toRGB555(42, 78, 25);   // #2a4e19 - tono medio oscuro
 const RGB_G3 = toRGB555(16, 56, 16);   // #0f380f cuantizado al RGB555 mas cercano
 const RGB_WHITE = 0x7fff;
+let hudIconRgbPalette = [[15, 56, 15], [36, 77, 29], [85, 116, 42], [122, 149, 58]];
 
 function setupGBCPalettes() {
   if (!hasGBC() || !gbc.setBgPalette) return;
@@ -106,7 +107,10 @@ function setupGBCPalettes() {
   gbc.setBgPalette(2, [RGB_G3, RGB_G2, RGB_G1, RGB_G0], [0x0f380f, 0x2a4e19, 0x55742a, 0x7a953a]); // 2: Fondo HUD / bordes
   gbc.setBgPalette(3, [RGB_G3, RGB_G0, RGB_G1, RGB_WHITE], [0x0f380f, 0x7a953a, 0x55742a, 0xffffff]); // 3: HUD digitos / iconos
   gbc.setBgPalette(4, [RGB_G0, RGB_G1, RGB_G2, RGB_WHITE], [0x7a953a, 0x55742a, 0x2a4e19, 0xffffff]); // 4: Especial / explosiones
-  gbc.setBgPalette(5, [RGB_G0, RGB_G1, RGB_G2, RGB_G3], greens);
+  gbc.setBgPalette(5, hudIconRgbPalette.map(([r, g, b]) => toRGB555(r, g, b)), hudIconRgbPalette.map((rgb) => {
+    const [r, g, b] = rgb;
+    return (r << 16) | (g << 8) | b;
+  }));
   gbc.setBgPalette(6, [RGB_G0, RGB_G1, RGB_G2, RGB_G3], greens);
   gbc.setBgPalette(7, [RGB_G0, RGB_G1, RGB_G2, RGB_G3], greens);
 
@@ -154,10 +158,36 @@ function convert8x8To2bpp(pixels, width, sx, sy, mode = false) {
           const next = dr * dr + dg * dg + db * db;
           if (next < distance) { distance = next; nearest = i; }
         }
-        ci = mode === "text" ? 1 : nearest;
+        ci = mode === "text" ? 1 : mode === "textSecondary" ? 2 :
+          mode === "iconText" ? 3 : mode === "textPalette" ? Math.min(3, nearest + 1) : nearest;
       }
       lo |= (ci & 1) << (7 - x);
       hi |= ((ci >> 1) & 1) << (7 - x);
+    }
+    bytes[y * 2] = lo;
+    bytes[y * 2 + 1] = hi;
+  }
+  return bytes;
+}
+
+function convertHudIconTo2bpp(pixels, width, sx, sy) {
+  const bytes = new Uint8Array(16);
+  for (let y = 0; y < 8; y++) {
+    let lo = 0, hi = 0;
+    for (let x = 0; x < 8; x++) {
+      const idx = ((sy + y) * width + (sx + x)) * 4;
+      const color = [pixels[idx], pixels[idx + 1], pixels[idx + 2]];
+      let colorIndex = 0, distance = Infinity;
+      if (pixels[idx + 3] >= 64) {
+        for (let i = 0; i < hudIconRgbPalette.length; i++) {
+          const rgb = hudIconRgbPalette[i];
+          const dr = color[0] - rgb[0], dg = color[1] - rgb[1], db = color[2] - rgb[2];
+          const next = dr * dr + dg * dg + db * db;
+          if (next < distance) { distance = next; colorIndex = i; }
+        }
+      }
+      lo |= (colorIndex & 1) << (7 - x);
+      hi |= ((colorIndex >> 1) & 1) << (7 - x);
     }
     bytes[y * 2] = lo;
     bytes[y * 2 + 1] = hi;
@@ -422,6 +452,68 @@ function drawSpecialTile(ctx, cell, id, attr, hit = false, hitImage = null, floo
 // El codigo usa ids internos desplazados una posicion.
 const HUD_GLYPHS = { heart: 184, coin: 185, mana: 186, crystal: 187 };
 const GLYPH_COIN = HUD_GLYPHS.coin, GLYPH_DIGIT0 = 127; // digitos: 128-136 = 1-9, 137 = 0
+const HUD_DARK_TILE_ID = 156;
+
+const HUD_FONT_GLYPHS = {
+  "0": { source: 52, width: 6, advance: 7 },
+  "1": { source: 53, width: 6, advance: 7 },
+  "2": { source: 54, width: 6, advance: 7 },
+  "3": { source: 55, width: 6, advance: 7 },
+  "4": { source: 56, width: 6, advance: 7 },
+  "5": { source: 57, width: 6, advance: 7 },
+  "6": { source: 58, width: 6, advance: 7 },
+  "7": { source: 59, width: 6, advance: 7 },
+  "8": { source: 60, width: 6, advance: 7 },
+  "9": { source: 61, width: 6, advance: 7 },
+  ":": { source: 62, width: 6, advance: 2 },
+  "/": { source: 65, width: 6, advance: 5 },
+  LV: { source: 68, width: 6, advance: 7 },
+  P: { source: 15, width: 6, advance: 7 },
+  W: { source: 22, width: 6, advance: 7 },
+  M: { source: 12, width: 6, advance: 7 },
+  A: { source: 0, width: 6, advance: 7 },
+  heart: { source: 66, width: 8, advance: 8 },
+  coin: { source: 67, width: 8, advance: 8 },
+};
+const HUD_ABILITY_ART = {
+  power: {
+    inactive: [
+      "0000000000000000", "0111111111111000", "1111111111111100", "1111111101111100",
+      "1111110011111100", "1111000111111100", "1100000000111100", "1111000000000100",
+      "1111111000011100", "1111111000111100", "1111110011111100", "1111100111111100",
+      "1111011111111100", "1111111111111100", "0111111111111000", "0000000000000000",
+    ],
+  },
+  move: {
+    inactive: [
+      "0000000000000000", "0111111111111000", "1111111111111100", "1111111101111100",
+      "1111111100111100", "1111111110011100", "1111111110001100", "1100000000000100",
+      "1110010000000100", "1111111110001100", "1111111110011100", "1111111100111100",
+      "1111111101111100", "1111111111111100", "0111111111111000", "0000000000000000",
+    ],
+  },
+};
+const HUD_HOURGLASS_TILES = 149;
+const HUD_DECOR_VRAM_IDS = [
+  ...Array.from({ length: 24 }, (_, i) => 96 + i),
+  121, 122, 125, 128, 131, 132,
+];
+const HUD_ABILITY_VRAM_TILES = {
+  power: [134, 135, 136, 137],
+  move: [138, 139, 147, 148],
+};
+const HUD_ABILITY_BOTTOM_VRAM_TILES = new Set([
+  HUD_ABILITY_VRAM_TILES.power[2], HUD_ABILITY_VRAM_TILES.power[3],
+  HUD_ABILITY_VRAM_TILES.move[2], HUD_ABILITY_VRAM_TILES.move[3],
+]);
+const HUD_EXTRA_DECOR_VRAM_IDS = [190, 191];
+const HUD_KEEP_DECOR_MAP_CELLS = new Set([32 + 6, 32 + 12, 32 + 13]);
+const HUD_IMAGE_BY_TILE = new Map();
+let hudFontBuffer = null, hudFontBufferCtx = null, hudFontSlotCursor = 0;
+let hudAbilityImageTiles = {};
+let hudHourglassImages = [];
+let hudAbilityImageBytes = new WeakMap();
+const HUD_ICON_IMAGE_SET = new WeakSet();
 
 // Texto: los glifos de la fuente 8x8 se componen en 32 tiles libres del banco 1.
 const FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,ñ";
@@ -430,8 +522,9 @@ const EXTRA_GLYPHS = [
   ["0000010", "0000100", "0000100", "0001000", "0010000", "0010000", "0100000"],
   ["0111110", "1000001", "1011101", "1010001", "1011101", "1000001", "0111110"],
 ];
-const TEXT_IDS = Array.from({ length: 32 }, (_, i) => TEXT_VRAM_FIRST + i);
-const TEXT_TILES = TEXT_IDS.length, SPACE_W = 3;
+const TEXT_TILES = 32 - HUD_EXTRA_DECOR_VRAM_IDS.length;
+const TEXT_IDS = Array.from({ length: TEXT_TILES }, (_, i) => TEXT_VRAM_FIRST + i);
+const SPACE_W = 3;
 const TEXT_SLOT = new Map(TEXT_IDS.map((id, i) => [id, i]));
 const fontGlyphs = {};
 let tileBufCtx = null, lastText = null;
@@ -629,7 +722,7 @@ function drawGlyph(ctx, id, x, y) {
   }
 }
 
-let hudBarHalf, hudBarFull, hudBarEndHalf, hudBarLoopHalf, hudBarLoopFull, hudTop;
+let hudTop;
 const HUD_VRAM_FIRST = 96;
 const HUD_TILE_IDS = [80, 81, 103, 104, 105, 119, 120,
   ...Array.from({ length: 26 }, (_, i) => 125 + i),
@@ -646,57 +739,62 @@ function hudTileId(id) {
 
 function initHud() {
   const atlas = assets.biomeTilesets[0];
-  const sample = document.createElement("canvas");
-  sample.width = sample.height = 8;
-  const sampleCtx = sample.getContext("2d");
-  sampleCtx.drawImage(atlas, (139 % 32) * 8, (139 >> 5) * 8, 8, 8, 0, 0, 8, 8);
-  const pixels = sampleCtx.getImageData(0, 0, 8, 8).data;
-  const colors = new Set();
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3]) colors.add((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]);
-  }
-  const brightness = (color) => 299 * (color >> 16) + 587 * ((color >> 8) & 255) + 114 * (color & 255);
-  const palette = [...colors].sort((a, b) => brightness(b) - brightness(a));
-  if (palette.length !== 4) throw new Error(`La barra de mana debe tener 4 colores; tiene ${palette.length}`);
-  const variant = (source, replacements) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 8;
-    const c = canvas.getContext("2d");
-    c.drawImage(source, 0, 0);
-    const data = c.getImageData(0, 0, 8, 8), px = data.data;
-    for (let i = 0; i < px.length; i += 4) {
-      if (!px[i + 3]) continue;
-      const color = (px[i] << 16) | (px[i + 1] << 8) | px[i + 2];
-      if (!replacements.has(color)) continue;
-      const next = replacements.get(color);
-      px[i] = next >> 16; px[i + 1] = (next >> 8) & 255; px[i + 2] = next & 255;
-    }
-    c.putImageData(data, 0, 0);
-    return canvas;
-  };
-  const half = new Map([[palette[1], palette[2]]]);
-  const full = new Map([[palette[1], palette[0]]]);
-  hudBarHalf = variant(sample, half);
-  hudBarFull = variant(sample, full);
-  hudBarEndHalf = variant(sample, new Map([[palette[0], palette[2]], [palette[1], palette[0]]]));
-  const loop = document.createElement("canvas");
-  loop.width = loop.height = 8;
-  loop.getContext("2d").drawImage(atlas, (141 % 32) * 8, (141 >> 5) * 8, 8, 8, 0, 0, 8, 8);
-  hudBarLoopHalf = variant(loop, half);
-  hudBarLoopFull = variant(loop, full);
   hudTop = document.createElement("canvas");
   hudTop.width = hudTop.height = 8;
   const topCtx = hudTop.getContext("2d");
   for (let x = 0; x < 8; x++)
     topCtx.drawImage(atlas, (142 % 32) * 8 + 7, (142 >> 5) * 8, 1, 8, x, 0, 1, 8);
 
+  HUD_IMAGE_TILES.clear();
+  HUD_IMAGE_BY_TILE.clear();
+  hudAbilityImageTiles = {};
+  hudHourglassImages = [];
+  hudAbilityImageBytes = new WeakMap();
+  const hudSheet = getImagePixels(assets.hudTilesImage);
+  if (!hudSheet || hudSheet.width < 96 || hudSheet.height < 48)
+    throw new Error("No se pudo leer assets/Tiles_HUD.PNG");
+  hudIconRgbPalette = readHudIconPalette(hudSheet);
+  hudFontBuffer = document.createElement("canvas");
+  hudFontBuffer.width = TEXT_TILES * 8;
+  hudFontBuffer.height = 16;
+  hudFontBufferCtx = hudFontBuffer.getContext("2d");
+
   const firstImage = HUD_VRAM_FIRST + HUD_TILE_IDS.length;
-  HUD_IMAGE_TILES.set(hudTop, firstImage);
-  HUD_IMAGE_TILES.set(hudBarHalf, firstImage + 1);
-  HUD_IMAGE_TILES.set(hudBarFull, firstImage + 2);
-  HUD_IMAGE_TILES.set(hudBarEndHalf, firstImage + 3);
-  HUD_IMAGE_TILES.set(hudBarLoopHalf, firstImage + 4);
-  HUD_IMAGE_TILES.set(hudBarLoopFull, firstImage + 5);
+  registerHudImage(hudTop, firstImage);
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 10; col++) {
+    const tileIndex = row * 10 + col;
+    const image = makeHudSheetTile(hudSheet, (col + 2) * 8, 24 + row * 8);
+    registerHudImage(image, HUD_DECOR_VRAM_IDS[tileIndex]);
+  }
+  for (let col = 0; col < HUD_EXTRA_DECOR_VRAM_IDS.length; col++) {
+    const image = makeHudSheetTile(hudSheet, col * 8, 24);
+    registerHudImage(image, HUD_EXTRA_DECOR_VRAM_IDS[col]);
+  }
+  for (const [ability, variants] of Object.entries(HUD_ABILITY_ART)) {
+    hudAbilityImageTiles[ability] = {};
+    for (const [state, rows] of Object.entries(variants)) {
+      hudAbilityImageTiles[ability][state] = Array.from({ length: 4 }, (_, part) =>
+        makeHudArtTile(rows, (part % 2) * 8, (part >> 1) * 8));
+    }
+    const sourceX = ability === "power" ? 64 : 80;
+    hudAbilityImageTiles[ability].ready = Array.from({ length: 4 }, (_, part) =>
+      makeHudSheetTile(hudSheet, sourceX + (part % 2) * 8, (part >> 1) * 8));
+    for (const state of ["inactive", "ready"]) {
+      for (const image of hudAbilityImageTiles[ability][state]) {
+        HUD_ICON_IMAGE_SET.add(image);
+        hudAbilityImageBytes.set(image, convertHudIconTo2bpp(image.pixels, 8, 0, 0));
+      }
+    }
+  }
+  for (let state = 0; state < 7; state++) {
+    const image = makeHudSheetTile(hudSheet, state * 8, 0);
+    hudHourglassImages.push(image);
+    HUD_ICON_IMAGE_SET.add(image);
+    registerHudImage(image, HUD_HOURGLASS_TILES + state);
+  }
+
+  if (!getImagePixels(assets.font6Image)) throw new Error("No se pudo leer assets/font_6x6.png");
+
   if (hasGBC() && gbc.vram) {
     const atlasPixels = getImagePixels(atlas);
     if (!atlasPixels) throw new Error("No se pudieron leer los tiles del HUD");
@@ -707,20 +805,247 @@ function initHud() {
     for (const [cv, tid] of HUD_IMAGE_TILES) {
       const pObj = getImagePixels(cv);
       if (!pObj) throw new Error("No se pudo leer una imagen del HUD");
-      gbc.vram[1].set(convert8x8To2bpp(pObj.pixels, 8, 0, 0, false), tid * 16);
+      const tile = HUD_ICON_IMAGE_SET.has(cv)
+        ? convertHudIconTo2bpp(pObj.pixels, 8, 0, 0)
+        : convert8x8To2bpp(pObj.pixels, 8, 0, 0, false);
+      gbc.vram[1].set(tile, tid * 16);
+    }
+    gbc.vram[1].set(new Uint8Array(16).fill(0xff), HUD_DARK_TILE_ID * 16);
+  }
+}
+
+function registerHudImage(image, tileId) {
+  HUD_IMAGE_TILES.set(image, tileId);
+  HUD_IMAGE_BY_TILE.set(tileId, image);
+}
+
+function makeHudArtTile(rows, startX, startY) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 8;
+  const ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(8, 8);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const color = hudIconRgbPalette[Number(rows[startY + y][startX + x])];
+    const i = (y * 8 + x) * 4;
+    image.data[i] = color[0];
+    image.data[i + 1] = color[1];
+    image.data[i + 2] = color[2];
+    image.data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  canvas.pixels = image.data;
+  return canvas;
+}
+
+function readHudIconPalette(source) {
+  const colors = new Map();
+  for (let y = 0; y < 16; y++) for (let x = 64; x < 96; x++) {
+    const i = (y * source.width + x) * 4;
+    if (source.pixels[i + 3] < 64) continue;
+    const rgb = [source.pixels[i], source.pixels[i + 1], source.pixels[i + 2]];
+    colors.set(rgb.join(","), rgb);
+  }
+  const palette = [...colors.values()].sort((a, b) =>
+    (a[0] * 299 + a[1] * 587 + a[2] * 114) - (b[0] * 299 + b[1] * 587 + b[2] * 114));
+  if (palette.length !== 4) throw new Error(`Los iconos activos del HUD deben usar 4 colores; tienen ${palette.length}`);
+  return palette;
+}
+
+function makeHudSheetTile(source, sx, sy) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 8;
+  const ctx = canvas.getContext("2d");
+  const tile = ctx.createImageData(8, 8);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const from = ((sy + y) * source.width + sx + x) * 4;
+    const to = (y * 8 + x) * 4;
+    tile.data.set(source.pixels.subarray(from, from + 4), to);
+  }
+  ctx.putImageData(tile, 0, 0);
+  canvas.pixels = tile.data;
+  return canvas;
+}
+
+function hudFontTokens(text) {
+  const source = String(text).toUpperCase();
+  const tokens = [];
+  for (let i = 0; i < source.length;) {
+    const token = source.startsWith("LV", i) ? "LV" : source[i];
+    if (!HUD_FONT_GLYPHS[token]) throw new Error(`Glifo no disponible en el HUD: ${token}`);
+    tokens.push(token);
+    i += token.length;
+  }
+  return tokens;
+}
+
+function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette") {
+  const width = tokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+  if (!hasGBCPPU() || !gbc.mapTile || !hudFontBufferCtx) {
+    if (colorMode === "textSecondary") {
+      hudFontBufferCtx.clearRect(0, 0, width, 8);
+      let pen = 0;
+      for (const token of tokens) {
+        const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
+        hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, 0, glyph.width, 8);
+        pen += glyph.advance;
+      }
+      const previousComposite = hudFontBufferCtx.globalCompositeOperation;
+      hudFontBufferCtx.globalCompositeOperation = "source-in";
+      hudFontBufferCtx.fillStyle = "rgb(85, 116, 42)";
+      hudFontBufferCtx.fillRect(0, 0, width, 8);
+      hudFontBufferCtx.globalCompositeOperation = previousComposite || "source-over";
+      ctx.drawImage(hudFontBuffer, 0, 0, width, 8, x, y, width, 8);
+    } else {
+      let pen = 0;
+      for (const token of tokens) {
+        const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
+        ctx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, x + pen, y, glyph.width, 8);
+        pen += glyph.advance;
+      }
+    }
+    return;
+  }
+  const offsetX = x & 7, offsetY = y & 7;
+  const tileCountX = Math.ceil((offsetX + width) / 8);
+  const tileCountY = Math.ceil((offsetY + 8) / 8);
+  const tileCount = tileCountX * tileCountY;
+  if (hudFontSlotCursor + tileCount > TEXT_TILES) throw new Error("El texto del HUD excede los tiles reservados");
+  hudFontBufferCtx.clearRect(0, 0, tileCountX * 8, tileCountY * 8);
+  let pen = offsetX;
+  for (const token of tokens) {
+    const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
+    hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, offsetY, glyph.width, 8);
+    pen += glyph.advance;
+  }
+  const pixels = hudFontBufferCtx.getImageData(0, 0, tileCountX * 8, tileCountY * 8).data;
+  const col = x >> 3, row = (y - VIEW_H) >> 3;
+  for (let tileY = 0; tileY < tileCountY; tileY++) for (let tileX = 0; tileX < tileCountX; tileX++) {
+    const mapRow = row + tileY, mapCol = col + tileX;
+    const mapIndex = mapRow * 32 + mapCol;
+    if (mapRow < 0 || mapRow >= 3 || mapCol < 0 || mapCol >= 20) continue;
+
+    const existingTile = gbc.mapTile[1][mapIndex];
+    if (offsetY > 0 && tileY === 0 && HUD_ABILITY_BOTTOM_VRAM_TILES.has(existingTile)) {
+      const tileBytes = gbc.vram[1].slice(existingTile * 16, existingTile * 16 + 16);
+      const textBytes = convert8x8To2bpp(pixels, tileCountX * 8, tileX * 8, tileY * 8, "iconText");
+      for (let glyphX = 0; glyphX < 8; glyphX++) {
+        const pixelIndex = (tileY * 8 + 7) * tileCountX * 8 + tileX * 8 + glyphX;
+        if (pixels[pixelIndex * 4 + 3] < 64) continue;
+        const mask = 1 << (7 - glyphX);
+        tileBytes[14] = (tileBytes[14] & ~mask) | (textBytes[14] & mask);
+        tileBytes[15] = (tileBytes[15] & ~mask) | (textBytes[15] & mask);
+      }
+      gbc.vram[1].set(tileBytes, existingTile * 16);
+      continue;
+    }
+
+    const tileId = TEXT_VRAM_FIRST + hudFontSlotCursor++;
+    gbc.vram[1].set(convert8x8To2bpp(pixels, tileCountX * 8, tileX * 8, tileY * 8, colorMode), tileId * 16);
+    gbc.mapTile[1][mapIndex] = tileId;
+    gbc.mapAttr[1][mapIndex] = 0x0b;
+  }
+}
+
+function drawHudFontText(ctx, text, x, y, colorMode = "textPalette") {
+  drawHudFontTokens(ctx, hudFontTokens(text), x, y, colorMode);
+}
+
+function drawHudFontField(ctx, text, x, y, maxCharacters, colorMode = "textPalette") {
+  const tokens = hudFontTokens(text);
+  if (tokens.length > maxCharacters) throw new Error("El valor excede el ancho de su campo del HUD");
+  const fieldEnd = x + maxCharacters * 7;
+  for (let tileX = (x >> 3) * 8; tileX < fieldEnd; tileX += 8)
+    drawHudDarkTile(ctx, tileX, y);
+  drawHudFontText(ctx, text, x, y, colorMode);
+}
+
+function drawHudFontIconField(ctx, icon, text, x, y, maxCharacters) {
+  const valueTokens = hudFontTokens(text);
+  if (valueTokens.length > maxCharacters) throw new Error("El valor excede el ancho de su campo del HUD");
+  const fieldX = x + HUD_FONT_GLYPHS[icon].advance;
+  const fieldEnd = fieldX + maxCharacters * 7;
+  for (let tileX = (fieldX >> 3) * 8; tileX < fieldEnd; tileX += 8)
+    drawHudDarkTile(ctx, tileX, y);
+  drawHudFontTokens(ctx, [icon, ...valueTokens], x, y);
+}
+
+function drawHudFontLabeledField(ctx, label, text, x, y, maxCharacters) {
+  const labelWidth = hudFontTokens(label).reduce((width, token) => width + HUD_FONT_GLYPHS[token].advance, 0);
+  const fieldX = x + labelWidth;
+  const fieldEnd = fieldX + maxCharacters * 7;
+  if (hudFontTokens(text).length > maxCharacters) throw new Error("El valor excede el ancho de su campo del HUD");
+  for (let tileX = (fieldX >> 3) * 8; tileX < fieldEnd; tileX += 8)
+    drawHudDarkTile(ctx, tileX, y);
+  drawHudFontText(ctx, label + text, x, y, "textSecondary");
+}
+
+function drawHudDarkTile(ctx, x, y) {
+  const col = x >> 3, row = (y - VIEW_H) >> 3;
+  if (row >= 0 && row < 3 && col >= 0 && col < 20 &&
+      HUD_KEEP_DECOR_MAP_CELLS.has(row * 32 + col)) return;
+  if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
+    if (row >= 0 && row < 3 && col >= 0 && col < 20) {
+      const mapIndex = row * 32 + col;
+      if (HUD_ABILITY_BOTTOM_VRAM_TILES.has(gbc.mapTile[1][mapIndex])) return;
+      gbc.mapTile[1][mapIndex] = HUD_DARK_TILE_ID;
+      gbc.mapAttr[1][mapIndex] = 0x08;
+    }
+    return;
+  }
+  const [r, g, b] = hudIconRgbPalette[0];
+  ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+  ctx.fillRect(x, y, 8, 8);
+}
+
+function drawHudFontGlyph(ctx, name, x, y) {
+  const token = name === "heart" ? "heart" : name === "coin" ? "coin" : name;
+  if (!HUD_FONT_GLYPHS[token]) throw new Error(`Icono de HUD no disponible: ${name}`);
+  drawHudFontTokens(ctx, [token], x, y);
+}
+
+function drawHudAbilityIcon(ctx, ability, ready, x, y) {
+  const states = hudAbilityImageTiles[ability];
+  if (!states) throw new Error(`Habilidad de HUD no disponible: ${ability}`);
+  const images = states[ready ? "ready" : "inactive"];
+  const tileIds = HUD_ABILITY_VRAM_TILES[ability];
+  for (let part = 0; part < 4; part++) {
+    const image = images[part], px = x + (part % 2) * 8, py = y + (part >> 1) * 8;
+    if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
+      const tileId = tileIds[part], mapIndex = ((py - VIEW_H) >> 3) * 32 + (px >> 3);
+      gbc.vram[1].set(hudAbilityImageBytes.get(image), tileId * 16);
+      gbc.mapTile[1][mapIndex] = tileId;
+      gbc.mapAttr[1][mapIndex] = 0x0d;
+    } else {
+      ctx.drawImage(image, 0, 0, 8, 8, px, py, 8, 8);
     }
   }
+}
+
+function campaignHudClock() {
+  if (typeof storyModeActive !== "function" || !storyModeActive() ||
+      typeof campaignTimeRemaining !== "number" || typeof CAMPAIGN_TIME_LIMIT_FRAMES !== "number") return null;
+  const total = CAMPAIGN_TIME_LIMIT_FRAMES;
+  const remaining = Math.max(0, Math.min(total, campaignTimeRemaining));
+  const elapsed = total - remaining;
+  const seconds = Math.ceil(remaining / 59.73);
+  const minutes = Math.floor(seconds / 60);
+  const text = `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+  const state = Math.min(6, Math.floor(elapsed * 7 / total));
+  const blinkRate = remaining <= 10 * 59.73 ? 2 : remaining <= 60 * 59.73 ? 1 : 0;
+  const visible = !blinkRate || (Math.floor(elapsed / (59.73 / (blinkRate * 2))) & 1) === 0;
+  return { text, state, visible };
 }
 
 function drawHudImage(ctx, image, sx, sy, x, y, attr = 0) {
   if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
     const tileId = HUD_IMAGE_TILES.get(image);
     if (tileId === undefined) throw new Error("Imagen del HUD no reservada en VRAM");
+    const palette = HUD_ICON_IMAGE_SET.has(image) ? 0x05 : 0;
     const c = x >> 3, r = (y - VIEW_H) >> 3;
     if (r >= 0 && r < 3 && c >= 0 && c < 20) {
       const mi = r * 32 + c;
       gbc.mapTile[1][mi] = tileId;
-      gbc.mapAttr[1][mi] = attr | 0x08;
+      gbc.mapAttr[1][mi] = attr | palette | 0x08;
     }
     return;
   }
@@ -789,36 +1114,54 @@ function drawHud(ctx) {
   drawHudTile(ctx, 145, 152, top + 8, 0x20);
   drawHudTile(ctx, 148, 0, top + 16);
   drawHudTile(ctx, 148, 152, top + 16, 0x20);
-  for (const x of [3, 11]) {
-    drawHudTile(ctx, 144, x * 8, top);
-    drawHudTile(ctx, 147, x * 8, top + 8);
-    drawHudTile(ctx, 150, x * 8, top + 16);
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 10; col++) {
+    const tileId = HUD_DECOR_VRAM_IDS[row * 10 + col];
+    const image = HUD_IMAGE_BY_TILE.get(tileId);
+    if (!image) throw new Error("Falta un tile decorativo del HUD");
+    drawHudImage(ctx, image, 0, 0, 48 + col * 8, top + row * 8);
   }
-  for (const [x, ids] of [[1, [80, 81]], [4, [103, 104, 105]], [12, [119, 120]], [16, [125, 126, 127]]])
-    ids.forEach((id, i) => drawHudTile(ctx, id, (x + i) * 8, top));
-
+  for (let col = 0; col < HUD_EXTRA_DECOR_VRAM_IDS.length; col++) {
+    const image = HUD_IMAGE_BY_TILE.get(HUD_EXTRA_DECOR_VRAM_IDS[col]);
+    if (!image) throw new Error("Falta un tile decorativo del HUD");
+    drawHudImage(ctx, image, 0, 0, 32 + col * 8, top);
+  }
   const active = players.filter((p) => p.active);
   if (!active.length) return;
-  const p = active[Math.floor(frame / 180) % active.length];
-  drawGlyph(ctx, HUD_GLYPHS.heart, 8, top + 8);
-  drawHudNumber(ctx, p.hp, 16, top + 8, 8);
-  drawGlyph(ctx, HUD_GLYPHS.mana, 32, top + 8);
-  drawHudNumber(ctx, p.coins, 96, top + 8, 16);
-  drawGlyph(ctx, HUD_GLYPHS.coin, 112, top + 8);
-  drawHudNumber(ctx, p.crystals, 128, top + 8, 16);
-  drawGlyph(ctx, HUD_GLYPHS.crystal, 144, top + 8);
-  if (active.length > 1) drawHudNumber(ctx, p.id + 1, 120, top + 8, 8);
-
-  const halves = Math.floor(Math.max(0, Math.min(CFG.specialCharge, p.mana)) * 12 / CFG.specialCharge);
-  for (let i = 0; i < 6; i++) {
-    const fill = Math.max(0, Math.min(2, halves - i * 2));
-    const x = (5 + i) * 8, end = i === 5;
-    if (!fill) drawHudTile(ctx, i === 0 || end ? 138 : 140, x, top + 8, end ? 0x60 : 0);
-    else drawHudImage(ctx, i === 0 || end
-      ? (fill === 2 ? hudBarFull : end ? hudBarEndHalf : hudBarHalf)
-      : (fill === 2 ? hudBarLoopFull : hudBarLoopHalf),
-      0, 0, x, top + 8, end ? 0x60 : 0);
+  if (hasGBCPPU()) {
+    textFrameCache.clear();
+    textSlotCursor = 0;
   }
+  hudFontSlotCursor = 0;
+  const p = active[Math.floor(frame / 180) % active.length];
+  const hp = Math.min(99, Math.max(0, Math.floor(p.hp)));
+  const coins = Math.min(999999, Math.max(0, Math.floor(p.coins)));
+  const campaign = typeof storyModeActive === "function" && storyModeActive() &&
+    typeof currentCampaign === "function" ? currentCampaign() : null;
+  const levelMax = campaign ? campaign.levels.length : 16;
+  const currentLevel = Math.min(levelMax, Math.max(1, typeof level === "number" ? level : 1));
+
+  drawHudFontIconField(ctx, "heart", String(hp), 4, top, 2);
+  drawHudFontIconField(ctx, "coin", String(coins), 4, top + 8, 6);
+  drawHudFontLabeledField(ctx, "LV", `${currentLevel}/${levelMax}`, 4, top + 16, 5);
+
+  const clock = campaignHudClock();
+  if (clock && clock.visible) {
+    drawHudImage(ctx, hudHourglassImages[clock.state], 0, 0, 64, top + 8, 0x05);
+    drawHudFontField(ctx, clock.text, 73, top + 8, 5);
+  }
+
+  const manaMax = CFG.specialCharge;
+  const mana = Math.max(0, Math.min(manaMax, p.mana));
+  const powerReady = mana >= manaMax;
+  const missingMana = manaMax > 0 ? Math.min(99, Math.ceil((manaMax - mana) * 99 / manaMax)) : 0;
+  const cooldown = Number.isFinite(p.tpCooldown) ? Math.max(0, p.tpCooldown) : 0;
+  const moveReady = cooldown === 0;
+  const powerText = powerReady ? "PW" : String(missingMana);
+  const moveText = moveReady ? "MA" : String(Math.min(99, Math.ceil(cooldown / 60)));
+  drawHudAbilityIcon(ctx, "power", powerReady, 128, top);
+  drawHudAbilityIcon(ctx, "move", moveReady, 144, top);
+  drawHudFontField(ctx, powerText, 128, top + 15, 2);
+  drawHudFontField(ctx, moveText, 144, top + 15, 2);
 }
 
 function enemySpriteY(e) {

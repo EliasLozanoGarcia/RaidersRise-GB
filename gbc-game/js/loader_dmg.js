@@ -93,6 +93,7 @@ window.DMGLoader = (function () {
         enemyDeathImage,
         teleportImage,
         fontImage,
+        font6Image,
         selectionImage,
         profileImage,
         qrImage,
@@ -100,6 +101,7 @@ window.DMGLoader = (function () {
         shotBigImage,
         reloadImage,
         cityTileset,
+        hudTilesImage,
         cinematicBundle
       ] = await Promise.all([
         loadImage("assets/tileset_GBC_Urban.png"),
@@ -120,6 +122,7 @@ window.DMGLoader = (function () {
         loadImage("assets/die_VFX.png"),
         loadImage("assets/Teleport_GBC.png"),
         loadImage("assets/font_8x8.png"),
+        loadImage("assets/font_6x6.png"),
         loadImage("assets/selection Screen.png"),
         loadImage("assets/riders Profile.png"),
         loadImage("assets/QR.png"),
@@ -128,6 +131,7 @@ window.DMGLoader = (function () {
         loadImage("assets/disparo_Big.png").catch(() => null),   // Kathy
         loadImage("assets/Reload.png"),
         loadImage("assets/tileset_City.png"),
+        loadImage("assets/Tiles_HUD.PNG"),
         loadCinematics()
       ]);
 
@@ -208,6 +212,7 @@ window.DMGLoader = (function () {
         tilesetImage,
         biomeTilesets: [tilesetImage, desertTileset, snowTileset],
         cityTileset,
+        hudTilesImage,
         cinematicScenes: cinematicBundle.scenes,
         cinematicImages: cinematicBundle.images,
         urbanTransparentTileset,
@@ -222,6 +227,7 @@ window.DMGLoader = (function () {
         enemyDeathImage,
         teleportImage,
         fontImage,
+        font6Image,
         selectionImage,
         profileImage,
         qrImage,

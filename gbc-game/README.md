@@ -92,6 +92,20 @@ soltarlos, continúan en la última dirección. El dash termina antes si chocan 
 un obstáculo. Durante el dash son inmunes al daño y recogen monedas y objetos
 que atraviesen.
 
+En Single Player no aparecen los cristales grandes. La campaña tiene un límite
+inicial de 10 minutos de tiempo de juego; el contador se pausa en menús, tienda,
+pausa y cinemáticas. Desde que se completa el nivel 4 aparece la tienda de
+upgrades antes de la cinemática de transición, si existe. La opción **Upgrades**
+del menú de pausa sigue disponible desde el nivel 1. La habilidad de movimiento
+(teletransporte de Kathy y dash de Kurt/Skreek) empieza con 30 segundos de
+cooldown; cada mejora lo reduce 5 segundos hasta cero. El contador visual del
+HUD muestra la cuenta atrás de campaña, vida, monedas, nivel y los estados de
+las habilidades PW y MA con la fuente `font_6x6.png`. El reloj de arena cambia
+entre siete estados; parpadea una vez por segundo al quedar un minuto y dos
+veces por segundo durante los últimos diez segundos. Los adornos, estados del
+reloj e iconos activos se extraen de `assets/Tiles_HUD.PNG`; los glifos tienen
+un píxel de separación.
+
 Para abrir un cofre o una puerta, mantente empujándolo en su dirección durante
 1,5 segundos. La hoja de la puerta gira junto al marco y deja libre el paso. Si
 dejas de empujar o te alejas antes de abrirlos, el progreso se reinicia. La

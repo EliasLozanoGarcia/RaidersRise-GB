@@ -6,17 +6,20 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function setup(character, facing) {
+function setup(character, facing, cooldown = 40) {
   const context = vm.createContext({ console });
   vm.runInContext(`
-    const CFG = { teleportCooldown: 40 };
+    const CFG = { teleportCooldown: ${cooldown} };
     const BTN = { UP: 1, DOWN: 2, LEFT: 4, RIGHT: 8, A: 16, B: 32 };
     const DIRS = [[-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1]];
     const DIR_INDEX = [];
     DIRS.forEach((d, i) => { DIR_INDEX[(d[1] + 1) * 3 + d[0] + 1] = i; });
     const PBOX = {};
     const input = { held: [0], pressed: [BTN.B] };
+    let players = [];
     let frame = 0, blocked = false;
+    function rnd() { return 0; }
+    function shuffle(values) { return values.slice(); }
     function unstickPlayer() {}
     function sfx() {}
     function tryMove(p, dx, dy) {
@@ -74,4 +77,27 @@ test("dash diagonal reduce ambos ejes a la mitad y se detiene al chocar", () => 
   assert.equal(run("player.y"), 4 * (144 >> 1));
   run("blocked = true; updatePlayer(player)");
   assert.equal(run("player.dash"), null);
+});
+
+test("cada mejora reduce cinco segundos el cooldown hasta llegar a cero", () => {
+  const run = setup(1, 5, 1792);
+  assert.equal(run("moveCooldownFrames()"), 1792);
+  run("upg.moveCd = 1");
+  assert.equal(run("moveCooldownFrames()"), 1493);
+  run("upg.moveCd = 6");
+  assert.equal(run("moveCooldownFrames()"), 0);
+  run("upg.moveCd = 7");
+  assert.equal(run("moveCooldownFrames()"), 0);
+});
+
+test("comprar la mejora tambien reduce el cooldown que ya esta en marcha", () => {
+  const run = setup(1, 5, 1792);
+  run(`
+    players = [{ active: true, coins: 100, tpCooldown: 600 }];
+    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "moveCd")] };
+    input.pressed[0] = BTN.A;
+    updateShop();
+  `);
+  assert.equal(run("upg.moveCd"), 1);
+  assert.equal(run("players[0].tpCooldown"), 301);
 });

@@ -76,12 +76,20 @@ function setup() {
       if (fillVal) pixels.fill(fillVal);
       return { width: w, height: h, pixels };
     }
+    const hudTilesImage = mockImg(96, 48);
+    const hudIconColors = [[15,56,15], [36,77,29], [85,116,42], [122,149,58]];
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 96; x++) {
+      const color = hudIconColors[(x + y) % 4], i = (y * 96 + x) * 4;
+      hudTilesImage.pixels.set([...color, 255], i);
+    }
     const assets = {
       tilesetImage: atlas,
       biomeTilesets: [atlas],
       playerImage: mockImg(144, 96, 100),
       enemyImage: mockImg(64, 16, 100),
       fontImage: mockImg(64, 96, 255),
+      font6Image: mockImg(64, 96, 255),
+      hudTilesImage,
       pickupTileset: mockImg(256, 64, 100),
       reloadImage: mockImg(8, 8, 100),
       enemyDeathImage: mockImg(8, 8, 100),
@@ -432,7 +440,8 @@ test("los tiles del HUD sobreviven a la carga del mapa y sus composites", () => 
   const run = setup();
   const result = run(`
     initHud();
-    const hudSlots = [...HUD_TILES.values(), ...HUD_IMAGE_TILES.values()];
+    drawHud(gbc.ctx);
+    const hudSlots = [...HUD_TILES.values(), ...HUD_IMAGE_TILES.values(), ...Object.values(HUD_ABILITY_VRAM_TILES).flat()];
     const before = hudSlots.map(id => Array.from(gbc.vram[1].slice(id * 16, (id + 1) * 16)));
     ensureTilesetLoaded();
     compCv = { width: 8, height: 8, pixels: new Uint8ClampedArray(8 * 8 * 4).fill(255) };
@@ -445,7 +454,7 @@ test("los tiles del HUD sobreviven a la carga del mapa y sus composites", () => 
   assert.equal(result, true);
 });
 
-test("el fondo del HUD limpia las celdas vacias al reducirse un numero", () => {
+test("los huecos del HUD usan el tile oscuro al reducirse un numero", () => {
   const run = setup();
   run(`
     initHud();
@@ -454,8 +463,51 @@ test("el fondo del HUD limpia las celdas vacias al reducirse un numero", () => {
     players[0].coins = 9;
     drawHud(gbc.ctx);
   `);
-  assert.equal(run("gbc.mapTile[1][32 + 12]"), run("hudTileId(146)"));
-  assert.equal(run("gbc.mapAttr[1][32 + 12]"), 8);
+  assert.equal(run("gbc.mapTile[1][32 + 3]"), run("HUD_DARK_TILE_ID"));
+  assert.equal(run("gbc.mapAttr[1][32 + 3]"), 8);
+  assert.equal(run("gbc.vram[1].subarray(HUD_DARK_TILE_ID * 16, (HUD_DARK_TILE_ID + 1) * 16).every(value => value === 255)"), true);
+});
+
+test("los tiles 51, 57 y 58 del HUD no se sustituyen por el relleno oscuro", () => {
+  const run = setup();
+  run(`
+    initHud();
+    players[0].coins = 9;
+    drawHud(gbc.ctx);
+    drawHudFontField(gbc.ctx, "9:58", 73, VIEW_H + 8, 5);
+  `);
+  assert.equal(run("gbc.mapTile[1][32 + 6]"), run("HUD_DECOR_VRAM_IDS[10]"));
+  assert.equal(run("gbc.mapTile[1][32 + 12]"), run("HUD_DECOR_VRAM_IDS[16]"));
+  assert.equal(run("gbc.mapTile[1][32 + 13]"), run("HUD_DECOR_VRAM_IDS[17]"));
+});
+
+test("PW y MA suben un pixel sin borrar la fila inferior de sus iconos", () => {
+  const run = setup();
+  const result = run(`
+    initHud();
+    setupGBCPalettes();
+    const icons = ["power", "move"];
+    icons.map((ability, index) => {
+      const x = 128 + index * 16, col = x >> 3;
+      drawHudAbilityIcon(gbc.ctx, ability, false, x, VIEW_H);
+      const mapIndex = 32 + col;
+      const tileId = gbc.mapTile[1][mapIndex];
+      const before = Array.from(gbc.vram[1].slice(tileId * 16, tileId * 16 + 16));
+      drawHudFontField(gbc.ctx, ability === "power" ? "PW" : "MA", x, VIEW_H + 15, 2);
+      const after = Array.from(gbc.vram[1].slice(tileId * 16, tileId * 16 + 16));
+      return {
+        tilePreserved: gbc.mapTile[1][mapIndex] === tileId,
+        palettePreserved: gbc.mapAttr[1][mapIndex] === 0x0d,
+        iconRowsPreserved: before.slice(0, 14).every((value, i) => value === after[i]),
+        labelOverlaid: after[14] === 255 && after[15] === 255,
+        followingTextRow: gbc.mapTile[1][64 + col] >= TEXT_VRAM_FIRST
+      };
+    })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
+    { tilePreserved: true, palettePreserved: true, iconRowsPreserved: true, labelOverlaid: true, followingTextRow: true },
+    { tilePreserved: true, palettePreserved: true, iconRowsPreserved: true, labelOverlaid: true, followingTextRow: true }
+  ]);
 });
 
 test("los composites se copian directamente desde los datos pregenerados", () => {

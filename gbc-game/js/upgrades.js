@@ -36,6 +36,7 @@ const bulletRange = () => CFG.bulletRange + 24 * lv("range");
 const reloadFrames = () => mulf(CFG.reloadFrames, 256 - 38 * lv("reload"));
 const manaRegen = () => 1 + lv("mana");
 const invulnFrames = () => CFG.invuln + 30 * lv("invuln");
+const moveCooldownFrames = () => Math.max(0, CFG.teleportCooldown - Math.round(5 * 59.73) * lv("moveCd"));
 
 // name: texto del tileset (A-Z, �, 0-9); base: coste inicial; step: coste extra por nivel; max: niveles.
 const UPGRADES = [
@@ -52,10 +53,12 @@ const UPGRADES = [
   { key: "reload", name: "RECARGA RAP", base: 5, step: 3, max: 4 },
   { key: "mana", name: "MANA RAPIDO", base: 5, step: 3, max: 3 },
   { key: "invuln", name: "INVULNERAB", base: 4, step: 3, max: 3 },
+  { key: "moveCd", name: "MOVE CD", base: 6, step: 4, max: 6 },
 ];
 const upgCost = (u) => u.base + u.step * lv(u.key);
 let shop = null, level = 1;
-let shopSource = "pause"; // "pause" | "death" | "win"
+let shopSource = "pause"; // "pause" | "death" | "win" | "story-win"
+let shopContinuation = null;
 let levelStartUpg = {};
 let levelStartResources = [];
 
@@ -88,18 +91,23 @@ function rollOffers() {
   return shuffle([pick, ...rest]);
 }
 
-// Abre la tienda. source: "death" (reaparece en el mismo nivel) o "win" (pasa al siguiente).
-function openShop(source = "death") {
+// "story-win" permite continuar a la cinematica sin avanzar el nivel otra vez.
+function openShop(source = "death", continuation = null) {
   shopSource = source; // Guardamos si se abrió por morir ("death") o por ganar ("win")
+  shopContinuation = continuation;
   shop = { sel: 0, offers: rollOffers() };
   if (!shop.offers.length) closeShopAndContinue();
 }
 
 function closeShopAndContinue() {
   shop = null;
+  const continuation = shopContinuation;
+  shopContinuation = null;
 
   if (shopSource === "pause") {
     paused = true;
+  } else if (shopSource === "story-win") {
+    if (continuation) continuation();
   } else if (shopSource === "win") {
     // Si veníamos de ganar el nivel (llegar al END), SÍ avanzamos al siguiente nivel
     nextLevel();
@@ -128,6 +136,9 @@ function updateShop() {
       spendCoins(upgCost(u));
       upg[u.key] = lv(u.key) + 1;
       sfx("coin");
+      if (u.key === "moveCd") {
+        for (const p of players) p.tpCooldown = Math.max(0, p.tpCooldown - Math.round(5 * 59.73));
+      }
       for (const p of players) {
         if (u.key === "hp") p.hp = Math.min(maxHp(p), p.hp + 1);
         if (u.key === "mag") p.ammo = ammoMax(p);

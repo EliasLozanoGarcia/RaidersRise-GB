@@ -2,6 +2,7 @@
 /* Campanas de Single Player y progreso persistente. */
 
 const CAMPAIGN_SAVE_KEY = "raidersCampaignProgress";
+const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round(20 * 60 * 59.73);
 
 // La campaña de Kathy usa los catorce mapas Level0 preparados en Tiled.
 const CAMPAIGNS = [
@@ -29,6 +30,8 @@ const CAMPAIGNS = [
 ];
 
 let campaignProgress = { unlocked: [0], completed: {}, level: 1, character: 0, upgrades: {} };
+let campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
+let campaignTimeExpired = false;
 
 function storyModeActive() {
   return typeof multiplayer === "undefined" || !multiplayer;
@@ -61,6 +64,8 @@ function saveCampaignProgress() {
 
 function resetCampaignProgress() {
   campaignProgress = { unlocked: [0], completed: {}, level: 1, character: 0, upgrades: {} };
+  campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
+  campaignTimeExpired = false;
   if (typeof upg !== "undefined") upg = {};
   saveCampaignProgress();
 }
@@ -71,6 +76,8 @@ function beginCampaign(character = 0, fresh = false) {
   if (!campaignProgress.unlocked.includes(character)) return false;
   campaignProgress.character = character;
   campaignProgress.level = 1;
+  campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
+  campaignTimeExpired = false;
   if (typeof level !== "undefined") level = 1;
   saveCampaignProgress();
   return true;

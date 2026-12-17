@@ -12,23 +12,41 @@ function setup() {
     const PICKUP = { heart: 152, coin: 153, mana: 154, crystal: 155 };
     const VIEW_H = 120, HUD_H = 24, GBC_W = 160;
     const CFG = { specialCharge: 120 };
-    let frame = 0;
-    let players = [{ id: 0, active: true, hp: 9, mana: 0, coins: 99, crystals: 99 }];
+    const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round(20 * 60 * 59.73);
+    let campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
+    let frame = 0, level = 16, screen = "game";
+    let storyActive = true;
+    const storyModeActive = () => storyActive;
+    const currentCampaign = () => ({ levels: Array(16) });
+    let players = [{
+      id: 0, active: true, hp: 9, mana: 0, coins: 99, crystals: 99,
+      tpCooldown: Math.round(30 * 59.73)
+    }];
     const palette = [0x7a953a, 0x4b6e1a, 0x0f380f, 0x002204];
-    const atlasPixels = new Uint8ClampedArray(8 * 8 * 4);
-    for (let i = 0; i < 64; i++) {
+    const atlasPixels = new Uint8ClampedArray(256 * 64 * 4);
+    for (let i = 0; i < 256 * 64; i++) {
       const color = palette[i % 4], p = i * 4;
       atlasPixels[p] = color >> 16; atlasPixels[p + 1] = (color >> 8) & 255;
       atlasPixels[p + 2] = color & 255; atlasPixels[p + 3] = 255;
     }
-    const atlas = { pixels: atlasPixels };
-    const assets = { biomeTilesets: [atlas], tilesetImage: {}, pickupTileset: {} };
+    const atlas = { width: 256, height: 64, pixels: atlasPixels };
+    const font6Image = { width: 64, height: 96, pixels: new Uint8ClampedArray(64 * 96 * 4) };
+    const hudPixels = new Uint8ClampedArray(96 * 48 * 4);
+    const hudColors = [[15,56,15], [36,77,29], [85,116,42], [122,149,58]];
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 96; x++) {
+      const color = hudColors[(x + y) % 4], i = (y * 96 + x) * 4;
+      hudPixels.set([...color, 255], i);
+    }
+    const hudTilesImage = { width: 96, height: 48, pixels: hudPixels };
+    const assets = { biomeTilesets: [atlas], tilesetImage: {}, pickupTileset: {}, font6Image, hudTilesImage };
     const document = { createElement() {
       const canvas = { width: 0, height: 0 };
       const ctx = {
-        drawImage(image) { canvas.pixels = new Uint8ClampedArray(image.pixels); },
-        getImageData() { return { data: new Uint8ClampedArray(canvas.pixels) }; },
-        putImageData(data) { canvas.pixels = data.data; }
+        createImageData(w, h) { return { data: new Uint8ClampedArray(w * h * 4) }; },
+        drawImage(image) { if (image && image.pixels) canvas.pixels = new Uint8ClampedArray(image.pixels); },
+        getImageData() { return { data: new Uint8ClampedArray(canvas.pixels || []) }; },
+        putImageData(data) { canvas.pixels = data.data; },
+        clearRect() {}
       };
       canvas.getContext = () => ctx;
       return canvas;
@@ -40,75 +58,144 @@ function setup() {
     const calls = [];
     drawHudTile = (ctx, id, x, y, attr = 0) => calls.push({ kind: "tile", id, x, y, attr });
     drawHudImage = (ctx, image, sx, sy, x, y, attr = 0) =>
-      calls.push({ kind: "bar", image: image === hudBarHalf ? "half" : image === hudBarFull ? "full"
-        : image === hudBarEndHalf ? "endHalf" : image === hudBarLoopHalf ? "loopHalf"
-        : image === hudBarLoopFull ? "loopFull" : "top", x, y, attr });
-    drawGlyph = (ctx, id, x, y) => calls.push({ kind: "icon", id, x, y });
-    drawHudNumber = (ctx, value, x, y, width) => calls.push({ kind: "number", value, x, y, width });
-    drawText = (ctx, text, x, y) => calls.push({ kind: "text", text, x, y });
+      calls.push({ kind: "image", tile: HUD_IMAGE_TILES.get(image), x, y, attr });
+    drawHudFontGlyph = (ctx, glyph, x, y) => calls.push({ kind: "glyph", glyph, x, y });
+    drawHudFontText = (ctx, text, x, y, colorMode) => calls.push({ kind: "text", text, x, y, colorMode });
+    drawHudFontTokens = (ctx, tokens, x, y, colorMode) =>
+      calls.push({ kind: "text", text: tokens.join(""), x, y, colorMode });
+    drawHudDarkTile = (ctx, x, y) => calls.push({ kind: "dark", x, y });
+    drawHudAbilityIcon = (ctx, ability, ready, x, y) =>
+      calls.push({ kind: "ability", ability, ready, x, y });
+    drawText = (ctx, text, x, y) => calls.push({ kind: "legacyText", text, x, y });
     const ctx = { fillRect() {} };
-    const bar = () => Array.from({ length: 6 }, (_, i) =>
-      calls.filter(c => c.y === 128 && c.x === 40 + i * 8).pop());
   `, context);
   return (code) => vm.runInContext(code, context);
 }
 
-test("las variantes de mana remapean exactamente los tonos solicitados", () => {
-  const run = setup();
-  const firstPixels = (name) => Array.from(run(`${name}.pixels.slice(0, 16)`));
-  assert.deepEqual(firstPixels("hudBarHalf"), [
-    122, 149, 58, 255, 15, 56, 15, 255, 15, 56, 15, 255, 0, 34, 4, 255
-  ]);
-  assert.deepEqual(firstPixels("hudBarFull"), [
-    122, 149, 58, 255, 122, 149, 58, 255, 15, 56, 15, 255, 0, 34, 4, 255
-  ]);
-  assert.deepEqual(firstPixels("hudBarEndHalf"), [
-    15, 56, 15, 255, 122, 149, 58, 255, 15, 56, 15, 255, 0, 34, 4, 255
-  ]);
-});
-
-test("la barra usa seis tiles y llena cada mitad, incluidos los extremos volteados", () => {
-  const run = setup();
-  const getBar = (mana) => {
-    run(`players[0].mana = ${mana}; calls.length = 0; drawHud(ctx)`);
-    return JSON.parse(run("JSON.stringify(bar())"));
-  };
-  assert.deepEqual(getBar(0).map(c => [c.id, c.attr]), [[138, 0], [140, 0], [140, 0], [140, 0], [140, 0], [138, 96]]);
-  assert.equal(getBar(9)[0].id, 138);
-  assert.equal(getBar(10)[0].image, "half");
-  assert.equal(getBar(20)[0].image, "full");
-  assert.equal(getBar(30)[1].image, "loopHalf");
-  const almostFull = getBar(110);
-  assert.equal(almostFull[5].image, "endHalf");
-  assert.equal(almostFull[5].attr, 96);
-  const full = getBar(120);
-  assert.deepEqual(full.map(c => c.image), ["full", "loopFull", "loopFull", "loopFull", "loopFull", "full"]);
-  assert.equal(full[5].attr, 96);
-  assert.deepEqual(getBar(121), full);
-});
-
-test("el panel sigue el mockup y alterna jugadores sin cambiar sus datos", () => {
+test("el HUD muestra vida, monedas, nivel, cuenta atrás y los valores iniciales de habilidades", () => {
   const run = setup();
   run("drawHud(ctx)");
-  assert.equal(run("calls.filter(c => c.kind === 'bar' && c.image === 'top').length"), 18);
-  assert.equal(run("[80,81,103,104,105,119,120,125,126,127].every(id => calls.some(c => c.kind === 'tile' && c.id === id))"), true);
-  assert.equal(run("calls.some(c => c.kind === 'tile' && c.id === 105 && c.x === 48 && c.y === 120)"), true);
-  assert.equal(run("calls.filter(c => c.kind === 'icon').map(c => c.id).join(',')"), "184,186,185,187");
-  assert.equal(run("calls.filter(c => c.kind === 'number').map(c => c.value).join(',')"), "9,99,99");
-  run(`
-    players.push({ id: 1, active: true, hp: 3, mana: 120, coins: 12, crystals: 4 });
-    frame = 180; calls.length = 0; drawHud(ctx);
-  `);
-  assert.equal(run("calls.filter(c => c.kind === 'number').map(c => c.value).join(',')"), "3,12,4,2");
-  assert.equal(run("bar().map(c => c.image).join(',')"), "full,loopFull,loopFull,loopFull,loopFull,full");
-  run("frame = 360; calls.length = 0; drawHud(ctx)");
-  assert.equal(run("calls.filter(c => c.kind === 'number').map(c => c.value).join(',')"), "9,99,99,1");
+  assert.equal(run("calls.filter(c => c.kind === 'image' && c.tile === HUD_IMAGE_TILES.get(hudTop)).length"), 18);
+  assert.equal(run("calls.filter(c => c.kind === 'image' && (HUD_DECOR_VRAM_IDS.includes(c.tile) || HUD_EXTRA_DECOR_VRAM_IDS.includes(c.tile))).length"), 32);
+  assert.equal(run("calls.some(c => c.kind === 'image' && HUD_DECOR_VRAM_IDS.includes(c.tile) && c.x === 120 && c.y === 120)"), true);
+  assert.equal(run("[32,40].every(x => calls.some(c => c.kind === 'image' && HUD_EXTRA_DECOR_VRAM_IDS.includes(c.tile) && c.x === x && c.y === 120))"), true);
+  assert.equal(run("[[48, HUD_DECOR_VRAM_IDS[10]], [96, HUD_DECOR_VRAM_IDS[16]], [104, HUD_DECOR_VRAM_IDS[17]]].every(([x, tile]) => calls.some(c => c.kind === 'image' && c.tile === tile && c.x === x && c.y === 128))"), true);
+  assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96 + 16) * 4]"), true);
+  assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_EXTRA_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96) * 4]"), true);
+  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,20:00,99,30");
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'heart9').x"), 4);
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'coin99').x"), 4);
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === '20:00').x"), 73);
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'LV16/16').x"), 4);
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'LV16/16').colorMode"), "textSecondary");
+  assert.equal(run("calls.filter(c => c.kind === 'ability').map(c => `${c.ability}:${c.ready}`).join(',')"), "power:false,move:false");
+  assert.equal(run("calls.some(c => c.kind === 'image' && c.tile === HUD_HOURGLASS_TILES && c.x === 64 && c.y === 128 && c.attr === 5)"), true);
+  assert.equal(run("calls.some(c => c.kind === 'legacyText')"), false);
 });
 
-test("la recarga no dibuja texto en el HUD", () => {
+test("los indicadores muestran PW y MA cuando sus habilidades están listas", () => {
   const run = setup();
-  run(`players[0].reloadT = 20; frame = 8; drawHud(ctx)`);
-  run(`players.push({ id: 1, active: true, hp: 3, mana: 0, coins: 0, crystals: 0, reloadT: 20 });
-    calls.length = 0; drawHud(ctx)`);
-  assert.equal(run("calls.some(c => c.kind === 'text')"), false);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(hudIconRgbPalette)")), [
+    [15,56,15], [36,77,29], [85,116,42], [122,149,58]
+  ]);
+  run(`
+    players[0].mana = CFG.specialCharge;
+    players[0].tpCooldown = 0;
+    calls.length = 0;
+    drawHud(ctx);
+  `);
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2).map(c => c.text).join(',')"), "PW,MA");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2).every(c => c.y === 135)"), true);
+  assert.equal(run("calls.filter(c => c.kind === 'ability').map(c => `${c.ability}:${c.ready}`).join(',')"), "power:true,move:true");
+  assert.equal(run("hudAbilityImageTiles.power.ready.every(image => HUD_ICON_IMAGE_SET.has(image))"), true);
+  assert.equal(run(`
+    (() => {
+      const bytes = hudAbilityImageBytes.get(hudAbilityImageTiles.power.ready[0]);
+      return new Set(Array.from({ length: 64 }, (_, i) => {
+        const bit = 7 - (i & 7), row = (i >> 3) * 2;
+        return ((bytes[row] >> bit) & 1) | (((bytes[row + 1] >> bit) & 1) << 1);
+      })).size;
+    })()
+  `), 4);
+});
+
+test("cada número y letra del HUD deja un píxel entre glifos", () => {
+  const run = setup();
+  assert.equal(run("Object.entries(HUD_FONT_GLYPHS).filter(([token, glyph]) => glyph.width === 6 && token !== ':' && token !== '/').every(([, glyph]) => glyph.advance === 7)"), true);
+  assert.equal(run("HUD_FONT_GLYPHS[':'].advance"), 2);
+  assert.equal(run("HUD_FONT_GLYPHS['/'].advance"), 5);
+  assert.equal(run("HUD_FONT_GLYPHS.LV.advance"), 7);
+  const timePositions = run("(() => { let x = 0; return hudFontTokens('10:00').map(token => { const position = x; x += HUD_FONT_GLYPHS[token].advance; return position; }); })()");
+  const levelPositions = run("(() => { let x = 0; return hudFontTokens('LV16/16').map(token => { const position = x; x += HUD_FONT_GLYPHS[token].advance; return position; }); })()");
+  assert.deepEqual(Array.from(timePositions), [0, 7, 14, 16, 23]);
+  assert.deepEqual(Array.from(levelPositions), [0, 7, 14, 21, 26, 33]);
+});
+
+test("el tono central de la moneda se conserva al convertir texto para GBC", () => {
+  const run = setup();
+  const indices = run(`
+    (() => {
+      const pixels = new Uint8ClampedArray(8 * 8 * 4);
+      const set = (x, color) => pixels.set([...color, 255], x * 4);
+      set(0, [122, 149, 58]);
+      set(1, [75, 110, 26]);
+      const bytes = convert8x8To2bpp(pixels, 8, 0, 0, "textPalette");
+      return [0, 1, 2].map(x => ((bytes[0] >> (7 - x)) & 1) | (((bytes[1] >> (7 - x)) & 1) << 1));
+    })()
+  `);
+  assert.deepEqual(Array.from(indices), [1, 2, 0]);
+  assert.equal(run(`
+    (() => {
+      const pixels = new Uint8ClampedArray(8 * 8 * 4);
+      pixels.set([122, 149, 58, 255], 0);
+      const bytes = convert8x8To2bpp(pixels, 8, 0, 0, "textSecondary");
+      return ((bytes[1] >> 7) & 1) << 1 | (bytes[0] >> 7 & 1);
+    })()
+  `), 2);
+});
+
+test("los huecos de los campos numéricos se rellenan con tiles oscuros", () => {
+  const run = setup();
+  run("drawHud(ctx)");
+  assert.equal(run("calls.some(c => c.kind === 'dark' && c.x === 16 && c.y === 120)"), true);
+  assert.equal(run("[24,32,40,48].every(x => calls.some(c => c.kind === 'dark' && c.x === x && c.y === 128))"), true);
+});
+
+test("la cuenta atrás cambia entre siete estados y se oculta fuera de campaña", () => {
+  const run = setup();
+  const states = [];
+  for (let state = 0; state < 7; state++) {
+    const remaining = Math.floor(run("CAMPAIGN_TIME_LIMIT_FRAMES") * (1 - state / 7));
+    run(`campaignTimeRemaining = ${remaining}`);
+    states.push(run("campaignHudClock().state"));
+  }
+  assert.deepEqual(states, [0, 1, 2, 3, 4, 5, 6]);
+  run("storyActive = false");
+  assert.equal(run("campaignHudClock()"), null);
+});
+
+test("el reloj parpadea una vez por segundo al minuto y dos veces por segundo en los diez segundos finales", () => {
+  const run = setup();
+  const remaining = Math.round(59 * 59.73);
+  run(`campaignTimeRemaining = ${remaining}`);
+  const minuteVisible = run("campaignHudClock().visible");
+  run(`campaignTimeRemaining = ${remaining - 30}`);
+  assert.notEqual(run("campaignHudClock().visible"), minuteVisible);
+
+  const finalTenSeconds = Math.round(9 * 59.73);
+  run(`campaignTimeRemaining = ${finalTenSeconds}`);
+  const finalVisible = run("campaignHudClock().visible");
+  run(`campaignTimeRemaining = ${finalTenSeconds - 15}`);
+  assert.notEqual(run("campaignHudClock().visible"), finalVisible);
+});
+
+test("el HUD limita vida y monedas a la capacidad de sus campos", () => {
+  const run = setup();
+  run(`
+    players[0].hp = 123;
+    players[0].coins = 1234567;
+    calls.length = 0;
+    drawHud(ctx);
+  `);
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(0, 2).map(c => c.text).join(',')"), "heart99,coin999999");
 });

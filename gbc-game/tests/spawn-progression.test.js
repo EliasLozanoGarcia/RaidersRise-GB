@@ -13,7 +13,8 @@ function setup() {
       crystalCount: 1, hurtFlash: 6, enemyTypes: {
         slime: { weight: 1, hp: 2, size: 8, speed: 256 }
       }, speedJitter: 0 };
-    let level = 1;
+    let level = 1, storyMode = false;
+    function storyModeActive() { return storyMode; }
     let stats = { kills: 0 }, gameOver = false, goSel = 0;
     let enemies = [], players = [], bullets = [], specialExplosions = [], enemyDeathEffects = [], spawnPoints = [], wave = 0;
     function sfx() {}
@@ -319,6 +320,22 @@ test("los cristales grandes aparecen solo cada tres niveles y respetan el limite
   assert.equal(run("itemsLayer.filter(i => i === 30).length"), 0);
   run("level = 15; itemsLayer.fill(-1); cullItems()");
   assert.equal(run("itemsLayer.some(i => i >= 0)"), false);
+});
+
+test("Single Player omite los cristales grandes sin alterar los niveles normales", () => {
+  const run = setup();
+  run(`
+    function buildCrystals() {
+      itemsLayer.fill(-1);
+      for (const [dy, ids] of [[0,[30,31]],[1,[62,63]],[2,[94,95]]]) {
+        for (let dx=0; dx<2; dx++) itemsLayer[(2+dy)*MAP_W+4+dx] = ids[dx];
+      }
+    }
+    level = 3; storyMode = true; buildCrystals(); cullItems();
+  `);
+  assert.equal(run("findMapRewards(itemsLayer, MAP_W, MAP_H).crystal.length"), 0);
+  run("storyMode = false; buildCrystals(); cullItems()");
+  assert.equal(run("findMapRewards(itemsLayer, MAP_W, MAP_H).crystal.length"), 1);
 });
 
 test("extraer un cristal requiere 270 ticks y no entrega monedas", () => {

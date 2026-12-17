@@ -19,21 +19,38 @@ function setupUpdate() {
     const PBOX = { x: 0, y: 0, w: 8, h: 8 };
     const CFG = { teleportEffectFrames: 32, enemyDeathFrames: 12, hurtFlash: 6 };
     let screen = "game", shop = null, gameOver = false, paused = false, multiplayer = false;
+    let storyMode = false, objectiveComplete = false, level = 1;
+    let campaignTimeRemaining = 100, campaignTimeExpired = false;
     let goSel = 0, levelLogic = null, stats = { kills: 7, shots: 9, time: 20 };
     let players = [{ id: 0, active: true, hp: 1, inv: 0, shield: 0, x: 0, y: 0 }];
     let enemies = [], teleportEffects = [], enemyDeathEffects = [];
     const blasts = new Map();
-    let shopCalls = 0, spawnUpdates = 0, playerUpdates = 0;
+    let shopCalls = 0, shopSource = null, shopContinuation = null;
+    let cinematicCalls = [], spawnUpdates = 0, playerUpdates = 0;
+    function storyModeActive() { return storyMode; }
+    function storyObjectiveComplete() { return objectiveComplete; }
+    function storyLevelDefinition(n) {
+      return n === 4 ? { outro: "level-4-outro" } : n === 5 ? { intro: "level-5-intro" } : null;
+    }
+    function commitStoryLevel() {}
+    function storyCampaignComplete() { return false; }
+    function resetGame() {}
+    function captureLevelStartResources() {}
     function overlap() { return true; }
     function sfx() {}
     function invulnFrames() { return 60; }
+    function updateCinematic() {}
     function updateSpecialExplosions() {}
     function updateInteractives() {}
     function updateCoins() {}
+    function updateShop() {}
     function updatePlayer() { playerUpdates++; }
     function updateEnemies() {}
     function updateSpawnPoints() { spawnUpdates++; }
-    function openShop() { shopCalls++; shop = {}; }
+    function openShop(source, continuation) {
+      shopCalls++; shopSource = source; shopContinuation = continuation; shop = {};
+    }
+    function startCinematic(id, done) { cinematicCalls.push(id); if (done) done(); }
     function openSelect() { screen = "select"; }
   `, context);
   load(context, "main.js", true);
@@ -87,6 +104,36 @@ test("al llegar a la salida no se simula otro frame tras abrir la tienda", () =>
   assert.equal(run("shopCalls"), 1);
   assert.equal(run("playerUpdates"), 0);
   assert.equal(run("spawnUpdates"), 0);
+});
+
+test("el limite de campaña solo avanza durante gameplay y termina al agotarse", () => {
+  const run = setupUpdate();
+  run("storyMode = true; campaignTimeRemaining = 2; update()");
+  assert.equal(run("campaignTimeRemaining"), 1);
+  run("screen = 'cinematic'; update()");
+  assert.equal(run("campaignTimeRemaining"), 1);
+  run("screen = 'game'; shop = {}; update()");
+  assert.equal(run("campaignTimeRemaining"), 1);
+  run("shop = null; paused = true; update()");
+  assert.equal(run("campaignTimeRemaining"), 1);
+  run("paused = false; update()");
+  assert.equal(run("campaignTimeRemaining"), 0);
+  assert.equal(run("campaignTimeExpired"), true);
+  assert.equal(run("gameOver"), true);
+});
+
+test("desde el nivel 4 la tienda se abre antes de la cinematica de transicion", () => {
+  const run = setupUpdate();
+  run(`
+    storyMode = true; objectiveComplete = true; level = 4;
+    levelLogic = { end: [0, 0, 20, 20] };
+    update();
+  `);
+  assert.equal(run("level"), 5);
+  assert.equal(run("shopSource"), "story-win");
+  assert.equal(run("cinematicCalls.length"), 0);
+  run("shopContinuation()");
+  assert.equal(run("JSON.stringify(cinematicCalls)"), '["level-4-outro"]');
 });
 
 test("las estadisticas se conservan al avanzar y se reinician en una partida nueva", () => {
