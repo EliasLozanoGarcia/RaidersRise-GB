@@ -692,7 +692,8 @@ function checkBulletHitItems(bx, by) {
         }
         const drop = findDropCell(b.tx, b.ty);
         if (drop >= 0) {
-          const prizes = LUCKY_DROPS.filter((item) => item !== PICKUP.grenade);
+          const prizes = LUCKY_DROPS.filter((item) =>
+            item !== PICKUP.grenade && item !== PICKUP.shield && item !== PICKUP.key);
           let prize = prizes[rnd(prizes.length)];
           if (prize === PICKUP.coin && rnd(10) >= coinChanceTenths()) {
             const others = prizes.filter((item) => item !== PICKUP.coin && item !== PICKUP.mana);

@@ -2,11 +2,11 @@
   "version": 1,
   "columns": 32,
   "tileSize": 8,
-  "count": 1675,
-  "uniqueCount": 240,
-  "uniqueSha256": "b7ecf0d72924073b600ccca7ca7603fe30100913715f54d1e6ddb6a0fa084d56",
+  "count": 1833,
+  "uniqueCount": 254,
+  "uniqueSha256": "a3f1e32eb05021104007a1965f898f292f6e686763568226b285cd0c748150a0",
   "sourceSha256": {
-    "urban": "ed7436fa2d421efe6f66700a8567f6abc5e4b39282e7d074d6a9648d5f04902a",
+    "urban": "969114b52dc432a7aa133b0264a9fef896916723e6065c8b4ae093604429b5bf",
     "desert": "adaea5e8018e801c1147b8146c6266f80973d15f4e2e82e34b8a686d2caa2c84",
     "snow": "5dc2624abf882156ba953007b204c1f27491ee03ad61f7363cc32018134fa184",
     "urban-transparent": "2fc591d761ac97ca00a892d4b624d41f3d8d80c54644c37c2b0afeddfb10cf5e"
@@ -47299,7 +47299,4738 @@
           }
         ]
       }
+    },
+    {
+      "id": 1676,
+      "offset": 26800,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 122,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1677,
+      "offset": 26816,
+      "unique": 40,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1678,
+      "offset": 26832,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 122,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1679,
+      "offset": 26848,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1680,
+      "offset": 26864,
+      "unique": 40,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1681,
+      "offset": 26880,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1682,
+      "offset": 26896,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1683,
+      "offset": 26912,
+      "unique": 40,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1684,
+      "offset": 26928,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1685,
+      "offset": 26944,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1686,
+      "offset": 26960,
+      "unique": 40,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1687,
+      "offset": 26976,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1688,
+      "offset": 26992,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1689,
+      "offset": 27008,
+      "unique": 40,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1690,
+      "offset": 27024,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1691,
+      "offset": 27040,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1692,
+      "offset": 27056,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1693,
+      "offset": 27072,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1694,
+      "offset": 27088,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1695,
+      "offset": 27104,
+      "unique": 4,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 51,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1696,
+      "offset": 27120,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 51,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1697,
+      "offset": 27136,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 51,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1698,
+      "offset": 27152,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 51,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1699,
+      "offset": 27168,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 51,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1700,
+      "offset": 27184,
+      "unique": 16,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 101,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1701,
+      "offset": 27200,
+      "unique": 16,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 38,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1702,
+      "offset": 27216,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1703,
+      "offset": 27232,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1704,
+      "offset": 27248,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1705,
+      "offset": 27264,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1706,
+      "offset": 27280,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1707,
+      "offset": 27296,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1708,
+      "offset": 27312,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1709,
+      "offset": 27328,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1710,
+      "offset": 27344,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1711,
+      "offset": 27360,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1712,
+      "offset": 27376,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1713,
+      "offset": 27392,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 113,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1714,
+      "offset": 27408,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1715,
+      "offset": 27424,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1716,
+      "offset": 27440,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1717,
+      "offset": 27456,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1718,
+      "offset": 27472,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1719,
+      "offset": 27488,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1720,
+      "offset": 27504,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1721,
+      "offset": 27520,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1722,
+      "offset": 27536,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1723,
+      "offset": 27552,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1724,
+      "offset": 27568,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1725,
+      "offset": 27584,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1726,
+      "offset": 27600,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1727,
+      "offset": 27616,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1728,
+      "offset": 27632,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1729,
+      "offset": 27648,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1730,
+      "offset": 27664,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1731,
+      "offset": 27680,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1732,
+      "offset": 27696,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1733,
+      "offset": 27712,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1734,
+      "offset": 27728,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1735,
+      "offset": 27744,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1736,
+      "offset": 27760,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 88,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1737,
+      "offset": 27776,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 88,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1738,
+      "offset": 27792,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1739,
+      "offset": 27808,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1740,
+      "offset": 27824,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1741,
+      "offset": 27840,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1742,
+      "offset": 27856,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1743,
+      "offset": 27872,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1744,
+      "offset": 27888,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1745,
+      "offset": 27904,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1746,
+      "offset": 27920,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1747,
+      "offset": 27936,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1748,
+      "offset": 27952,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1749,
+      "offset": 27968,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1750,
+      "offset": 27984,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1751,
+      "offset": 28000,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1752,
+      "offset": 28016,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1753,
+      "offset": 28032,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1754,
+      "offset": 28048,
+      "unique": 39,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1755,
+      "offset": 28064,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1756,
+      "offset": 28080,
+      "unique": 39,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 64,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1757,
+      "offset": 28096,
+      "unique": 16,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 43,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1758,
+      "offset": 28112,
+      "unique": 16,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 43,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1759,
+      "offset": 28128,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 53,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1760,
+      "offset": 28144,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 53,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1761,
+      "offset": 28160,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 53,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1762,
+      "offset": 28176,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 53,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1763,
+      "offset": 28192,
+      "unique": 16,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 39,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1764,
+      "offset": 28208,
+      "unique": 16,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 39,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 93,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1765,
+      "offset": 28224,
+      "unique": 99,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 38,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1766,
+      "offset": 28240,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1767,
+      "offset": 28256,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 51,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1768,
+      "offset": 28272,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1769,
+      "offset": 28288,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 51,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1770,
+      "offset": 28304,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1771,
+      "offset": 28320,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 51,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1772,
+      "offset": 28336,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1773,
+      "offset": 28352,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 51,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1774,
+      "offset": 28368,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1775,
+      "offset": 28384,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1776,
+      "offset": 28400,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1777,
+      "offset": 28416,
+      "unique": 31,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 20,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1778,
+      "offset": 28432,
+      "unique": 31,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 20,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1779,
+      "offset": 28448,
+      "unique": 31,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 20,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1780,
+      "offset": 28464,
+      "unique": 32,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 22,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1781,
+      "offset": 28480,
+      "unique": 240,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 76,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1782,
+      "offset": 28496,
+      "unique": 241,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 113,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 77,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1783,
+      "offset": 28512,
+      "unique": 240,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 76,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1784,
+      "offset": 28528,
+      "unique": 242,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 112,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 78,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1785,
+      "offset": 28544,
+      "unique": 243,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 113,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 79,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1786,
+      "offset": 28560,
+      "unique": 242,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 112,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 78,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1787,
+      "offset": 28576,
+      "unique": 32,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 22,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1788,
+      "offset": 28592,
+      "unique": 32,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 22,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1789,
+      "offset": 28608,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1790,
+      "offset": 28624,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1791,
+      "offset": 28640,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1792,
+      "offset": 28656,
+      "unique": 1,
+      "flip": 96,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 53,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 122,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1793,
+      "offset": 28672,
+      "unique": 99,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 100,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1794,
+      "offset": 28688,
+      "unique": 125,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 100,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 93,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1795,
+      "offset": 28704,
+      "unique": 229,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 88,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1796,
+      "offset": 28720,
+      "unique": 4,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 51,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1797,
+      "offset": 28736,
+      "unique": 244,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 76,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1798,
+      "offset": 28752,
+      "unique": 245,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 77,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1799,
+      "offset": 28768,
+      "unique": 246,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 76,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1800,
+      "offset": 28784,
+      "unique": 247,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 78,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1801,
+      "offset": 28800,
+      "unique": 248,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 79,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1802,
+      "offset": 28816,
+      "unique": 249,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 78,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1803,
+      "offset": 28832,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 50,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 122,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1804,
+      "offset": 28848,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 50,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1805,
+      "offset": 28864,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 50,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1806,
+      "offset": 28880,
+      "unique": 33,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 50,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 24,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1807,
+      "offset": 28896,
+      "unique": 250,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 39,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1808,
+      "offset": 28912,
+      "unique": 250,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 39,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1809,
+      "offset": 28928,
+      "unique": 251,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 42,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1810,
+      "offset": 28944,
+      "unique": 251,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 42,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1811,
+      "offset": 28960,
+      "unique": 252,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 53,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1812,
+      "offset": 28976,
+      "unique": 98,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 52,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1813,
+      "offset": 28992,
+      "unique": 128,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 54,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1814,
+      "offset": 29008,
+      "unique": 253,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 77,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1815,
+      "offset": 29024,
+      "unique": 253,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 77,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1816,
+      "offset": 29040,
+      "unique": 244,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 76,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1817,
+      "offset": 29056,
+      "unique": 248,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 79,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1818,
+      "offset": 29072,
+      "unique": 248,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 79,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1819,
+      "offset": 29088,
+      "unique": 247,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 78,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1820,
+      "offset": 29104,
+      "unique": 1,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 49,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 122,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1821,
+      "offset": 29120,
+      "unique": 3,
+      "flip": 32,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 48,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 92,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1822,
+      "offset": 29136,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 52,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1823,
+      "offset": 29152,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 52,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1824,
+      "offset": 29168,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 52,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1825,
+      "offset": 29184,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 52,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1826,
+      "offset": 29200,
+      "unique": 40,
+      "flip": 32,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 112,
+            "attr": 64,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 122,
+            "attr": 96,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 65,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1827,
+      "offset": 29216,
+      "unique": 2,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 123,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1828,
+      "offset": 29232,
+      "unique": 4,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 56,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 124,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1829,
+      "offset": 29248,
+      "unique": 99,
+      "flip": 0,
+      "recipe": {
+        "biome": "desert",
+        "kind": "normal",
+        "layers": [
+          {
+            "source": "desert",
+            "tile": 100,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "desert",
+            "tile": 29,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1830,
+      "offset": 29264,
+      "unique": 5,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 54,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 156,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1831,
+      "offset": 29280,
+      "unique": 6,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 54,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 157,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1832,
+      "offset": 29296,
+      "unique": 7,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 54,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 158,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 1833,
+      "offset": 29312,
+      "unique": 8,
+      "flip": 0,
+      "recipe": {
+        "biome": "urban",
+        "kind": "special",
+        "layers": [
+          {
+            "source": "urban",
+            "tile": 54,
+            "attr": 32,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "source": "urban",
+            "tile": 159,
+            "attr": 0,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
     }
   ],
-  "atlasSha256": "5386509e4940b0fca3b054edd9b5ac6711feb35c8e5250366a56c27bb9e32fb4"
+  "atlasSha256": "ca3380ba1c722a9548e26154023b399258167f696b71a27c2d3397c551dcee4e"
 }

@@ -76,7 +76,7 @@ function setFloorTile(idx, gid, attr = 0) {
 // (suelo + item) en un buffer de tiles; el hueco se libera cuando el item desaparece.
 const COMP_SLOTS = 96; // ids 160-255 (filas 6-8 del tileset, libres)
 // Los IDs del tileset son uno menos que los numeros mostrados en Tiled.
-const PICKUP = { heart: 152, coin: 153, mana: 154, crystal: 155, shield: 160, key: 161, grenade: 162 };
+const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
 const LUCKY_DROPS = Object.values(PICKUP);
 const coinChanceTenths = () => Math.max(1, 11 - level);
 const COIN_TILE = PICKUP.coin, FALL_FRAMES = 6;
@@ -111,6 +111,27 @@ function captureCompositeLayer(recipe, source, id, attr, x, y) {
   recipe.layers.push({ source: name, tile: id, attr: attr & 0x60, x, y });
 }
 
+function makeColorKeyedPickup(source, tile, keyTile) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 8;
+  const ctx = canvas.getContext("2d");
+  const sx = (tile % 32) * 8, sy = (tile >> 5) * 8;
+  ctx.drawImage(source, sx, sy, 8, 8, 0, 0, 8, 8);
+  const image = ctx.getImageData(0, 0, 8, 8);
+
+  const keyCanvas = document.createElement("canvas");
+  keyCanvas.width = keyCanvas.height = 1;
+  const keyCtx = keyCanvas.getContext("2d");
+  keyCtx.drawImage(source, (keyTile % 32) * 8, (keyTile >> 5) * 8, 1, 1, 0, 0, 1, 1);
+  const key = keyCtx.getImageData(0, 0, 1, 1).data;
+  for (let i = 0; i < image.data.length; i += 4) {
+    if (image.data[i] === key[0] && image.data[i + 1] === key[1] && image.data[i + 2] === key[2])
+      image.data[i + 3] = 0;
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
 function initPickupTiles() {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
@@ -119,12 +140,32 @@ function initPickupTiles() {
   const urban = assets.urbanTransparentTileset || assets.biomeTilesets[0], legacy = assets.biomeTilesets[1];
   for (const [id, source, tile] of [
     [PICKUP.heart, urban, 152], [PICKUP.coin, urban, 153],
-    [PICKUP.mana, urban, 154], [PICKUP.crystal, urban, 155],
     [PICKUP.shield, legacy, 150], [PICKUP.key, legacy, 151], [PICKUP.grenade, legacy, 152]
   ]) {
     ctx.drawImage(source, (tile % 32) * 8, (tile >> 5) * 8, 8, 8,
       (id % 32) * 8, (id >> 5) * 8, 8, 8);
   }
+
+  const teleportCanvas = makeColorKeyedPickup(assets.biomeTilesets[0] || urban, 151, 49);
+  ctx.drawImage(teleportCanvas, (PICKUP.teleport % 32) * 8, (PICKUP.teleport >> 5) * 8);
+
+  const manaTile = 154, manaSource = assets.biomeTilesets[0] || urban;
+  const manaCanvas = document.createElement("canvas");
+  manaCanvas.width = manaCanvas.height = 8;
+  const manaCtx = manaCanvas.getContext("2d");
+  const manaX = (manaTile % 32) * 8, manaY = (manaTile >> 5) * 8;
+  manaCtx.drawImage(manaSource, manaX, manaY, 8, 8, 0, 0, 8, 8);
+  if (assets.urbanTransparentTileset) {
+    manaCtx.globalCompositeOperation = "destination-in";
+    manaCtx.drawImage(assets.urbanTransparentTileset, manaX, manaY, 8, 8, 0, 0, 8, 8);
+    manaCtx.globalCompositeOperation = "source-over";
+  }
+  ctx.drawImage(manaCanvas, (PICKUP.mana % 32) * 8, (PICKUP.mana >> 5) * 8);
+
+  const clockTile = 155, clockSource = assets.biomeTilesets[0] || urban;
+  ctx.drawImage(clockSource,
+    (clockTile % 32) * 8, (clockTile >> 5) * 8, 8, 8,
+    (PICKUP.clock % 32) * 8, (PICKUP.clock >> 5) * 8, 8, 8);
   assets.pickupTileset = canvas;
 }
 

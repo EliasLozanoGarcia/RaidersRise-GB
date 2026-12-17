@@ -389,17 +389,21 @@ test("las cajas conservan premio y reducen la probabilidad de moneda", () => {
       return itemsLayer[4*MAP_W+4];
     }
   `);
-  assert.equal(run("level = 1; breakBox([12000, 65535])"), 153);
-  assert.equal(run("level = 10; breakBox([12000, 0])"), 153);
-  assert.equal(run("level = 10; breakBox([12000, 65535, 0])"), 152);
-  assert.equal(run("level = 10; breakBox([22000])"), 154);
+  assert.equal(run("level = 1; breakBox([20000, 65535])"), 153);
+  assert.equal(run("level = 10; breakBox([20000, 0])"), 153);
+  assert.equal(run("level = 10; breakBox([20000, 65535, 0])"), 152);
+  assert.equal(run("level = 10; breakBox([32000])"), 154);
   const prizes = new Set();
-  for (const value of [0, 12000, 22000, 33000, 44000, 55000, 65535]) {
+  for (const value of [0, 8000, 16000, 24000, 32000, 40000, 48000, 56000, 65535]) {
     prizes.add(run(`level = 1; breakBox([${value}, 0])`));
   }
-  assert.deepEqual([...prizes].sort((a, b) => a - b), [152, 153, 154, 155, 160, 161]);
+  assert.equal(run("PICKUP.crystal"), undefined);
+  assert.equal(run("PICKUP.clock"), 155);
+  assert.deepEqual([...prizes].sort((a, b) => a - b),
+    [run("PICKUP.heart"), run("PICKUP.coin"), run("PICKUP.mana"), run("PICKUP.clock"), run("PICKUP.teleport")]
+      .sort((a, b) => a - b));
   for (const value of [0, 14000, 27000, 40000, 53000, 65535]) {
-    const prize = run(`level = 10; breakBox([12000, 65535, ${value}])`);
+    const prize = run(`level = 10; breakBox([20000, 65535, ${value}])`);
     assert.notEqual(prize, 154);
     assert.notEqual(prize, 162);
   }

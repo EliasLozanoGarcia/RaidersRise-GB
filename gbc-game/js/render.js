@@ -229,16 +229,19 @@ function ensureTilesetLoaded() {
 }
 
 const PICKUP_SPRITE_FIRST = 140;
+const PICKUP_SPRITE_TILES = new Map(
+  LUCKY_DROPS.filter((id) => id !== PICKUP.coin).map((id, index) => [id, PICKUP_SPRITE_FIRST + index])
+);
 function loadPickupTilesToVram() {
   if (!hasGBC() || !gbc.vram || !assets || !assets.pickupTileset) return;
   const pObj = getImagePixels(assets.pickupTileset);
   if (!pObj) return;
-  LUCKY_DROPS.forEach((id, index) => {
+  for (const [id, tileId] of PICKUP_SPRITE_TILES) {
     // Los pickups se dibujan como sprites: el indice 0 es transparente y los
     // tres tonos visibles deben ocupar los indices 1, 2 y 3.
     const bytes = convert8x8To2bpp(pObj.pixels, pObj.width, (id % 32) * 8, (id >> 5) * 8, true);
-    gbc.vram[1].set(bytes, (PICKUP_SPRITE_FIRST + index) * 16);
-  });
+    gbc.vram[1].set(bytes, tileId * 16);
+  }
 }
 
 function loadTilesetToVram(img, bank = 0, startId = 0) {
@@ -472,6 +475,7 @@ const HUD_FONT_GLYPHS = {
   W: { source: 22, width: 6, advance: 7 },
   M: { source: 12, width: 6, advance: 7 },
   A: { source: 0, width: 6, advance: 7 },
+  X: { source: 23, width: 6, advance: 7 },
   heart: { source: 66, width: 8, advance: 8 },
   coin: { source: 67, width: 8, advance: 8 },
 };
@@ -716,7 +720,8 @@ function drawGlyph(ctx, id, x, y) {
   }
   if (TEXT_SLOT.has(id)) ctx.drawImage(assets.textBuffer, TEXT_SLOT.get(id) * 8, 0, 8, 8, x, y, 8, 8);
   else {
-    const pickup = id === PICKUP.heart || id === PICKUP.coin || id === PICKUP.mana || id === PICKUP.crystal;
+    const pickup = id === PICKUP.heart || id === PICKUP.coin || id === PICKUP.mana ||
+      id === PICKUP.clock || id === PICKUP.teleport;
     ctx.drawImage(pickup ? assets.pickupTileset : assets.tilesetImage,
       (id % 32) * 8, ((id / 32) | 0) * 8, 8, 8, x, y, 8, 8);
   }
@@ -1025,8 +1030,8 @@ function campaignHudClock() {
   if (typeof storyModeActive !== "function" || !storyModeActive() ||
       typeof campaignTimeRemaining !== "number" || typeof CAMPAIGN_TIME_LIMIT_FRAMES !== "number") return null;
   const total = CAMPAIGN_TIME_LIMIT_FRAMES;
-  const remaining = Math.max(0, Math.min(total, campaignTimeRemaining));
-  const elapsed = total - remaining;
+  const remaining = Math.max(0, campaignTimeRemaining);
+  const elapsed = Math.max(0, total - remaining);
   const seconds = Math.ceil(remaining / 59.73);
   const minutes = Math.floor(seconds / 60);
   const text = `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
@@ -1150,14 +1155,16 @@ function drawHud(ctx) {
     drawHudFontField(ctx, clock.text, 73, top + 8, 5);
   }
 
-  const manaMax = CFG.specialCharge;
-  const mana = Math.max(0, Math.min(manaMax, p.mana));
-  const powerReady = mana >= manaMax;
-  const missingMana = manaMax > 0 ? Math.min(99, Math.ceil((manaMax - mana) * 99 / manaMax)) : 0;
+  const ultCharges = Math.max(0, Math.min(9, Math.floor(Number.isFinite(p.ultCharges) ? p.ultCharges : 0)));
+  const ultCooldown = Math.max(0, Number.isFinite(p.ultCooldown) ? p.ultCooldown : 0);
+  const powerReady = ultCharges > 0;
+  const powerText = ultCharges > 1 ? `X${ultCharges}` :
+    powerReady ? "X1" : String(Math.min(99, Math.ceil(ultCooldown / 59.73)));
   const cooldown = Number.isFinite(p.tpCooldown) ? Math.max(0, p.tpCooldown) : 0;
-  const moveReady = cooldown === 0;
-  const powerText = powerReady ? "PW" : String(missingMana);
-  const moveText = moveReady ? "MA" : String(Math.min(99, Math.ceil(cooldown / 60)));
+  const moveCharges = Number.isFinite(p.tpCharges) ? Math.max(0, Math.min(9, Math.floor(p.tpCharges))) : 0;
+  const moveReady = cooldown === 0 || moveCharges > 0;
+  const moveText = moveCharges > 1 ? `X${moveCharges}` :
+    moveReady ? "X1" : String(Math.min(99, Math.ceil(cooldown / 60)));
   drawHudAbilityIcon(ctx, "power", powerReady, 128, top);
   drawHudAbilityIcon(ctx, "move", moveReady, 144, top);
   drawHudFontField(ctx, powerText, 128, top + 15, 2);
@@ -1472,12 +1479,12 @@ function renderGBC() {
   for (let ty = Math.max(0, (cam.y >> 3) - 1); ty <= Math.min(MAP_H - 1, ((cam.y + VIEW_H) >> 3) + 1); ty++) {
     for (let tx = Math.max(0, (cam.x >> 3) - 1); tx <= Math.min(MAP_W - 1, ((cam.x + GBC_W) >> 3) + 1); tx++) {
       const idx = ty * MAP_W + tx;
-      const pickup = itemsLayer[idx] === PICKUP.coin ? -1 : LUCKY_DROPS.indexOf(itemsLayer[idx]);
-      if (pickup < 0 || coinWaiting(idx) || oamIdx >= 40) continue;
+      const spriteTile = PICKUP_SPRITE_TILES.get(itemsLayer[idx]);
+      if (spriteTile === undefined || coinWaiting(idx) || oamIdx >= 40) continue;
       const coin = coinAnim.get(idx);
       const px = tx * 8 - cam.x + shakeX;
       const py = ty * 8 - cam.y - (coin && coin.fall ? 1 : 0);
-      gbc.setSprite(oamIdx++, px, py, PICKUP_SPRITE_FIRST + pickup, 0x08 | (itemsAttrs[idx] & 0x60));
+      gbc.setSprite(oamIdx++, px, py, spriteTile, 0x08 | (itemsAttrs[idx] & 0x60));
     }
   }
 

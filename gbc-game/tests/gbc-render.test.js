@@ -41,10 +41,10 @@ function setup() {
     gbc.ctx.fillRect = () => { throw new Error("gbc.ctx.fillRect no debe ser llamado por el render GBC"); };
 
     const VIEW_H = 120, HUD_H = 24, MAP_W = 20, MAP_H = 16;
-    const CFG = { specialCharge: 120, enemyAnimFrames: 14, hurtFlash: 6, maxSprites: 40, maxSpritesPerLine: 10, specialExplosionFrameTicks: 12, enemyTypes: {
+    const CFG = { ultimateChargeFrames: 120, enemyAnimFrames: 14, hurtFlash: 6, maxSprites: 40, maxSpritesPerLine: 10, specialExplosionFrameTicks: 12, enemyTypes: {
       slime: { sprite: "enemyImage", size: 8 }
     }};
-    const PICKUP = { heart: 152, coin: 153, mana: 154, crystal: 155, shield: 160, key: 161, grenade: 162 };
+    const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
     const LUCKY_DROPS = Object.values(PICKUP);
     const FLOOR_COMPOSITE_TILES = new Set([64, 65, 66, 67, 69, 70, 71, 72]);
     const isFloorCompositeTile = id => FLOOR_COMPOSITE_TILES.has(id);
@@ -162,7 +162,7 @@ test("un cambio de tileset recarga los composites y el texto en VRAM", () => {
   assert.equal(run("sequence.join(',')"), "tileset,pickups,composites,text");
 });
 
-test("los siete premios se cargan como sprites desde el atlas de pickups", () => {
+test("los premios con transparencia se cargan en tiles de sprite sin pisar el HUD", () => {
   const run = setup();
   const result = run(`
     assets.pickupTileset = {
@@ -170,7 +170,7 @@ test("los siete premios se cargan como sprites desde el atlas de pickups", () =>
       height: 64,
       pixels: new Uint8ClampedArray(256 * 64 * 4)
     };
-    for (const id of LUCKY_DROPS) {
+    for (const id of LUCKY_DROPS.filter((pickup) => pickup !== PICKUP.coin)) {
       const x = (id % 32) * 8, y = (id >> 5) * 8;
       for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) {
         const i = ((y + py) * 256 + x + px) * 4;
@@ -181,11 +181,27 @@ test("los siete premios se cargan como sprites desde el atlas de pickups", () =>
       }
     }
     loadPickupTilesToVram();
-    LUCKY_DROPS.map((id, index) => gbc.vram[1]
-      .subarray((PICKUP_SPRITE_FIRST + index) * 16, (PICKUP_SPRITE_FIRST + index + 1) * 16)
-      .some(Boolean))
+    [...PICKUP_SPRITE_TILES].map(([id, tile]) =>
+      [id, tile, gbc.vram[1].subarray(tile * 16, (tile + 1) * 16).some(Boolean)])
   `);
-  assert.deepEqual(Array.from(result), [true, true, true, true, true, true, true]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
+    [152, 140, true], [154, 141, true], [155, 142, true], [151, 143, true],
+    [160, 144, true], [161, 145, true], [162, 146, true]
+  ]);
+  assert.equal(run("PICKUP_SPRITE_TILES.has(PICKUP.coin)"), false);
+});
+
+test("el pickup de teletransporte usa su sprite asignado", () => {
+  const run = setup();
+  run(`
+    const idx = 2 * MAP_W + 3;
+    itemsLayer[idx] = PICKUP.teleport;
+    enemies = [];
+    initHud();
+    loadPickupTilesToVram();
+    render();
+  `);
+  assert.equal(run("Array.from(gbc.oam).some((value, i) => i % 4 === 2 && value === PICKUP_SPRITE_TILES.get(PICKUP.teleport))"), true);
 });
 
 test("la moneda se dibuja como tile opaco sin ocupar OAM ni crear composites", () => {
@@ -201,7 +217,8 @@ test("la moneda se dibuja como tile opaco sin ocupar OAM ni crear composites", (
     render();
   `);
   assert.equal(run("gbc.mapTile[0][2 * 32 + 3]"), 153);
-  assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && tile === PICKUP_SPRITE_FIRST + 1).length"), 0);
+  assert.equal(run("PICKUP_SPRITE_TILES.has(PICKUP.coin)"), false);
+  assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && [...PICKUP_SPRITE_TILES.values()].includes(tile)).length"), 0);
   assert.equal(run("compSlot.size"), 0);
 });
 
@@ -481,7 +498,7 @@ test("los tiles 51, 57 y 58 del HUD no se sustituyen por el relleno oscuro", () 
   assert.equal(run("gbc.mapTile[1][32 + 13]"), run("HUD_DECOR_VRAM_IDS[17]"));
 });
 
-test("PW y MA suben un pixel sin borrar la fila inferior de sus iconos", () => {
+test("X1 sube un pixel sin borrar la fila inferior de sus iconos", () => {
   const run = setup();
   const result = run(`
     initHud();
@@ -493,7 +510,7 @@ test("PW y MA suben un pixel sin borrar la fila inferior de sus iconos", () => {
       const mapIndex = 32 + col;
       const tileId = gbc.mapTile[1][mapIndex];
       const before = Array.from(gbc.vram[1].slice(tileId * 16, tileId * 16 + 16));
-      drawHudFontField(gbc.ctx, ability === "power" ? "PW" : "MA", x, VIEW_H + 15, 2);
+      drawHudFontField(gbc.ctx, "X1", x, VIEW_H + 15, 2);
       const after = Array.from(gbc.vram[1].slice(tileId * 16, tileId * 16 + 16));
       return {
         tilePreserved: gbc.mapTile[1][mapIndex] === tileId,

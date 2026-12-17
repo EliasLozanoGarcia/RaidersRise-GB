@@ -29,7 +29,13 @@ function startPos(i) {
   return [Math.min(s[0] + i * 16, s[0] + s[2] - 16), s[1] + ((s[3] - 16) >> 1)];
 }
 
-function pickLevel() {
+function pickLevel(forcedMapKey) {
+  if (forcedMapKey) {
+    const forcedMap = allLevels.find((candidate) => candidate.mapKey === forcedMapKey);
+    if (!forcedMap) throw new Error(`No se encontró el mapa ${forcedMapKey}.`);
+    useLayout(forcedMap);
+    return;
+  }
   if (typeof storyModeActive === "function" && storyModeActive()) {
     let definition = storyLevelDefinition(level);
     let storyMap = definition && allLevels.find((candidate) => candidate.mapKey === definition.map);
@@ -57,7 +63,7 @@ function pickLevel() {
   useLayout(candidates.includes(preferred) ? preferred : candidates[rnd(candidates.length)]);
 }
 
-function resetGame(keepUpgrades, retryLevel = false) {
+function resetGame(keepUpgrades, retryLevel = false, forcedMapKey = null) {
   const retryResources = retryLevel && typeof levelStartResources !== "undefined"
     ? levelStartResources : null;
   if (!keepUpgrades) {
@@ -65,11 +71,11 @@ function resetGame(keepUpgrades, retryLevel = false) {
       upg = { ...levelStartUpg };
     } else {
       upg = {};
-      level = 1;
+      level = forcedMapKey ? (Number(forcedMapKey.match(/-(\d+)$/)?.[1]) || 1) : 1;
       buildLayouts();
     }
   }
-  pickLevel();
+  pickLevel(forcedMapKey);
   assets.tilesetImage = activeLevel && activeLevel.city ? assets.cityTileset : assets.biomeTilesets[biomeIndex(level)];
   scanTilesetTransparency();
   hitImages.tileset = makeHitImage(assets.tilesetImage);
@@ -90,6 +96,9 @@ function resetGame(keepUpgrades, retryLevel = false) {
     p.crystals = saved.crystals;
     p.keys = saved.keys;
     p.grenades = saved.grenades;
+    p.tpCharges = saved.tpCharges;
+    p.ultCharges = saved.ultCharges;
+    p.ultCooldown = saved.ultCooldown;
   });
   enemies = [];
   globalThis.noVisibleEnemyFrames = 0;

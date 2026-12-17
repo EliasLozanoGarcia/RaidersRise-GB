@@ -33,7 +33,7 @@ const CFG = {
   fireDelay: 40, // frames entre disparos
   ammoMax: 25,
   reloadFrames: 240,
-  specialCharge: 2400,
+  ultimateChargeFrames: Math.round(59 * 59.73),
   specialFrames: 240,
   specialTickFrames: 30,
   specialDamage: 1,

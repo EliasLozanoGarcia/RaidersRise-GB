@@ -99,7 +99,8 @@ function update() {
       const campaignComplete = storyCampaignComplete();
       if (!campaignComplete) {
         const savedResources = players.map((p) => ({
-          coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades, active: p.active,
+          coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades,
+          tpCharges: p.tpCharges, ultCharges: p.ultCharges, ultCooldown: p.ultCooldown, active: p.active,
         }));
         level++;
         resetGame(true);
@@ -289,6 +290,7 @@ async function start() {
   if (typeof registerCinematics === "function") registerCinematics(assets.cinematicScenes, assets.cinematicImages);
   await window.CompositeTiles.load();
   allLevels = assets.levels;
+  window.dispatchEvent(new Event("levels-ready"));
   initPickupTiles();
   initHud();
   initText();

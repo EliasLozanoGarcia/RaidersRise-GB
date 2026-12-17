@@ -6,22 +6,26 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function setup(character, facing, cooldown = 40) {
+function setup(character, facing, cooldown = 40, charges = 0, activeCooldown = 0) {
   const context = vm.createContext({ console });
   vm.runInContext(`
-    const CFG = { teleportCooldown: ${cooldown} };
+    const CFG = { teleportCooldown: ${cooldown}, teleportDistance: 2,
+      teleportStepFrames: 1, teleportOffset: 8 };
     const BTN = { UP: 1, DOWN: 2, LEFT: 4, RIGHT: 8, A: 16, B: 32 };
     const DIRS = [[-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1]];
+    const DIRU = DIRS.map(([x, y]) => [x * 256, y * 256]);
     const DIR_INDEX = [];
     DIRS.forEach((d, i) => { DIR_INDEX[(d[1] + 1) * 3 + d[0] + 1] = i; });
     const PBOX = {};
     const input = { held: [0], pressed: [BTN.B] };
     let players = [];
     let frame = 0, blocked = false;
+    const teleportEffects = [];
     function rnd() { return 0; }
     function shuffle(values) { return values.slice(); }
     function unstickPlayer() {}
     function sfx() {}
+    function boxBlocked() { return false; }
     function tryMove(p, dx, dy) {
       if (blocked || (!dx && !dy)) return false;
       p.x += dx;
@@ -35,7 +39,7 @@ function setup(character, facing, cooldown = 40) {
   vm.runInContext(`
     collectPlayerPickups = () => {};
     const player = { id: 0, ch: CHARS[${character}], x: 0, y: 0, facing: ${facing},
-      active: true, hp: 1, tpCooldown: 0, inv: 0 };
+      active: true, hp: 1, tpCooldown: ${activeCooldown}, tpCharges: ${charges}, inv: 0 };
     updatePlayer(player);
     input.pressed[0] = 0;
   `, context);
@@ -100,4 +104,42 @@ test("comprar la mejora tambien reduce el cooldown que ya esta en marcha", () =>
   `);
   assert.equal(run("upg.moveCd"), 1);
   assert.equal(run("players[0].tpCooldown"), 301);
+});
+
+test("las cargas de movimiento se guardan para reintentar el nivel", () => {
+  const run = setup(0, 5);
+  run(`
+    players = [{ coins: 0, crystals: 0, keys: 0, grenades: 0, tpCharges: 7 }];
+    captureLevelStartResources();
+  `);
+  assert.equal(run("levelStartResources[0].tpCharges"), 7);
+});
+
+test("una carga permite usar el teletransporte durante el cooldown y se descuenta al usarlo", () => {
+  const run = setup(0, 5, 40, 2, 100);
+  assert.equal(run("player.tpCharges"), 1);
+  assert.equal(run("player.tp !== null"), true);
+  assert.equal(run("player.tpCooldown"), 99);
+
+  run("for (let i = 0; i < 3; i++) updatePlayer(player)");
+  assert.equal(run("player.tp"), null);
+  assert.equal(run("player.tpCooldown"), 40);
+});
+
+test("una carga tambien habilita y consume el dash del otro Move Ability", () => {
+  const run = setup(1, 5, 40, 2, 100);
+  assert.equal(run("player.tpCharges"), 1);
+  assert.equal(run("player.dash !== null"), true);
+  assert.equal(run("player.tpCooldown"), 40);
+});
+
+test("la mejora de vida no reduce la vida acumulada por encima del maximo inicial", () => {
+  const run = setup(1, 5);
+  run(`
+    players = [{ active: true, hp: 8, coins: 100 }];
+    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "hp")] };
+    input.pressed[0] = BTN.A;
+    updateShop();
+  `);
+  assert.equal(run("players[0].hp"), 9);
 });

@@ -33,6 +33,7 @@ function setup() {
     };
     const GBC_W = 160, GBC_H = 144, VIEW_H = 120, HUD_H = 24;
     const PICKUP = { coin: 147, heart: 146 };
+    const LUCKY_DROPS = [];
     const cam = { x: 0, y: 0 }, MAP_W = 0, MAP_H = 0;
     const CFG = { maxSprites: 40, maxSpritesPerLine: 10, enemyAnimFrames: 14, hurtFlash: 6, enemyTypes: {
       slime: { sprite: "enemyImage", size: 8 },

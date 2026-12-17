@@ -9,6 +9,7 @@ const vm = require("node:vm");
 function setup() {
   const context = vm.createContext({
     PICKUP: { coin: 1, heart: 2 },
+    LUCKY_DROPS: [],
     assets: { fontImage: { width: 64, height: 96 } },
     document: {
       createElement() {

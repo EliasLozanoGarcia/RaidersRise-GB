@@ -182,6 +182,7 @@ test("la pantalla final muestra el total de niveles y las estadisticas acumulada
   const context = vm.createContext({ console });
   vm.runInContext(`
     const PICKUP = { coin: 1, heart: 2, crystal: 3 };
+    const LUCKY_DROPS = [];
     const GBC_W = 160, VIEW_H = 120;
     const stats = { kills: 12, shots: 25, time: 3600 };
     const level = 4, goSel = 0;

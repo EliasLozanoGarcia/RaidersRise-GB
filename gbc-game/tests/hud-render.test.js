@@ -9,9 +9,10 @@ const vm = require("node:vm");
 function setup() {
   const context = vm.createContext({ console });
   vm.runInContext(`
-    const PICKUP = { heart: 152, coin: 153, mana: 154, crystal: 155 };
+    const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
+    const LUCKY_DROPS = Object.values(PICKUP);
     const VIEW_H = 120, HUD_H = 24, GBC_W = 160;
-    const CFG = { specialCharge: 120 };
+    const CFG = { ultimateChargeFrames: 1200 };
     const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round(20 * 60 * 59.73);
     let campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
     let frame = 0, level = 16, screen = "game";
@@ -19,8 +20,8 @@ function setup() {
     const storyModeActive = () => storyActive;
     const currentCampaign = () => ({ levels: Array(16) });
     let players = [{
-      id: 0, active: true, hp: 9, mana: 0, coins: 99, crystals: 99,
-      tpCooldown: Math.round(30 * 59.73)
+      id: 0, active: true, hp: 9, ultCharges: 0, ultCooldown: 1200, coins: 99, crystals: 99,
+      tpCooldown: Math.round(30 * 59.73), tpCharges: 0
     }];
     const palette = [0x7a953a, 0x4b6e1a, 0x0f380f, 0x002204];
     const atlasPixels = new Uint8ClampedArray(256 * 64 * 4);
@@ -82,7 +83,7 @@ test("el HUD muestra vida, monedas, nivel, cuenta atrás y los valores iniciales
   assert.equal(run("[[48, HUD_DECOR_VRAM_IDS[10]], [96, HUD_DECOR_VRAM_IDS[16]], [104, HUD_DECOR_VRAM_IDS[17]]].every(([x, tile]) => calls.some(c => c.kind === 'image' && c.tile === tile && c.x === x && c.y === 128))"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96 + 16) * 4]"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_EXTRA_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96) * 4]"), true);
-  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,20:00,99,30");
+  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,20:00,21,30");
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'heart9').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'coin99').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === '20:00').x"), 73);
@@ -93,18 +94,18 @@ test("el HUD muestra vida, monedas, nivel, cuenta atrás y los valores iniciales
   assert.equal(run("calls.some(c => c.kind === 'legacyText')"), false);
 });
 
-test("los indicadores muestran PW y MA cuando sus habilidades están listas", () => {
+test("los indicadores muestran X1 cuando sus habilidades tienen una carga", () => {
   const run = setup();
   assert.deepEqual(JSON.parse(run("JSON.stringify(hudIconRgbPalette)")), [
     [15,56,15], [36,77,29], [85,116,42], [122,149,58]
   ]);
   run(`
-    players[0].mana = CFG.specialCharge;
+    players[0].ultCharges = 1;
     players[0].tpCooldown = 0;
     calls.length = 0;
     drawHud(ctx);
   `);
-  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2).map(c => c.text).join(',')"), "PW,MA");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2).map(c => c.text).join(',')"), "X1,X1");
   assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2).every(c => c.y === 135)"), true);
   assert.equal(run("calls.filter(c => c.kind === 'ability').map(c => `${c.ability}:${c.ready}`).join(',')"), "power:true,move:true");
   assert.equal(run("hudAbilityImageTiles.power.ready.every(image => HUD_ICON_IMAGE_SET.has(image))"), true);
@@ -117,6 +118,32 @@ test("los indicadores muestran PW y MA cuando sus habilidades están listas", ()
       })).size;
     })()
   `), 4);
+});
+
+test("el indicador de ultimate muestra las cargas y el tiempo hasta la siguiente", () => {
+  const run = setup();
+  run("players[0].ultCharges = 2; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2)[0].text"), "X2");
+  assert.equal(run("calls.filter(c => c.kind === 'ability')[0].ready"), true);
+
+  run("players[0].ultCharges = 0; players[0].ultCooldown = 59.73 * 7; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-2)[0].text"), "7");
+  assert.equal(run("calls.filter(c => c.kind === 'ability')[0].ready"), false);
+});
+
+test("el indicador de movimiento prioriza las cargas y solo muestra X2–X9", () => {
+  const run = setup();
+  run("players[0].tpCooldown = 1200; players[0].tpCharges = 1; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-1)[0].text"), "X1");
+  assert.equal(run("calls.filter(c => c.kind === 'ability').slice(-1)[0].ready"), true);
+
+  run("players[0].tpCharges = 2; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-1)[0].text"), "X2");
+  run("players[0].tpCharges = 9; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-1)[0].text"), "X9");
+
+  run("players[0].tpCharges = 0; calls.length = 0; drawHud(ctx)");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(-1)[0].text"), "20");
 });
 
 test("cada número y letra del HUD deja un píxel entre glifos", () => {
@@ -172,6 +199,13 @@ test("la cuenta atrás cambia entre siete estados y se oculta fuera de campaña"
   assert.deepEqual(states, [0, 1, 2, 3, 4, 5, 6]);
   run("storyActive = false");
   assert.equal(run("campaignHudClock()"), null);
+});
+
+test("el reloj del HUD muestra el bonus por encima del tiempo inicial", () => {
+  const run = setup();
+  run("campaignTimeRemaining += Math.floor(30 * 59.73)");
+  assert.equal(run("campaignHudClock().text"), "20:30");
+  assert.equal(run("campaignHudClock().state"), 0);
 });
 
 test("el reloj parpadea una vez por segundo al minuto y dos veces por segundo en los diez segundos finales", () => {

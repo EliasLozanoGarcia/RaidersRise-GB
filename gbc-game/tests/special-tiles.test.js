@@ -9,9 +9,12 @@ const vm = require("node:vm");
 function setup() {
   const context = vm.createContext({ console });
   vm.runInContext(`
-    const CFG = { specialCharge: 100, specialDamage: 1, specialTickFrames: 30,
+    const CFG = { ultimateChargeFrames: 3, specialDamage: 1, specialTickFrames: 30,
       specialExplosionFrameTicks: 12, bulletSpeed: 3 * 256, hurtFlash: 6,
       maxSprites: 40, maxSpritesPerLine: 10 };
+    const CAMPAIGN_TIME_BONUS_FRAMES = Math.floor(30 * 59.73);
+    let campaignTimeRemaining = 1000;
+    function storyModeActive() { return true; }
     const BTN = { SELECT: 128 };
     const input = { pressed: [0, 0] };
     const GBC_W = 160, GBC_H = 144;
@@ -25,7 +28,7 @@ function setup() {
     const document = { getElementById() { return {}; } };
     const lv = () => 0, specialSize = () => 3;
     let specialFrames = () => 240;
-    const specialDamage = () => 1, manaRegen = () => 1;
+    const specialDamage = () => 1, ultimateCooldownFrames = () => CFG.ultimateChargeFrames;
     const moveCooldownFrames = () => CFG.teleportCooldown;
     const sounds = [], itemHits = [];
     function sfx(name) { sounds.push(name); }
@@ -55,15 +58,31 @@ function setup() {
   return (code) => vm.runInContext(code, context);
 }
 
-test("los siete premios usan el atlas propio sin crear composites", () => {
+test("los ocho premios usan el atlas propio sin crear composites", () => {
   const run = setup();
   run(`
     const urban = {}, desert = {}, snow = {}, hit = {};
     assets.biomeTilesets = [urban, desert, snow];
-    const copied = [];
-    document.createElement = () => ({
-      getContext: () => ({ drawImage: (...args) => copied.push(args) })
-    });
+    const transparent = {};
+    assets.urbanTransparentTileset = transparent;
+    const copied = [], canvases = [];
+    document.createElement = () => {
+      const canvas = { width: 0, height: 0 };
+      const ctx = {
+        globalCompositeOperation: "source-over",
+        drawImage(...args) { copied.push({ canvas, operation: this.globalCompositeOperation, args }); },
+        getImageData(x, y, width, height) {
+          const data = new Uint8ClampedArray(width * height * 4);
+          for (let i = 0; i < data.length; i += 4) data.set([85, 116, 42, 255], i);
+          if (width === 8) data.set([122, 149, 58, 255], 0);
+          return { data };
+        },
+        putImageData(image) { canvas.pixels = new Uint8ClampedArray(image.data); }
+      };
+      canvas.getContext = () => ctx;
+      canvases.push(canvas);
+      return canvas;
+    };
     initPickupTiles();
     const drawn = [];
     drawTileInto = (ctx, id, attr, x, y, image) => drawn.push({ id, image });
@@ -71,12 +90,18 @@ test("los siete premios usan el atlas propio sin crear composites", () => {
     gbc.mapTile = [Array(300).fill(0)]; gbc.mapAttr = [Array(300).fill(0)];
     for (let i = 95; i >= 0; i--) compFree.push(i);
   `);
-  assert.equal(run("copied.length"), 7);
-  assert.equal(run("copied.slice(0,4).every(c => c[0] === urban)"), true);
-  assert.equal(run("copied.slice(4).every(c => c[0] === desert)"), true);
-  assert.equal(run("copied.map(c => (c[2] / 8) * 32 + c[1] / 8).join(',')"), "152,153,154,155,150,151,152");
-  assert.equal(run("copied.map(c => (c[6] / 8) * 32 + c[5] / 8).join(',')"), "152,153,154,155,160,161,162");
-  for (const biome of ["urban", "desert", "snow"]) for (let i = 0; i < 7; i++) {
+  assert.equal(run("copied.length"), 12);
+  assert.equal(run("copied.filter(c => c.canvas === canvases[0] && c.args[0] === transparent).map(c => (c.args[2] / 8) * 32 + c.args[1] / 8).join(',')"), "152,153");
+  assert.equal(run("copied.filter(c => c.canvas === canvases[0] && c.args[0] === desert).map(c => (c.args[2] / 8) * 32 + c.args[1] / 8).join(',')"), "150,151,152");
+  assert.equal(run("copied.some(c => c.canvas === canvases[1] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 151)"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[2] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 49)"), true);
+  assert.equal(run("canvases[1].pixels[3] === 255 && canvases[1].pixels[7] === 0"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === canvases[1])"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[3] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 154)"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[3] && c.args[0] === transparent && c.operation === 'destination-in')"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === canvases[3])"), true);
+  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 155)"), true);
+  for (const biome of ["urban", "desert", "snow"]) for (let i = 0; i < 8; i++) {
     run(`assets.tilesetImage = ${biome}; drawn.length = 0; setItemTile(0, LUCKY_DROPS[${i}])`);
     assert.equal(run("!compSlot.has(0) && drawn.length === 0"), true);
     assert.equal(run(`gbc.mapTile[0][0] === ${i === 1 ? "PICKUP.coin" : "fondoLayer[0]"}`), true);
@@ -84,17 +109,86 @@ test("los siete premios usan el atlas propio sin crear composites", () => {
   }
 });
 
-test("los nuevos identificadores mantienen los efectos de los siete premios", () => {
+test("los premios de caja mantienen sus efectos y el mana da un uso de ultimate", () => {
   const run = setup();
   run(`
     CFG.shieldFrames = 300;
     const maxHp = () => 10;
-    const p = { hp: 1, coins: 0, mana: 0, crystals: 0, shield: 0, keys: 0, grenades: 0 };
+    const p = { hp: 1, coins: 0, ultCharges: 0, crystals: 0, shield: 0, keys: 0, grenades: 0, tpCharges: 0 };
     gbc.mapTile = [Array(300).fill(0)]; gbc.mapAttr = [Array(300).fill(0)];
     for (const item of LUCKY_DROPS) { itemsLayer[0] = item; collectPickup(p, 0); }
   `);
-  assert.equal(run("[p.hp,p.coins,p.mana,p.crystals,p.shield,p.keys,p.grenades].join(',')"), "2,1,10,1,300,1,1");
+  assert.equal(run("[p.hp,p.coins,p.ultCharges,p.crystals,p.shield,p.keys,p.grenades,p.tpCharges].join(',')"), "2,1,1,0,300,1,1,1");
+  assert.equal(run("campaignTimeRemaining"), 1000 + Math.floor(30 * 59.73));
   assert.equal(run("itemsLayer[0]"), -1);
+});
+
+test("las cargas de teletransporte se acumulan hasta nueve", () => {
+  const run = setup();
+  run(`
+    const p = { tpCharges: 8 };
+    itemsLayer[0] = PICKUP.teleport;
+    collectPickup(p, 0);
+    itemsLayer[0] = PICKUP.teleport;
+    collectPickup(p, 0);
+  `);
+  assert.equal(run("p.tpCharges"), 9);
+  assert.equal(run("LUCKY_DROPS.includes(PICKUP.teleport)"), true);
+});
+
+test("la ultimate empieza sin cargas, gana una cada 59 segundos y se guarda hasta nueve", () => {
+  const run = setup();
+  run(`
+    CFG.ultimateChargeFrames = Math.round(59 * 59.73);
+    const chargeFrames = CFG.ultimateChargeFrames;
+    const p = { ch: { ult: "area" }, ultCharges: 0, ultCooldown: chargeFrames };
+    for (let i = 0; i < chargeFrames - 1; i++) updateUltimateCharge(p);
+    const beforeReady = [p.ultCharges, p.ultCooldown];
+    updateUltimateCharge(p);
+    const firstCharge = [p.ultCharges, p.ultCooldown];
+    p.ultCharges = 8; p.ultCooldown = 1;
+    updateUltimateCharge(p);
+    for (let i = 0; i < 10; i++) updateSpecial(p, 0);
+  `);
+  assert.equal(run("beforeReady.join(',')"), "0,1");
+  assert.equal(run("firstCharge[0]"), 1);
+  assert.equal(run("firstCharge[1]"), run("CFG.ultimateChargeFrames"));
+  assert.equal(run("[p.ultCharges,p.ultCooldown].join(',')"), "9,0");
+
+  run(`
+    const q = { ch: { ult: "area" }, ultCharges: 9, ultCooldown: 0,
+      x: 32 << 8, y: 32 << 8, facing: 5 };
+    updateSpecial(q, BTN.SELECT);
+    updateSpecial(q, 0);
+  `);
+  assert.equal(run("q.ultCharges"), 8);
+  assert.equal(run("q.ultCooldown"), run("CFG.ultimateChargeFrames"));
+});
+
+test("recoger el reloj por colisión añade tiempo en Single Player", () => {
+  const run = setup();
+  run(`
+    const p = { x: 0, y: 0 };
+    campaignTimeRemaining = 1000;
+    itemsLayer[MAP_W] = PICKUP.clock;
+    collectPlayerPickups(p);
+  `);
+  assert.equal(run("campaignTimeRemaining"), 1000 + Math.floor(30 * 59.73));
+  assert.equal(run("itemsLayer[MAP_W]"), -1);
+});
+
+test("los corazones acumulan vida hasta 99, aunque supere el máximo inicial", () => {
+  const run = setup();
+  run(`
+    const p = { hp: 4 };
+    itemsLayer[0] = PICKUP.heart;
+    collectPickup(p, 0);
+  `);
+  assert.equal(run("p.hp"), 5);
+  run("p.hp = 98; itemsLayer[0] = PICKUP.heart; collectPickup(p, 0)");
+  assert.equal(run("p.hp"), 99);
+  run("itemsLayer[0] = PICKUP.heart; collectPickup(p, 0)");
+  assert.equal(run("p.hp"), 99);
 });
 
 test("el dash recoge monedas y objetos por el recorrido y respeta las monedas pendientes", () => {
@@ -128,7 +222,7 @@ test("las explosiones usan Urban en cada bioma sin componer los premios", () => 
     const urban = {}, desert = {}, snow = {};
     assets.biomeTilesets = [urban, desert, snow];
     players = [{ id: 0, ch: { ult: "area", img: "playerImage" }, x: 32 << 8, y: 32 << 8,
-      facing: 5, row: 0, mana: 100, active: true, hp: 100, shield: 1 }];
+      facing: 5, row: 0, ultCharges: 1, active: true, hp: 100, shield: 1 }];
     updateSpecial(players[0], BTN.SELECT); updateSpecial(players[0], 0);
   `);
   for (const biome of ["urban", "desert", "snow"]) {
@@ -174,7 +268,7 @@ test("Kathy y Kurt marcan hasta soltar Select, explotan y conservan su dano", ()
   const run = setup();
   run(`
     players = [{ id: 0, ch: { ult: "burst" }, x: 32 << 8, y: 32 << 8,
-      facing: 5, mana: 100, active: true, hp: 10, shield: 0 }];
+      facing: 5, ultCharges: 1, active: true, hp: 10, shield: 0 }];
     updateSpecial(players[0], BTN.SELECT);
     const sp = players[0].sp;
     enemies = [{ x: (sp.tx * 8) << 8, y: (sp.ty * 8) << 8, box: {x:0,y:0,w:8,h:8}, hp: 10 }];
@@ -186,9 +280,9 @@ test("Kathy y Kurt marcan hasta soltar Select, explotan y conservan su dano", ()
   run("updateSpecial(players[0], 0)");
   assert.equal(run("enemies[0].hp"), 7);
   assert.equal(run("specialExplosions[0].cells.length"), 10);
-  assert.equal(run("players[0].mana"), 0);
+  assert.equal(run("players[0].ultCharges"), 0);
   run(`
-    players[0].ch.ult = "area"; players[0].sp = null; players[0].mana = 100;
+    players[0].ch.ult = "area"; players[0].sp = null; players[0].ultCharges = 1;
     updateSpecial(players[0], BTN.SELECT);
     enemies[0].x = (players[0].sp.tx * 8) << 8;
     enemies[0].y = (players[0].sp.ty * 8) << 8;
@@ -205,7 +299,7 @@ test("las cuatro diagonales generan areas inclinadas con los cuatro bordes y dan
     const run = setup();
     run(`
       const p = { id: 0, ch: { ult: "${ult}" }, x: 64 << 8, y: 48 << 8,
-        facing: ${facing}, mana: 100, active: true, hp: 100, shield: 1 };
+        facing: ${facing}, ultCharges: 1, active: true, hp: 100, shield: 1 };
       players = [p];
       updateSpecial(p, BTN.SELECT);
       const a = p.sp.diagonal;
@@ -232,7 +326,7 @@ test("las cuatro diagonales generan areas inclinadas con los cuatro bordes y dan
 test("los triangulos diagonales y el dano coinciden pixel a pixel", () => {
   const run = setup();
   run(`
-    const p = { id: 0, ch: { ult: "area" }, x: 64 << 8, y: 48 << 8, facing: 4, mana: 100 };
+    const p = { id: 0, ch: { ult: "area" }, x: 64 << 8, y: 48 << 8, facing: 4, ultCharges: 1 };
     updateSpecial(p, BTN.SELECT);
     const cells = diagonalCells(p.sp.diagonal);
   `);
@@ -257,14 +351,14 @@ test("la explosion de Kurt y el area activa de Kathy conservan la forma diagonal
   const run = setup();
   run(`
     players = [{ id: 0, ch: { ult: "burst", img: "playerImage" }, x: 64 << 8, y: 48 << 8,
-      facing: 4, row: 0, mana: 100, active: true, hp: 100, shield: 1 }];
+      facing: 4, row: 0, ultCharges: 1, active: true, hp: 100, shield: 1 }];
     updateSpecial(players[0], BTN.SELECT);
     const expected = specialMarkerCells(players[0].sp).map(c => [c.tx,c.ty].join(',')).sort().join(';');
     updateSpecial(players[0], 0);
   `);
   assert.equal(run("specialExplosions[0].cells.map(c => [c.tx,c.ty].join(',')).sort().join(';')"), run("expected"));
   run(`
-    players[0].ch.ult = "area"; players[0].sp = null; players[0].mana = 100;
+    players[0].ch.ult = "area"; players[0].sp = null; players[0].ultCharges = 1;
     updateSpecial(players[0], BTN.SELECT); updateSpecial(players[0], 0);
     draws.length = 0; render();
   `);
@@ -274,7 +368,7 @@ test("la explosion de Kurt y el area activa de Kathy conservan la forma diagonal
 test("Skreek anticipa la trayectoria hasta la pared y dispara al soltar", () => {
   const run = setup();
   run(`
-    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, ultCharges: 1 };
     itemsLayer[5 * MAP_W + 8] = 0;
     updateSpecial(p, BTN.SELECT);
   `);
@@ -287,7 +381,7 @@ test("Skreek anticipa la trayectoria hasta la pared y dispara al soltar", () => 
   run("const expected = JSON.stringify(p.sp.beam); updateSpecial(p, 0)");
   assert.equal(run("JSON.stringify(bullets[0]) === expected"), true);
   assert.equal(run("p.sp"), null);
-  assert.equal(run("p.mana"), 0);
+  assert.equal(run("p.ultCharges"), 0);
   assert.equal(run("specialExplosions.length"), 0);
 });
 
@@ -297,7 +391,7 @@ test("el marcador invertido y diagonal sigue la trayectoria real del proyectil",
     MAP_W = 160; MAP_H = 160;
     fondoLayer = Array(MAP_W * MAP_H).fill(49);
     itemsLayer = Array(MAP_W * MAP_H).fill(-1);
-    const p = { id: 0, ch: { ult: "beam" }, x: 640 << 8, y: 640 << 8, facing: 1, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 640 << 8, y: 640 << 8, facing: 1, ultCharges: 1 };
     updateSpecial(p, BTN.SELECT);
   `);
   assert.equal(run("p.sp.cells[0].attr"), 32);
@@ -314,7 +408,7 @@ test("el marcador invertido y diagonal sigue la trayectoria real del proyectil",
 test("el marcador del proyectil atraviesa la colision media y se detiene ante la total", () => {
   const run = setup();
   run(`
-    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, ultCharges: 1 };
     itemsLayer[5 * MAP_W + 5] = 8;
     fondoLayer[5 * MAP_W + 7] = 8;
     itemsLayer[5 * MAP_W + 10] = 0;
@@ -330,7 +424,7 @@ test("los especiales de suelo atraviesan obstaculos rectos y diagonales", () => 
     const run = setup();
     run(`
       const p = { id: 0, ch: { ult: "${ult}", img: "playerImage" }, x: 16 << 8, y: 32 << 8,
-        facing: ${facing}, row: 0, mana: 100, active: true, hp: 100, shield: 1 };
+        facing: ${facing}, row: 0, ultCharges: 1, active: true, hp: 100, shield: 1 };
       players = [p];
       for (let y = 0; y < MAP_H; y++) itemsLayer[y * MAP_W + 4] = ${tile};
       updateSpecial(p, BTN.SELECT);
@@ -362,7 +456,7 @@ test("el dash protege del dano de especiales rectos y diagonales", () => {
     const run = setup();
     run(`
       const p = { ch: { ult: "area" }, x: 16 << 8, y: 32 << 8,
-        facing: ${facing}, mana: 100, active: true, hp: 10, shield: 1 };
+        facing: ${facing}, ultCharges: 1, active: true, hp: 10, shield: 1 };
       players = [p];
       updateSpecial(p, BTN.SELECT);
       const target = specialMarkerCells(p.sp)[0];
@@ -414,7 +508,7 @@ test("la espada no golpea enemigos ni objetos detras de un muro", () => {
     const fireDelay = () => 10;
     for (let y = 0; y < MAP_H; y++) itemsLayer[y * MAP_W + 4] = 0;
     players = [{ id: 0, active: true, hp: 10, x: 20 << 8, y: 32 << 8,
-      ch: { weapon: "sword", ult: "area" }, facing: 5, cd: 0, reloadT: 0, mana: 100 }];
+      ch: { weapon: "sword", ult: "area" }, facing: 5, cd: 0, reloadT: 0, ultCharges: 1 }];
     enemies = [{ x: 34 << 8, y: 42 << 8, box: {x:0,y:0,w:4,h:4}, hp: 10 }];
     updatePlayer(players[0]);
   `);
@@ -439,7 +533,7 @@ test("la boca del arma no genera proyectiles al otro lado de un muro cercano", (
     for (let y = 0; y < MAP_H; y++) itemsLayer[y * MAP_W + 4] = 0;
     players = [{ id: 0, active: true, hp: 10, x: 20 << 8, y: 32 << 8,
       ch: { weapon: "gun", img: "kurtImage", ult: "area" }, facing: 5,
-      cd: 0, reloadT: 0, mana: 100, ammo: 10 }];
+      cd: 0, reloadT: 0, ultCharges: 1, ammo: 10 }];
     updatePlayer(players[0]);
   `);
   assert.equal(run("bullets.length"), 1);
@@ -461,7 +555,7 @@ test("el marcador diagonal del proyectil no se prolonga detras de un muro", () =
     fondoLayer = Array(MAP_W * MAP_H).fill(49);
     itemsLayer = Array(MAP_W * MAP_H).fill(-1);
     for (let y = 0; y < MAP_H; y++) itemsLayer[y * MAP_W + 20] = 0;
-    const p = { id: 0, ch: { ult: "beam" }, x: 120 << 8, y: 120 << 8, facing: 6, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 120 << 8, y: 120 << 8, facing: 6, ultCharges: 1 };
     updateSpecial(p, BTN.SELECT);
   `);
   assert.equal(run("p.sp.cells.length > 0"), true);
@@ -478,7 +572,7 @@ test("el marcador diagonal del rayo pasa la colision media y se detiene ante la 
       itemsLayer[y * MAP_W + 20] = 8;
       itemsLayer[y * MAP_W + 24] = 0;
     }
-    const p = { id: 0, ch: { ult: "beam" }, x: 120 << 8, y: 120 << 8, facing: 6, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 120 << 8, y: 120 << 8, facing: 6, ultCharges: 1 };
     updateSpecial(p, BTN.SELECT);
   `);
   assert.equal(run("p.sp.cells.some(c => c.tx > 20)"), true);
@@ -491,7 +585,7 @@ test("el rayo respeta su alcance de 480 pixeles incluso en un mapa abierto", () 
     MAP_W = 100; MAP_H = 15;
     fondoLayer = Array(MAP_W * MAP_H).fill(49);
     itemsLayer = Array(MAP_W * MAP_H).fill(-1);
-    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, mana: 100 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, ultCharges: 1 };
     updateSpecial(p, BTN.SELECT);
   `);
   // El proyectil avanza 3 px y desaparece al agotar el alcance, antes de procesar el ultimo paso.
@@ -502,14 +596,14 @@ test("el rayo respeta su alcance de 480 pixeles incluso en un mapa abierto", () 
 test("no se inicia un especial sin carga y los proyectiles no crean explosiones", () => {
   const run = setup();
   run(`
-    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, mana: 98 };
+    const p = { id: 0, ch: { ult: "beam" }, x: 16 << 8, y: 32 << 8, facing: 5, ultCharges: 0, ultCooldown: 2 };
     updateSpecial(p, BTN.SELECT);
   `);
   assert.equal(run("p.sp"), undefined);
-  assert.equal(run("p.mana"), 99);
+  assert.equal(run("p.ultCharges"), 0);
   run(`
-    const q = { id: 1, ch: { ult: "beam" }, x: 32 << 8, y: 48 << 8, facing: 3, mana: 100 };
-    p.mana = 100;
+    const q = { id: 1, ch: { ult: "beam" }, x: 32 << 8, y: 48 << 8, facing: 3, ultCharges: 1 };
+    p.ultCharges = 1;
     updateSpecial(p, BTN.SELECT); updateSpecial(q, BTN.SELECT);
     updateSpecial(p, 0); updateSpecialExplosions(); updateSpecial(q, 0);
   `);
@@ -522,7 +616,7 @@ test("Kathy reproduce la explosion en bucle mientras el area esta activa y respe
   run(`
     specialFrames = () => 270;
     players = [{ id: 0, ch: { ult: "area", img: "playerImage" }, x: 32 << 8, y: 32 << 8,
-      facing: 5, row: 0, mana: 100, active: true, hp: 100, shield: 1 }];
+      facing: 5, row: 0, ultCharges: 1, active: true, hp: 100, shield: 1 }];
     updateSpecial(players[0], BTN.SELECT);
     updateSpecial(players[0], 0);
     const cell = specialMarkerCells(players[0].sp)[0];

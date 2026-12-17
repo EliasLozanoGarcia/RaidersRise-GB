@@ -34,7 +34,7 @@ const specialFrames = () => CFG.specialFrames + 120 * lv("spTime");
 const blastRadius = () => CFG.blastRadius + 4 * lv("blast");
 const bulletRange = () => CFG.bulletRange + 24 * lv("range");
 const reloadFrames = () => mulf(CFG.reloadFrames, 256 - 38 * lv("reload"));
-const manaRegen = () => 1 + lv("mana");
+const ultimateCooldownFrames = () => Math.max(1, CFG.ultimateChargeFrames - Math.round(5 * 59.73) * lv("mana"));
 const invulnFrames = () => CFG.invuln + 30 * lv("invuln");
 const moveCooldownFrames = () => Math.max(0, CFG.teleportCooldown - Math.round(5 * 59.73) * lv("moveCd"));
 
@@ -51,7 +51,7 @@ const UPGRADES = [
   { key: "blast", name: "EXPLOSION", base: 6, step: 4, max: 3 },
   { key: "range", name: "ALCANCE", base: 3, step: 2, max: 5 },
   { key: "reload", name: "RECARGA RAP", base: 5, step: 3, max: 4 },
-  { key: "mana", name: "MANA RAPIDO", base: 5, step: 3, max: 3 },
+  { key: "mana", name: "ULTIMATE RAPIDA", base: 5, step: 3, max: 3 },
   { key: "invuln", name: "INVULNERAB", base: 4, step: 3, max: 3 },
   { key: "moveCd", name: "MOVE CD", base: 6, step: 4, max: 6 },
 ];
@@ -65,6 +65,7 @@ let levelStartResources = [];
 function captureLevelStartResources() {
   levelStartResources = players.map((p) => ({
     coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades,
+    tpCharges: p.tpCharges, ultCharges: p.ultCharges, ultCooldown: p.ultCooldown,
   }));
 }
 
@@ -119,9 +120,17 @@ function closeShopAndContinue() {
 function nextLevel() {
   shop = null;
   level++;
-  const saved = players.map((p) => ({ coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades, active: p.active }));
+  const saved = players.map((p) => ({
+    coins: p.coins, crystals: p.crystals, keys: p.keys, grenades: p.grenades,
+    tpCharges: p.tpCharges, ultCharges: p.ultCharges, ultCooldown: p.ultCooldown, active: p.active
+  }));
   resetGame(true);
-  players.forEach((p, i) => { p.coins = saved[i].coins; p.crystals = saved[i].crystals; p.keys = saved[i].keys; p.grenades = saved[i].grenades; p.active = saved[i].active; });
+  players.forEach((p, i) => {
+    p.coins = saved[i].coins; p.crystals = saved[i].crystals; p.keys = saved[i].keys;
+    p.grenades = saved[i].grenades; p.tpCharges = saved[i].tpCharges;
+    p.ultCharges = saved[i].ultCharges; p.ultCooldown = saved[i].ultCooldown;
+    p.active = saved[i].active;
+  });
 }
 
 function updateShop() {
@@ -139,8 +148,11 @@ function updateShop() {
       if (u.key === "moveCd") {
         for (const p of players) p.tpCooldown = Math.max(0, p.tpCooldown - Math.round(5 * 59.73));
       }
+      if (u.key === "mana") {
+        for (const p of players) p.ultCooldown = Math.max(0, p.ultCooldown - Math.round(5 * 59.73));
+      }
       for (const p of players) {
-        if (u.key === "hp") p.hp = Math.min(maxHp(p), p.hp + 1);
+        if (u.key === "hp") p.hp = Math.min(99, p.hp + 1);
         if (u.key === "mag") p.ammo = ammoMax(p);
       }
       shop = { sel: 0, offers: rollOffers() };

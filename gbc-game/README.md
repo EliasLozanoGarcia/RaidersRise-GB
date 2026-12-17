@@ -98,10 +98,14 @@ pausa y cinemáticas. Desde que se completa el nivel 4 aparece la tienda de
 upgrades antes de la cinemática de transición, si existe. La opción **Upgrades**
 del menú de pausa sigue disponible desde el nivel 1. La habilidad de movimiento
 (teletransporte de Kathy y dash de Kurt/Skreek) empieza con 30 segundos de
-cooldown; cada mejora lo reduce 5 segundos hasta cero. El contador visual del
-HUD muestra la cuenta atrás de campaña, vida, monedas, nivel y los estados de
-las habilidades PW y MA con la fuente `font_6x6.png`. El reloj de arena cambia
-entre siete estados; parpadea una vez por segundo al quedar un minuto y dos
+cooldown; cada mejora lo reduce 5 segundos hasta cero. La ultimate empieza sin
+cargas, se recarga cada 59 segundos y almacena hasta nueve usos; los premios de
+mana de las cajas dan una carga. La mejora Ultimate Rapida acorta el tiempo de
+recarga. El contador visual del
+HUD muestra la cuenta atrás de campaña, vida, monedas, nivel y las cargas de
+habilidad como `X1`–`X9`, o el tiempo restante de recarga, con la fuente
+`font_6x6.png`. El reloj de arena cambia entre siete estados; parpadea una vez
+por segundo al quedar un minuto y dos
 veces por segundo durante los últimos diez segundos. Los adornos, estados del
 reloj e iconos activos se extraen de `assets/Tiles_HUD.PNG`; los glifos tienen
 un píxel de separación.
@@ -144,8 +148,8 @@ El fondo repite horizontalmente la primera columna de tiles del mockup.
 - **Skreek**: +25 % vida, más rápido; espada (5 golpes/s, 2 tiles delante);
   especial: proyectil que atraviesa enemigos y destruye obstáculos a su alcance.
 
-Con la barra de especial llena, mantén R (o Y en un mando) para marcar el área
-o trayectoria y suéltalo para activar la habilidad. El marcador y la explosión solo aparecen
+Con una carga de ultimate disponible, mantén R (o Y en un mando) para marcar el
+área o trayectoria y suéltalo para activar la habilidad. El marcador y la explosión solo aparecen
 en celdas sin colisión y en la mitad libre de los tiles de media colisión parcial;
 las mitades bloqueadas, y los tiles de colisión completa, no se marcan. Las
 monedas y los elementos transparentes se recomponen sobre el marcador.
@@ -212,11 +216,11 @@ los cristales recogibles de las lucky blocks no cambian.
 Las antiguas cajas de mana son **lucky blocks**: se iluminan al recibir daño
 y tras tres impactos sueltan
 al azar un corazon (+1 vida hasta el maximo), una
-moneda, mana (+10 % de la barra), un cristal, un escudo o una llave.
+moneda, una carga de ultimate, un cristal, un escudo o una llave.
 En el primer nivel los premios son equiprobables; en niveles posteriores
 la probabilidad de moneda se reduce con el mismo factor que la de los enemigos,
 redistribuyendo el resto entre los premios que no son monedas ni mana, para
-mantener la probabilidad de mana. El escudo protege de enemigos, pinchos y especiales durante 5 segundos;
+mantener la probabilidad de premio de ultimate. El escudo protege de enemigos, pinchos y especiales durante 5 segundos;
 recoger otro reinicia su duracion. Las llaves y granadas se acumulan pero aun no
 tienen efecto. Cada jugador tiene su propio inventario; el HUD muestra vida,
 mana, monedas y cristales. En multijugador alterna cada tres segundos entre

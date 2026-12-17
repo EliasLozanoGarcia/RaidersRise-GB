@@ -21,6 +21,9 @@
   #tuning label span { flex: 0 0 130px; }
   #tuning input { flex: 1; min-width: 0; }
   #tuning b { flex: 0 0 44px; text-align: right; font-weight: normal; }
+  #tuning fieldset legend { cursor: pointer; user-select: none; }
+  #tuning fieldset.tuning-collapsed > label,
+  #tuning fieldset.tuning-collapsed > div { display: none; }
   #help { opacity: .7; text-align: center; max-width: 90vw; }
   #debug-controls { display: flex; align-items: center; gap: 6px; }
   #debug-info { margin: 0; max-width: 95vw; white-space: pre-wrap; color: #d66; text-align: left; }
@@ -33,7 +36,7 @@
     <option value="auto">Automático</option>
     <option value="1">1:1</option>
     <option value="2">1:2</option>
-    <option value="3">1:3</option>
+    <option value="3" selected>1:3</option>
     <option value="4">1:4</option>
   </select>
 </label>

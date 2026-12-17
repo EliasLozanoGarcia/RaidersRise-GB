@@ -3,7 +3,7 @@
 
 function newPlayer(i, x, y) {
   const ch = CHARS[chars[i]];
-  const p = { id: i, ch, x: x << 8, y: y << 8, facing: 7, hp: 0, coins: 0, crystals: 0, keys: 0, grenades: 0, shield: 0, cd: 0, ammo: 0, reloadT: 0, mana: CFG.specialCharge, sp: null,
+  const p = { id: i, ch, x: x << 8, y: y << 8, facing: 7, hp: 0, coins: 0, crystals: 0, keys: 0, grenades: 0, tpCharges: 0, ultCharges: 0, ultCooldown: ultimateCooldownFrames(), shield: 0, cd: 0, ammo: 0, reloadT: 0, sp: null,
              inv: 0, animT: 0, row: 0, active: i === 0, hit: 0, tpCooldown: 0, slash: 0,
              pushing: false, pushFacing: 7, pushAnimT: 0, pushStatic: false };
   p.hp = maxHp(p);
@@ -339,6 +339,7 @@ function updateEnemies() {
 // ------------------------------------------------------------ Actualizacion
 function updatePlayer(p) {
   if (!p.active || p.hp <= 0) return;
+  updateUltimateCharge(p);
   const held = input.held[p.id];
   const dx = ((held & BTN.RIGHT) ? 1 : 0) - ((held & BTN.LEFT) ? 1 : 0);
   const dy = ((held & BTN.DOWN) ? 1 : 0) - ((held & BTN.UP) ? 1 : 0);
@@ -379,14 +380,20 @@ function updatePlayer(p) {
     if (p.inv > 0) p.inv--;
     return;
   }
-  if ((input.pressed[p.id] & BTN.B) && p.tpCooldown === 0) {
+  const moveChargeAvailable = Number.isFinite(p.tpCharges) && p.tpCharges > 0;
+  if ((input.pressed[p.id] & BTN.B) && (p.tpCooldown === 0 || moveChargeAvailable)) {
     if (p.ch.dash) {
       p.dash = { d: DIRS[p.facing], left: 240 };
+      if (moveChargeAvailable) p.tpCharges--;
       p.tpCooldown = moveCooldownFrames();
       sfx("teleport");
       return;
     }
-    if (startTeleport(p, p.facing)) { sfx("teleport"); return; }
+    if (startTeleport(p, p.facing)) {
+      if (moveChargeAvailable) p.tpCharges--;
+      sfx("teleport");
+      return;
+    }
   }
 
   if (moving) {
@@ -526,14 +533,46 @@ function collectPickup(p, idx) {
   const item = itemsLayer[idx];
   if (!LUCKY_DROPS.includes(item) || (item === PICKUP.coin && coinWaiting(idx))) return;
   setItemTile(idx, -1);
-  if (item === PICKUP.heart) p.hp = Math.min(maxHp(p), p.hp + 1);
+  if (item === PICKUP.heart) p.hp = Math.min(99, p.hp + 1);
   else if (item === PICKUP.coin) p.coins++;
-  else if (item === PICKUP.mana) p.mana = Math.min(CFG.specialCharge, p.mana + Math.ceil(CFG.specialCharge / 10));
-  else if (item === PICKUP.crystal) p.crystals++;
+  else if (item === PICKUP.mana) grantUltimateCharge(p);
+  else if (item === PICKUP.teleport)
+    p.tpCharges = Math.min(9, (Number.isFinite(p.tpCharges) ? p.tpCharges : 0) + 1);
+  else if (item === PICKUP.clock && typeof storyModeActive === "function" && storyModeActive())
+    campaignTimeRemaining += CAMPAIGN_TIME_BONUS_FRAMES;
   else if (item === PICKUP.shield) p.shield = CFG.shieldFrames;
   else if (item === PICKUP.key) p.keys++;
   else if (item === PICKUP.grenade) p.grenades++;
   sfx(item === PICKUP.heart ? "heart" : "coin");
+}
+
+function grantUltimateCharge(p) {
+  p.ultCharges = Math.min(9, Math.max(0, Number.isFinite(p.ultCharges) ? p.ultCharges : 0) + 1);
+  if (p.ultCharges === 9) p.ultCooldown = 0;
+}
+
+function consumeUltimateCharge(p) {
+  p.ultCharges = Math.max(0, p.ultCharges - 1);
+  if (p.ultCooldown <= 0) p.ultCooldown = ultimateChargeDuration();
+}
+
+function ultimateChargeDuration() {
+  return typeof ultimateCooldownFrames === "function"
+    ? ultimateCooldownFrames()
+    : Math.max(1, CFG.ultimateChargeFrames || Math.round(59 * 59.73));
+}
+
+function updateUltimateCharge(p) {
+  p.ultCharges = Math.max(0, Math.min(9, Number.isFinite(p.ultCharges) ? p.ultCharges : 0));
+  if (p.ultCharges >= 9) {
+    p.ultCooldown = 0;
+    return;
+  }
+  const cooldown = Number.isFinite(p.ultCooldown) ? p.ultCooldown : ultimateChargeDuration();
+  if (cooldown <= 1) {
+    grantUltimateCharge(p);
+    p.ultCooldown = p.ultCharges < 9 ? ultimateChargeDuration() : 0;
+  } else p.ultCooldown = cooldown - 1;
 }
 
 function specialRect(sp) {
@@ -710,15 +749,13 @@ function updateSpecial(p, held) {
   const sel = (held & BTN.SELECT) !== 0;
   const ult = p.ch.ult;
   if (ult === "beam") {
-    if (sel && (p.sp || p.mana >= CFG.specialCharge)) {
+    if (sel && (p.sp || p.ultCharges > 0)) {
       p.sp = aimBeam(p);
     } else if (p.sp) {
       bullets.push(p.sp.beam);
       p.sp = null;
-      p.mana = 0;
+      consumeUltimateCharge(p);
       sfx("special");
-    } else if (p.mana < CFG.specialCharge) {
-      p.mana = Math.min(CFG.specialCharge, p.mana + manaRegen());
     }
     return;
   }
@@ -732,7 +769,7 @@ function updateSpecial(p, held) {
     if (sp.t >= specialFrames()) p.sp = null;
     return;
   }
-  if (sel && (p.sp || p.mana >= CFG.specialCharge)) {
+  if (sel && (p.sp || p.ultCharges > 0)) {
     const d = DIRS[p.facing], u = DIRU[p.facing];
     let w = specialSize(), h = w;
     if (ult === "burst") {
@@ -753,15 +790,13 @@ function updateSpecial(p, held) {
     if (ult === "burst") specialExplosions.push({ cells: specialMarkerCells(p.sp), age: 0 });
     p.sp.state = "active";
     p.sp.t = 0;
-    p.mana = 0;
+    consumeUltimateCharge(p);
     sfx("special");
     if (ult === "burst") {
       p.sp.instant = true;
       specialHit(p, p.sp, 3, false);
       sfx("explosion");
     }
-  } else if (p.mana < CFG.specialCharge) {
-    p.mana = Math.min(CFG.specialCharge, p.mana + manaRegen());
   }
 }
 
