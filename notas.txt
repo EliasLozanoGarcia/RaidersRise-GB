@@ -14,8 +14,6 @@ http://127.0.0.1:8000/
 Tareas:
 
 Gameplay personajes:
-Arreglar palete de la R de recargar.
-Cuado aparezca la R que el personaje desaparezca, para que parpadee.
 El disparo de kathy, no da a los enemigos q estan en su misma fila, y si esta en un miro arriva, el disparo se bloquea.
 
 General
@@ -25,12 +23,9 @@ Al sumar una abilidad en el HUD, que hagfa un flash o algo para que se note.
 
 Shop:
 Sacar todos los upgrades a un excel
-Poner UI de monedas en la shop
-Solo mostrar upgrades que puedas comprar, cuando no hay mas salir directamente.
+
 
 
 Levels:
-10- poner colision en el hueco fiunal para que no se llene de moscas.
-Hacer fondo de items y final de muros del verde2
-Dejar de usar el tileset transparente.
+10- poner colision en el hueco final para que no se llene de moscas.
 Revisar puertas salida, algunas no se ven
