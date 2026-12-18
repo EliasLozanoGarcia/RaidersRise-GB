@@ -1,0 +1,29 @@
+{
+  "kathy-02": {
+    "pages": [
+      {
+        "image": "Kathy_Serious.png",
+        "text": {
+          "es": "Esto es demasiado facil...",
+          "en": "Esto es demasiado facil..."
+        },
+        "sound": "open"
+      },
+      {
+        "image": "Kathy_Serious.png",
+        "text": {
+          "es": "Solo tengo que matar a todos los bichos para que se abra la compuerta y poder avanzar...",
+          "en": "Kathy must fight her way through and find the exit."
+        },
+        "sound": "hit"
+      },
+      {
+        "image": "Kathy_Smile.png",
+        "text": {
+          "es": "Aunque con mi Teleport (Boton B) puede atravesar paredes sin problema, solo que tendre que esperar a quye se recargue.",
+          "en": "Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado el Boton A para mantener la misma direccion al moverte."
+        }
+      }
+    ]
+  }
+}
