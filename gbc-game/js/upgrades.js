@@ -40,20 +40,20 @@ const moveCooldownFrames = () => Math.max(0, CFG.teleportCooldown - Math.round(5
 
 // name: texto del tileset (A-Z, �, 0-9); base: coste inicial; step: coste extra por nivel; max: niveles.
 const UPGRADES = [
-  { key: "dmg", name: "DA\u00d1O BALA", base: 6, step: 4, max: 5 },
-  { key: "mag", name: "CARGADOR", base: 4, step: 2, max: 5 },
-  { key: "rate", name: "CADENCIA", base: 5, step: 3, max: 4 },
-  { key: "speed", name: "VELOCIDAD", base: 4, step: 3, max: 4 },
-  { key: "spDmg", name: "DA\u00d1O AREA", base: 6, step: 4, max: 5 },
-  { key: "spArea", name: "AREA GRANDE", base: 8, step: 6, max: 2 },
-  { key: "spTime", name: "TIEMPO AREA", base: 5, step: 3, max: 4 },
-  { key: "hp", name: "VIDA MAX", base: 8, step: 6, max: 2 },
-  { key: "blast", name: "EXPLOSION", base: 6, step: 4, max: 3 },
-  { key: "range", name: "ALCANCE", base: 3, step: 2, max: 5 },
-  { key: "reload", name: "RECARGA RAP", base: 5, step: 3, max: 4 },
-  { key: "mana", name: "ULTIMATE RAPIDA", base: 5, step: 3, max: 3 },
-  { key: "invuln", name: "INVULNERAB", base: 4, step: 3, max: 3 },
-  { key: "moveCd", name: "MOVE CD", base: 6, step: 4, max: 6 },
+  { key: "dmg", name: "DA\u00d1O BALA", value: "+1", base: 6, step: 4, max: 5 },
+  { key: "mag", name: "CARGADOR", value: "+10", base: 4, step: 2, max: 5 },
+  { key: "rate", name: "CADENCIA", value: "+25", base: 5, step: 3, max: 4 },
+  { key: "speed", name: "VELOCIDAD", value: "+10", base: 4, step: 3, max: 4 },
+  { key: "spDmg", name: "DA\u00d1O AREA", value: "+1", base: 6, step: 4, max: 5 },
+  { key: "spArea", name: "AREA GRANDE", value: "+2", base: 8, step: 6, max: 2 },
+  { key: "spTime", name: "TIEMPO AREA", value: "+2", base: 5, step: 3, max: 4 },
+  { key: "hp", name: "VIDA MAX", value: "+1", base: 8, step: 6, max: 2 },
+  { key: "blast", name: "EXPLOSION", value: "+4", base: 6, step: 4, max: 3 },
+  { key: "range", name: "ALCANCE", value: "+24", base: 3, step: 2, max: 5 },
+  { key: "reload", name: "RECARGA RAP", value: "+15", base: 5, step: 3, max: 4 },
+  { key: "mana", name: "ULTIMATE RAPIDA", value: "+5", base: 5, step: 3, max: 3 },
+  { key: "invuln", name: "INVULNERAB", value: "+30", base: 4, step: 3, max: 3 },
+  { key: "moveCd", name: "MOVE CD", value: "+5", base: 6, step: 4, max: 6 },
 ];
 const upgCost = (u) => u.base + u.step * lv(u.key);
 let shop = null, level = 1;
@@ -92,11 +92,14 @@ function rollOffers() {
   return shuffle([pick, ...rest]);
 }
 
+const shopDefaultSelection = (offers) => Math.max(0, Math.floor((offers.length - 1) / 2));
+
 // "story-win" permite continuar a la cinematica sin avanzar el nivel otra vez.
 function openShop(source = "death", continuation = null) {
   shopSource = source; // Guardamos si se abrió por morir ("death") o por ganar ("win")
   shopContinuation = continuation;
-  shop = { sel: 0, offers: rollOffers() };
+  const offers = rollOffers();
+  shop = { sel: shopDefaultSelection(offers), offers };
   if (!shop.offers.length) closeShopAndContinue();
 }
 
@@ -136,8 +139,8 @@ function nextLevel() {
 function updateShop() {
   const pr = input.pressed[0] | input.pressed[1];
   const n = shop.offers.length;
-  if (pr & BTN.UP) shop.sel = (shop.sel + n - 1) % n;
-  if (pr & BTN.DOWN) shop.sel = (shop.sel + 1) % n;
+  if (pr & BTN.LEFT) shop.sel = (shop.sel + n - 1) % n;
+  if (pr & BTN.RIGHT) shop.sel = (shop.sel + 1) % n;
   if (pr & BTN.B) { closeShopAndContinue(); return; } // Botón B para salir de la tienda y reanudar
   if (pr & (BTN.A | BTN.START)) {
     const u = shop.offers[shop.sel];
@@ -155,7 +158,8 @@ function updateShop() {
         if (u.key === "hp") p.hp = Math.min(99, p.hp + 1);
         if (u.key === "mag") p.ammo = ammoMax(p);
       }
-      shop = { sel: 0, offers: rollOffers() };
+      const offers = rollOffers();
+      shop = { sel: shopDefaultSelection(offers), offers };
       if (!shop.offers.length) closeShopAndContinue();
     } else {
       sfx("empty");

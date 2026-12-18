@@ -218,12 +218,15 @@ function getImagePixels(img, useCache = true) {
 let currentLoadedTileset = null;
 function ensureTilesetLoaded() {
   if (!hasGBC() || !gbc.vram) return;
-  const ts = assets && assets.tilesetImage;
+  const inShop = typeof shop !== "undefined" && !!shop;
+  const ts = assets && (inShop ? assets.shopTileset : assets.tilesetImage);
+  if (inShop && !ts) throw new Error("No se pudo cargar assets/tileset_shop.png");
   if (ts && ts !== currentLoadedTileset) {
     loadTilesetToVram(ts, 0, 0);
+    if (inShop) loadShopTilesetIcons(ts);
     loadPickupTilesToVram();
+    if (!inShop) loadUrbanDirectTilesToVram();
     currentLoadedTileset = ts;
-    syncAllCompositesToVram();
     updateTextBufferVram();
   }
 }
@@ -258,32 +261,28 @@ function loadTilesetToVram(img, bank = 0, startId = 0) {
   }
 }
 
-function updateCompositeVram(slot) {
-  if (!hasGBC() || !gbc.vram || typeof compTiles === "undefined" || !compTiles[slot]) return;
-  gbc.vram[0].set(compTiles[slot].bytes, (160 + slot) * 16);
-}
-
-function syncAllCompositesToVram() {
-  if (!hasGBC() || !gbc.vram || typeof compTiles === "undefined") return;
-  for (let s = 0; s < compTiles.length; s++) if (compTiles[s]) updateCompositeVram(s);
-}
-
 const TEXT_VRAM_FIRST = 160;
-const SPECIAL_VRAM_FIRST = 192;
-const SPECIAL_VRAM_IDS = 64;
-function specialCompositeVramTile(idx, id, attr, cache) {
-  if (typeof buildSpecialComposite !== "function") return null;
-  const key = `${idx}:${id}:${attr}`;
-  const cached = cache.get(key);
-  if (cached !== undefined) return cached;
-  if (cache.size >= SPECIAL_VRAM_IDS) return null;
-  const tile = buildSpecialComposite(idx, id, attr);
-  const slot = cache.size, tileId = SPECIAL_VRAM_FIRST + slot;
-  gbc.vram[1].set(tile.bytes, tileId * 16);
-  const result = { id: tileId, flip: tile.flip };
-  cache.set(key, result);
-  return result;
+// Current maps stop at tile 198; reserve this range for Urban-only visuals.
+const URBAN_DIRECT_TILE_FIRST = 199;
+const URBAN_DIRECT_TILE_IDS = [
+  88, 89, 90, 91, 92, 93, 121, 122, 123, 124, 126, 127, 156, 157, 158, 159
+];
+const URBAN_ALERT_TILE_IDS = new Set([93, 126, 127]);
+const URBAN_DIRECT_TILE_MAP = new Map(
+  URBAN_DIRECT_TILE_IDS.map((id, index) => [id, URBAN_DIRECT_TILE_FIRST + index])
+);
+
+function loadUrbanDirectTilesToVram() {
+  if (!hasGBC() || !gbc.vram || !assets || !assets.biomeTilesets || !assets.biomeTilesets[0]) return;
+  const urban = getImagePixels(assets.biomeTilesets[0]);
+  if (!urban) return;
+  for (const [id, vramId] of URBAN_DIRECT_TILE_MAP) {
+    const bytes = convert8x8To2bpp(urban.pixels, urban.width, (id % 32) * 8, (id >> 5) * 8);
+    gbc.vram[0].set(bytes, vramId * 16);
+  }
 }
+
+const urbanDirectTileId = (id) => URBAN_DIRECT_TILE_MAP.get(id) ?? id;
 
 function updateTextBufferVram() {
   if (!hasGBC() || !gbc.vram || !assets.textBuffer) return;
@@ -404,9 +403,7 @@ function drawMapTile(ctx, tx, ty, tileId, attr, hit = false, dy = 0, dx = 0, hit
   ctx.translate(screenX + 4, screenY + 4);
   if (flags & 0x20) ctx.scale(-1, 1);
   if (flags & 0x40) ctx.scale(1, -1);
-  const image = isFloorCompositeTile(tileId) && transparentTilesetImage
-    ? (hit && hitImages.transparentTileset ? hitImages.transparentTileset : transparentTilesetImage)
-    : (hit ? hitImage || hitImages.tileset || normalImage || assets.tilesetImage : normalImage || assets.tilesetImage);
+  const image = hit ? hitImage || hitImages.tileset || normalImage || assets.tilesetImage : normalImage || assets.tilesetImage;
   ctx.drawImage(image, sourceX, sourceY, 8, 8, -4, -4, 8, 8);
   ctx.restore();
 }
@@ -416,7 +413,6 @@ function drawSpecialTile(ctx, cell, id, attr, hit = false, hitImage = null, floo
     drawMapTile(ctx, cell.tx, cell.ty, id, attr, hit, 0, 0, null, floorImage);
     return;
   }
-  const idx = cell.ty * MAP_W + cell.tx;
   const parts = specialFreeParts(cell.tx, cell.ty);
   if (!parts.length) return;
   const x = cell.tx * 8 - cam.x, y = cell.ty * 8 - cam.y;
@@ -437,16 +433,7 @@ function drawSpecialTile(ctx, cell, id, attr, hit = false, hitImage = null, floo
     ctx.closePath();
     ctx.clip();
   }
-  const itemImage = hit ? hitImage || hitImages.tileset || assets.tilesetImage : assets.tilesetImage;
-  if (!drawSpecialComposite(ctx, idx, id, attr, x, y, itemImage, floorImage)) {
-    drawMapTile(ctx, cell.tx, cell.ty, id, attr, false, 0, 0, null, floorImage);
-    if (itemsLayer[idx] >= 0 && !coinWaiting(idx) && !LUCKY_DROPS.includes(itemsLayer[idx])) {
-      for (const [part, flags] of itemTileParts(itemsLayer[idx], itemsAttrs[idx]))
-        drawMapTile(ctx, cell.tx, cell.ty, part, flags, hit,
-          tileOffY.get(idx) || 0, tileOffX.get(idx) || 0,
-          hitImage);
-    }
-  }
+  drawMapTile(ctx, cell.tx, cell.ty, id, attr, hit, 0, 0, hitImage, floorImage);
   ctx.restore();
 }
 
@@ -458,6 +445,8 @@ const GLYPH_COIN = HUD_GLYPHS.coin, GLYPH_DIGIT0 = 127; // digitos: 128-136 = 1-
 const HUD_DARK_TILE_ID = 156;
 
 const HUD_FONT_GLYPHS = {
+  ...Object.fromEntries(Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (letter, source) =>
+    [letter, { source, width: 6, advance: 7 }])),
   "0": { source: 52, width: 6, advance: 7 },
   "1": { source: 53, width: 6, advance: 7 },
   "2": { source: 54, width: 6, advance: 7 },
@@ -470,12 +459,9 @@ const HUD_FONT_GLYPHS = {
   "9": { source: 61, width: 6, advance: 7 },
   ":": { source: 62, width: 6, advance: 2 },
   "/": { source: 65, width: 6, advance: 5 },
+  "+": { source: 69, width: 6, advance: 7 },
   LV: { source: 68, width: 6, advance: 7 },
-  P: { source: 15, width: 6, advance: 7 },
-  W: { source: 22, width: 6, advance: 7 },
-  M: { source: 12, width: 6, advance: 7 },
-  A: { source: 0, width: 6, advance: 7 },
-  X: { source: 23, width: 6, advance: 7 },
+  space: { source: 0, width: 0, advance: 4 },
   heart: { source: 66, width: 8, advance: 8 },
   coin: { source: 67, width: 8, advance: 8 },
 };
@@ -519,15 +505,24 @@ let hudHourglassImages = [];
 let hudAbilityImageBytes = new WeakMap();
 const HUD_ICON_IMAGE_SET = new WeakSet();
 
-// Texto: los glifos de la fuente 8x8 se componen en 32 tiles libres del banco 1.
+// Texto: los glifos se componen en tiles libres del banco 1.
 const FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,ñ";
 const EXTRA_FONT_CHARS = "/©";
 const EXTRA_GLYPHS = [
   ["0000010", "0000100", "0000100", "0001000", "0010000", "0010000", "0100000"],
   ["0111110", "1000001", "1011101", "1010001", "1011101", "1000001", "0111110"],
 ];
-const TEXT_TILES = 32 - HUD_EXTRA_DECOR_VRAM_IDS.length;
-const TEXT_IDS = Array.from({ length: TEXT_TILES }, (_, i) => TEXT_VRAM_FIRST + i);
+const TEXT_BASE_TILES = 32 - HUD_EXTRA_DECOR_VRAM_IDS.length;
+const SHOP_BACKGROUND_TILE = 0;
+const SHOP_CARD_TILE = 1;
+const SHOP_SELECTED_CARD_TILE = 67;
+const SHOP_UI_TILES = { dpad: 133, a: 137, b: 141 };
+const SHOP_BUTTON_TILE_IDS = [133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144];
+const TEXT_IDS = [
+  ...Array.from({ length: TEXT_BASE_TILES }, (_, i) => TEXT_VRAM_FIRST + i),
+  ...Array.from({ length: 64 }, (_, i) => 192 + i),
+];
+const TEXT_TILES = TEXT_IDS.length;
 const SPACE_W = 3;
 const TEXT_SLOT = new Map(TEXT_IDS.map((id, i) => [id, i]));
 const fontGlyphs = {};
@@ -639,31 +634,185 @@ function wrapText(str, maxW) {
   return lines;
 }
 
-function drawShop(ctx) {
-  ctx.fillStyle = "#0f380f";
-  ctx.fillRect(0, 0, GBC_W, GBC_H);
-  const center = (str, y) => drawTextCentered(ctx, str, y);
-  center(shopSource === "pause" ? "UPGRADES" : "LEVEL WIN", 6);
-  drawGlyph(ctx, GLYPH_COIN, 56, 20);
-  drawText(ctx, String(totalCoins()), 64, 20);
-  const coins = totalCoins();
-  shop.offers.forEach((u, i) => {
-    const y = 44 + i * 20;
-    const afford = upgCost(u) <= coins;
-    ctx.globalAlpha = afford ? 1 : 0.4;
-    drawText(ctx, u.name, 14, y);
-    const lvl = "NV" + lv(u.key);
-    drawText(ctx, lvl, 14, y + 9);
-    drawGlyph(ctx, GLYPH_COIN, 112, y + 9);
-    drawText(ctx, String(upgCost(u)), 120, y + 9);
-    ctx.globalAlpha = 1;
-    if (i === shop.sel) {
-      ctx.fillStyle = "#7a953a";
-      ctx.fillRect(4, y + 2, 6, 3);
-      ctx.fillRect(8, y + 1, 2, 5);
+function loadShopTilesetIcons(img) {
+  const pObj = getImagePixels(img);
+  if (!pObj || pObj.width < 256 || pObj.height < 64)
+    throw new Error("No se pudieron leer los iconos de assets/tileset_shop.png");
+  for (const tileId of SHOP_BUTTON_TILE_IDS) {
+    const bytes = convertHudIconTo2bpp(pObj.pixels, pObj.width, (tileId % 32) * 8, (tileId >> 5) * 8);
+    gbc.vram[0].set(bytes, tileId * 16);
+  }
+}
+
+function drawShopUiTile(ctx, tileId, x, y, palette) {
+  if (hasGBCPPU() && gbc.mapTile) {
+    const col = x >> 3, row = y >> 3;
+    if (row < 0 || row >= (GBC_H >> 3) || col < 0 || col >= (GBC_W >> 3)) return;
+    const mapIndex = row * 32 + col;
+    gbc.mapTile[1][mapIndex] = tileId;
+    gbc.mapAttr[1][mapIndex] = palette;
+    return;
+  }
+  const img = assets && assets.shopTileset;
+  if (!img) throw new Error("No se pudo cargar assets/tileset_shop.png");
+  ctx.drawImage(img, (tileId % 32) * 8, (tileId >> 5) * 8, 8, 8, x, y, 8, 8);
+}
+
+function shopUpgradeNameLines(name) {
+  return wrapText(textNorm(name).toUpperCase(), 44);
+}
+
+function drawShopTextBackground(buffer, x, y, tileCount) {
+  const col = x >> 3, row = y >> 3;
+  for (let tileX = 0; tileX < tileCount; tileX++) {
+    const tileId = gbc.mapTile[1][row * 32 + col + tileX];
+    buffer.drawImage(assets.shopTileset,
+      (tileId % 32) * 8, (tileId >> 5) * 8, 8, 8, tileX * 8, 0, 8, 8);
+  }
+}
+
+function finishShopText(ctx, x, y, tileCount, brightColor) {
+  const width = tileCount * 8;
+  if (brightColor) {
+    hudFontBufferCtx.globalCompositeOperation = "source-in";
+    hudFontBufferCtx.fillStyle = brightColor;
+    hudFontBufferCtx.fillRect(0, 0, width, 8);
+    hudFontBufferCtx.globalCompositeOperation = "source-over";
+  }
+  if (hasGBCPPU() && gbc.mapTile) {
+    drawShopTextBackground(tileBufCtx, x, y, tileCount);
+    tileBufCtx.drawImage(hudFontBuffer, 0, 0, width, 8, 0, 0, width, 8);
+    const pixels = tileBufCtx.getImageData(0, 0, width, 8).data;
+    const col = x >> 3, row = y >> 3;
+    for (let tileX = 0; tileX < tileCount; tileX++) {
+      const tileId = TEXT_IDS[hudFontSlotCursor++];
+      const mapIndex = row * 32 + col + tileX;
+      gbc.vram[1].set(convert8x8To2bpp(pixels, width, tileX * 8, 0), tileId * 16);
+      gbc.mapTile[1][mapIndex] = tileId;
+      gbc.mapAttr[1][mapIndex] = 0x08;
     }
+    return;
+  }
+  ctx.drawImage(hudFontBuffer, 0, 0, width, 8, x, y, width, 8);
+}
+
+function drawShopFont6Tokens(ctx, tokens, x, y, color) {
+  const width = tokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+  if (!width) return;
+  const offsetX = hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
+  const tileCount = Math.ceil((offsetX + width) / 8);
+  if (hudFontSlotCursor + tileCount > TEXT_TILES)
+    throw new Error("El texto de la tienda excede los tiles reservados");
+  if (!hudFontBufferCtx || !assets.font6Image)
+    throw new Error("No se inicializo la fuente font_6x6 para la tienda");
+  hudFontBufferCtx.clearRect(0, 0, tileCount * 8, 8);
+  let pen = offsetX;
+  for (const token of tokens) {
+    const glyph = HUD_FONT_GLYPHS[token];
+    if (glyph.width) {
+      const sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
+      hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, 0, glyph.width, 8);
+    }
+    pen += glyph.advance;
+  }
+  finishShopText(ctx, x, y, tileCount, color);
+}
+
+function drawShopFont8(ctx, text, x, y, color = "#7a953a") {
+  const source = textNorm(text);
+  const width = textWidth(source);
+  if (!width) return;
+  if (!assets.fontTinted) throw new Error("No se inicializo la fuente font_8x8 para la tienda");
+
+  const offsetX = hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
+  const tileCount = Math.ceil((offsetX + width) / 8);
+  if (hudFontSlotCursor + tileCount > TEXT_TILES)
+    throw new Error("El texto de la tienda excede los tiles reservados");
+  if (!hudFontBufferCtx)
+    throw new Error("No se inicializo el buffer de texto de la tienda");
+  hudFontBufferCtx.clearRect(0, 0, tileCount * 8, 8);
+  let pen = offsetX;
+  for (const character of source) {
+    const glyph = fontGlyphs[character];
+    if (glyph && glyph.w) hudFontBufferCtx.drawImage(assets.fontTinted,
+      glyph.sx, glyph.sy, glyph.w, 8, pen, 0, glyph.w, 8);
+    pen += glyph ? glyph.w + 1 : SPACE_W + 1;
+  }
+  finishShopText(ctx, x, y, tileCount, color);
+}
+
+function drawShopButtonIcon(ctx, button, x, y) {
+  const base = SHOP_UI_TILES[button];
+  if (base === undefined) throw new Error(`Boton no disponible en la tienda: ${button}`);
+  for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++)
+    drawShopUiTile(ctx, base + row * 2 + col, x + col * 8, y + row * 8, 5);
+}
+
+function drawShopCard(ctx, upgrade, x, selected) {
+  if (typeof upgrade.value !== "string" || !upgrade.value)
+    throw new Error(`La mejora ${upgrade.key} no tiene un valor de incremento`);
+  const firstTile = selected ? SHOP_SELECTED_CARD_TILE : SHOP_CARD_TILE;
+  for (let row = 0; row < 11; row++) for (let col = 0; col < 6; col++)
+    drawShopUiTile(ctx, firstTile + row * 6 + col, x + col * 8, 24 + row * 8, 0);
+
+  shopUpgradeNameLines(upgrade.name).forEach((line, lineIndex) => {
+    const width = textWidth(line);
+    drawShopFont8(ctx, line, x + ((48 - width) >> 1), 32 + lineIndex * 8,
+      selected ? "#0f380f" : "#2a4e19");
   });
-  if (((frame >> 4) & 1) === 0) center("B SALIR", 118);
+
+  const valueTokens = hudFontTokens(upgrade.value);
+  const valueWidth = valueTokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+  drawShopFont6Tokens(ctx, valueTokens, x + ((48 - valueWidth) >> 1), 64, "#0f380f");
+
+  const levelText = `${lv(upgrade.key)}/${upgrade.max}`;
+  const levelWidth = textWidth(levelText);
+  drawShopFont8(ctx, levelText, x + ((48 - levelWidth) >> 1), 80,
+    selected ? "#0f380f" : "#2a4e19");
+
+  const costText = String(upgCost(upgrade));
+  const priceWidth = textWidth(costText) + 8;
+  const priceX = x + ((48 - priceWidth) >> 1);
+  drawShopFont8(ctx, costText, priceX, 96);
+  drawShopFont6Tokens(ctx, ["coin"], priceX + textWidth(costText), 96, "#7a953a");
+}
+
+function drawButtonGuide(ctx, entries, y = 128) {
+  const positions = { dpad: [8, 28], a: [68, 89], b: [110, 131] };
+  for (const { button, label } of entries) {
+    const position = positions[button];
+    if (!position) throw new Error(`Boton no disponible en la guia: ${button}`);
+    drawShopButtonIcon(ctx, button, position[0], y - 8);
+    drawShopFont8(ctx, label, position[1], y);
+  }
+}
+
+function drawTextCentered6(ctx, text, y) {
+  const tokens = hudFontTokens(text);
+  const width = tokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+  drawShopFont6Tokens(ctx, tokens, (GBC_W - width) >> 1, y, "#55742a");
+}
+
+function drawShop(ctx) {
+  hudFontSlotCursor = 0;
+  ensureTilesetLoaded();
+  if (!hasGBCPPU()) {
+    ctx.fillStyle = "#0f380f";
+    ctx.fillRect(0, 0, GBC_W, GBC_H);
+  } else {
+    gbc.mapTile[1].fill(SHOP_BACKGROUND_TILE);
+    gbc.mapAttr[1].fill(0);
+  }
+  drawTextCentered6(ctx, "UPGRADES", 8);
+  const startCol = shop.offers.length === 1 ? 7 : shop.offers.length === 2 ? 4 : 1;
+  shop.offers.forEach((upgrade, i) => {
+    drawShopCard(ctx, upgrade, (startCol + i * 6) * 8, i === shop.sel);
+  });
+  drawButtonGuide(ctx, [
+    { button: "dpad", label: "SELECT" },
+    { button: "a", label: "BUY" },
+    { button: "b", label: "EXIT" },
+  ]);
 }
 
 function drawGameOver(ctx) {
@@ -872,31 +1021,33 @@ function makeHudSheetTile(source, sx, sy) {
 }
 
 function hudFontTokens(text) {
-  const source = String(text).toUpperCase();
+  const source = textNorm(text).toUpperCase();
   const tokens = [];
   for (let i = 0; i < source.length;) {
-    const token = source.startsWith("LV", i) ? "LV" : source[i];
+    const token = source.startsWith("LV", i) ? "LV" : source[i] === " " ? "space" : source[i];
     if (!HUD_FONT_GLYPHS[token]) throw new Error(`Glifo no disponible en el HUD: ${token}`);
     tokens.push(token);
-    i += token.length;
+    i += token === "LV" ? 2 : 1;
   }
   return tokens;
 }
 
-function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette") {
-  const width = tokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette", compact = false) {
+  const advance = (token) => HUD_FONT_GLYPHS[token].advance -
+    (compact && HUD_FONT_GLYPHS[token].width > 0 ? 1 : 0);
+  const width = tokens.reduce((sum, token) => sum + advance(token), 0);
   if (!hasGBCPPU() || !gbc.mapTile || !hudFontBufferCtx) {
-    if (colorMode === "textSecondary") {
+    if (colorMode === "textSecondary" || colorMode === "textDim") {
       hudFontBufferCtx.clearRect(0, 0, width, 8);
       let pen = 0;
       for (const token of tokens) {
         const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
-        hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, 0, glyph.width, 8);
-        pen += glyph.advance;
+        if (glyph.width) hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, 0, glyph.width, 8);
+        pen += advance(token);
       }
       const previousComposite = hudFontBufferCtx.globalCompositeOperation;
       hudFontBufferCtx.globalCompositeOperation = "source-in";
-      hudFontBufferCtx.fillStyle = "rgb(85, 116, 42)";
+      hudFontBufferCtx.fillStyle = colorMode === "textDim" ? "rgb(42, 78, 25)" : "rgb(85, 116, 42)";
       hudFontBufferCtx.fillRect(0, 0, width, 8);
       hudFontBufferCtx.globalCompositeOperation = previousComposite || "source-over";
       ctx.drawImage(hudFontBuffer, 0, 0, width, 8, x, y, width, 8);
@@ -904,8 +1055,8 @@ function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette") {
       let pen = 0;
       for (const token of tokens) {
         const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
-        ctx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, x + pen, y, glyph.width, 8);
-        pen += glyph.advance;
+        if (glyph.width) ctx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, x + pen, y, glyph.width, 8);
+        pen += advance(token);
       }
     }
     return;
@@ -914,23 +1065,30 @@ function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette") {
   const tileCountX = Math.ceil((offsetX + width) / 8);
   const tileCountY = Math.ceil((offsetY + 8) / 8);
   const tileCount = tileCountX * tileCountY;
-  if (hudFontSlotCursor + tileCount > TEXT_TILES) throw new Error("El texto del HUD excede los tiles reservados");
+  const fullScreenOverlay = !!(
+    (typeof gameOver !== "undefined" && gameOver) ||
+    (typeof paused !== "undefined" && paused) ||
+    (typeof shop !== "undefined" && shop)
+  );
+  const slotLimit = fullScreenOverlay ? TEXT_TILES : TEXT_BASE_TILES;
+  if (hudFontSlotCursor + tileCount > slotLimit) throw new Error("El texto de pantalla excede los tiles reservados");
   hudFontBufferCtx.clearRect(0, 0, tileCountX * 8, tileCountY * 8);
   let pen = offsetX;
   for (const token of tokens) {
     const glyph = HUD_FONT_GLYPHS[token], sx = (glyph.source % 8) * 8, sy = (glyph.source >> 3) * 8;
-    hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, offsetY, glyph.width, 8);
-    pen += glyph.advance;
+    if (glyph.width) hudFontBufferCtx.drawImage(assets.font6Image, sx, sy, glyph.width, 8, pen, offsetY, glyph.width, 8);
+    pen += advance(token);
   }
   const pixels = hudFontBufferCtx.getImageData(0, 0, tileCountX * 8, tileCountY * 8).data;
-  const col = x >> 3, row = (y - VIEW_H) >> 3;
+  const col = x >> 3, row = (fullScreenOverlay ? y : y - VIEW_H) >> 3;
+  const maxRows = fullScreenOverlay ? GBC_H >> 3 : HUD_H >> 3;
   for (let tileY = 0; tileY < tileCountY; tileY++) for (let tileX = 0; tileX < tileCountX; tileX++) {
     const mapRow = row + tileY, mapCol = col + tileX;
     const mapIndex = mapRow * 32 + mapCol;
-    if (mapRow < 0 || mapRow >= 3 || mapCol < 0 || mapCol >= 20) continue;
+    if (mapRow < 0 || mapRow >= maxRows || mapCol < 0 || mapCol >= 20) continue;
 
     const existingTile = gbc.mapTile[1][mapIndex];
-    if (offsetY > 0 && tileY === 0 && HUD_ABILITY_BOTTOM_VRAM_TILES.has(existingTile)) {
+    if (!fullScreenOverlay && offsetY > 0 && tileY === 0 && HUD_ABILITY_BOTTOM_VRAM_TILES.has(existingTile)) {
       const tileBytes = gbc.vram[1].slice(existingTile * 16, existingTile * 16 + 16);
       const textBytes = convert8x8To2bpp(pixels, tileCountX * 8, tileX * 8, tileY * 8, "iconText");
       for (let glyphX = 0; glyphX < 8; glyphX++) {
@@ -944,15 +1102,16 @@ function drawHudFontTokens(ctx, tokens, x, y, colorMode = "textPalette") {
       continue;
     }
 
-    const tileId = TEXT_VRAM_FIRST + hudFontSlotCursor++;
-    gbc.vram[1].set(convert8x8To2bpp(pixels, tileCountX * 8, tileX * 8, tileY * 8, colorMode), tileId * 16);
+    const tileId = TEXT_IDS[hudFontSlotCursor++];
+    const conversionMode = colorMode === "textDim" ? "textPalette" : colorMode;
+    gbc.vram[1].set(convert8x8To2bpp(pixels, tileCountX * 8, tileX * 8, tileY * 8, conversionMode), tileId * 16);
     gbc.mapTile[1][mapIndex] = tileId;
-    gbc.mapAttr[1][mapIndex] = 0x0b;
+    gbc.mapAttr[1][mapIndex] = (colorMode === "textDim" ? 0x08 : 0x0b);
   }
 }
 
-function drawHudFontText(ctx, text, x, y, colorMode = "textPalette") {
-  drawHudFontTokens(ctx, hudFontTokens(text), x, y, colorMode);
+function drawHudFontText(ctx, text, x, y, colorMode = "textPalette", compact = false) {
+  drawHudFontTokens(ctx, hudFontTokens(text), x, y, colorMode, compact);
 }
 
 function drawHudFontField(ctx, text, x, y, maxCharacters, colorMode = "textPalette") {
@@ -1328,7 +1487,6 @@ function renderGBC() {
 
   // 1. Capa de fondo y items en gbc.mapTile[0] / gbc.mapAttr[0]
   const specialCellMap = new Map();
-  const specialVramCache = new Map();
   for (const p of players) {
     if (!p.active || p.hp <= 0 || !p.sp) continue;
     const aiming = p.sp.state === "aim";
@@ -1356,18 +1514,14 @@ function renderGBC() {
 
       let tid, attr;
       if (spec) {
-        const specialTile = specialCompositeVramTile(idx, spec.id, spec.attr || 0, specialVramCache);
-        tid = specialTile === null ? spec.id : specialTile.id;
-        attr = specialTile === null ? (spec.attr || 0) : specialTile.flip | (isFlashed ? 9 : 8);
-      } else if (compSlot.has(idx) && !isFlashed) {
-        tid = 160 + compSlot.get(idx);
-        attr = compTiles[compSlot.get(idx)].flip;
+        tid = urbanDirectTileId(spec.id);
+        attr = spec.attr || 0;
       } else if (itemsLayer[idx] >= 0 && !coinWaiting(idx) &&
         (itemsLayer[idx] === PICKUP.coin || !LUCKY_DROPS.includes(itemsLayer[idx]))) {
-        tid = itemsLayer[idx];
+        tid = URBAN_ALERT_TILE_IDS.has(itemsLayer[idx]) ? urbanDirectTileId(itemsLayer[idx]) : itemsLayer[idx];
         attr = itemsAttrs[idx] || 0;
       } else {
-        tid = fondoClear(idx) ? baseFloor(idx) : fondoLayer[idx];
+        tid = fondoLayer[idx];
         attr = fondoAttrs[idx] || 0;
       }
 
@@ -1671,19 +1825,7 @@ function renderFallback(ctx) {
   for (let ty = firstTileY; ty <= lastTileY; ty++) {
     for (let tx = firstTileX; tx <= lastTileX; tx++) {
       const idx = ty * MAP_W + tx;
-      const hasOffX = tileOffX.has(idx);
-      const fs = compSlot.get(idx);
-      if (fs !== undefined && !flashed(idx) && !tileOffY.has(idx) && !hasOffX) {
-        if (!coinWaiting(idx) || fondoClear(idx))
-          window.CompositeTiles.draw(ctx, compTiles[fs], tx * 8 - cam.x, ty * 8 - cam.y);
-        continue;
-      }
-      if (isFloorCompositeTile(itemsLayer[idx]) && !coinWaiting(idx)) {
-        drawMapTile(ctx, tx, ty, 49, 0);
-      } else {
-        if (fondoClear(idx)) drawMapTile(ctx, tx, ty, baseFloor(idx), 0);
-        drawMapTile(ctx, tx, ty, fondoLayer[idx], fondoAttrs[idx], blasts.has(idx));
-      }
+      drawMapTile(ctx, tx, ty, fondoLayer[idx], fondoAttrs[idx], blasts.has(idx));
     }
   }
 
@@ -1694,17 +1836,10 @@ function renderFallback(ctx) {
       if (itemsLayer[idx] < 0 || coinWaiting(idx) ||
           (LUCKY_DROPS.includes(itemsLayer[idx]) && itemsLayer[idx] !== PICKUP.coin)) continue;
       const hasOffX = tileOffX.has(idx);
-      const slot = compSlot.get(idx);
-      if (slot !== undefined && !flashed(idx) && !tileOffY.has(idx) && !hasOffX) continue;
-      if (itemsLayer[idx] === PICKUP.coin) {
-        drawMapTile(ctx, tx, ty, PICKUP.coin, itemsAttrs[idx], flashed(idx), tileOffY.get(idx) || 0,
-          hasOffX ? tileOffX.get(idx) : 0, null, assets.tilesetImage);
-      } else {
-        for (const [part, flags] of itemTileParts(itemsLayer[idx], itemsAttrs[idx]))
-          drawMapTile(ctx, tx, ty, part, flags, flashed(idx), tileOffY.get(idx) || 0,
-            hasOffX ? tileOffX.get(idx) : 0,
-            hitCells.has(idx) ? hitImages.luckyTileset : null);
-      }
+      const urbanTile = URBAN_ALERT_TILE_IDS.has(itemsLayer[idx]);
+      drawMapTile(ctx, tx, ty, itemsLayer[idx], itemsAttrs[idx], flashed(idx), tileOffY.get(idx) || 0,
+        hasOffX ? tileOffX.get(idx) : 0, hitCells.has(idx) ? hitImages.luckyTileset : null,
+        urbanTile ? assets.biomeTilesets[0] : null);
     }
   }
 

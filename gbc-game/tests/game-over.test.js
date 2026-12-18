@@ -140,7 +140,7 @@ test("las estadisticas se conservan al avanzar y se reinician en una partida nue
   const context = vm.createContext({ console });
   vm.runInContext(`
     let MAP_W = 20, MAP_H = 20, VIEW_H = 120;
-    let assets = { biomeTilesets: [{}] }, hitImages = {}, transparentTilesetImage = {};
+    let assets = { biomeTilesets: [{}] }, hitImages = {};
     let players = [{ coins: 3, crystals: 2, keys: 1, grenades: 0, active: true },
       { coins: 0, crystals: 0, keys: 0, grenades: 0, active: false }];
     let enemies, bullets, teleportEffects, specialExplosions, enemyDeathEffects;
@@ -149,14 +149,12 @@ test("las estadisticas se conservan al avanzar y se reinician en una partida nue
     const cam = { x: 0, y: 0 };
     let wave, gameOver, goSel, paused, stats = { kills: 12, shots: 25, time: 3600 };
     function shuffle(a) { return a.slice(); }
-    function biomeIndex() { return 0; }
-    function scanTilesetTransparency() {}
     function makeHitImage() { return {}; }
     function makeLuckyHitImage() { return {}; }
     function syncMapCell() {}
     function newPlayer(i, x, y) { return { id: i, x: x << 8, y: y << 8 }; }
     function initInteractives() {}
-    function resetComposites() {}
+    const coinAnim = new Map();
     function unstickPlayer() {}
     function initSpawnPoints() {}
   `, context);

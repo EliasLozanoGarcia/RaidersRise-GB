@@ -12,7 +12,7 @@ function setup(failingImage) {
     window: {},
     console,
     fetch: async (url, options) => {
-      if (url.endsWith(".png")) {
+      if (url.toLowerCase().endsWith(".png")) {
         imageRequests.push({ url, options });
         return { ok: true, blob: async () => ({ url }) };
       }
@@ -36,7 +36,16 @@ test("las imagenes se cargan sin cache ni conversion del perfil de color", async
   const { loader, imageRequests, decodes } = setup();
   const assets = await loader.init();
   assert.equal(assets.tilesetImage.url, "assets/tileset_GBC_Urban.png");
-  assert.equal(assets.urbanTransparentTileset.url, "assets/tileset_GBC_Urban_Transparente.png");
+  assert.equal(assets.biomeTilesets.length, 1);
+  assert.equal(assets.biomeTilesets[0], assets.tilesetImage);
+  assert.equal(assets.urbanTransparentTileset, undefined);
+  for (const tileset of [
+    "assets/tileset_GBC_Urban_Transparente.png",
+    "assets/tileset_GBC_Snow.png",
+    "assets/tileset_GBC_Desert.png"
+  ]) {
+    assert.ok(imageRequests.every(({ url }) => url !== tileset));
+  }
   assert.ok(imageRequests.length > 0);
   assert.equal(decodes.length, imageRequests.length);
   assert.ok(imageRequests.every(({ options }) => options.cache === "no-store"));

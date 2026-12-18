@@ -21,10 +21,7 @@ function setup() {
     const ctx = { clearRect() {}, fillRect() {}, save() {}, restore() {}, beginPath() {},
       rect() {}, clip() {}, moveTo() {}, lineTo() {}, closePath() {}, translate() {}, scale() {}, drawImage() {} };
     const gbc = { ctx };
-    const window = { CompositeTiles: {
-      resolve: () => ({ bytes: new Uint8Array(16), flip: 0 }),
-      draw: (ctx, tile, x, y) => ctx.drawImage(tile, x, y)
-    } };
+    const window = {};
     const document = { getElementById() { return {}; } };
     const lv = () => 0, specialSize = () => 3;
     let specialFrames = () => 240;
@@ -58,13 +55,11 @@ function setup() {
   return (code) => vm.runInContext(code, context);
 }
 
-test("los ocho premios usan el atlas propio sin crear composites", () => {
+test("los ocho premios usan sus tiles de origen y sprites sin alterar colisiones", () => {
   const run = setup();
   run(`
-    const urban = {}, desert = {}, snow = {}, hit = {};
-    assets.biomeTilesets = [urban, desert, snow];
-    const transparent = {};
-    assets.urbanTransparentTileset = transparent;
+    const urban = {};
+    assets.biomeTilesets = [urban];
     const copied = [], canvases = [];
     document.createElement = () => {
       const canvas = { width: 0, height: 0 };
@@ -84,26 +79,13 @@ test("los ocho premios usan el atlas propio sin crear composites", () => {
       return canvas;
     };
     initPickupTiles();
-    const drawn = [];
-    drawTileInto = (ctx, id, attr, x, y, image) => drawn.push({ id, image });
-    compCtx = { clearRect() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} };
     gbc.mapTile = [Array(300).fill(0)]; gbc.mapAttr = [Array(300).fill(0)];
-    for (let i = 95; i >= 0; i--) compFree.push(i);
   `);
-  assert.equal(run("copied.length"), 12);
-  assert.equal(run("copied.filter(c => c.canvas === canvases[0] && c.args[0] === transparent).map(c => (c.args[2] / 8) * 32 + c.args[1] / 8).join(',')"), "152,153");
-  assert.equal(run("copied.filter(c => c.canvas === canvases[0] && c.args[0] === desert).map(c => (c.args[2] / 8) * 32 + c.args[1] / 8).join(',')"), "150,151,152");
-  assert.equal(run("copied.some(c => c.canvas === canvases[1] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 151)"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[2] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 49)"), true);
-  assert.equal(run("canvases[1].pixels[3] === 255 && canvases[1].pixels[7] === 0"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === canvases[1])"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[3] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 154)"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[3] && c.args[0] === transparent && c.operation === 'destination-in')"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === canvases[3])"), true);
-  assert.equal(run("copied.some(c => c.canvas === canvases[0] && c.args[0] === urban && (c.args[2] / 8) * 32 + c.args[1] / 8 === 155)"), true);
-  for (const biome of ["urban", "desert", "snow"]) for (let i = 0; i < 8; i++) {
-    run(`assets.tilesetImage = ${biome}; drawn.length = 0; setItemTile(0, LUCKY_DROPS[${i}])`);
-    assert.equal(run("!compSlot.has(0) && drawn.length === 0"), true);
+  assert.equal(run("copied.filter(c => c.args[0] === urban && c.args[3] === 8 && c.args[4] === 8).map(c => (c.args[2] / 8) * 32 + c.args[1] / 8).join(',')"), "152,153,154,155,151,150,151,152");
+  assert.equal(run("copied.some(c => c.operation === 'destination-in')"), false);
+  for (let i = 0; i < 8; i++) {
+    run(`assets.tilesetImage = urban; setItemTile(0, LUCKY_DROPS[${i}])`);
+    assert.equal(run("itemsLayer[0]"), [152, 153, 154, 155, 151, 160, 161, 162][i]);
     assert.equal(run(`gbc.mapTile[0][0] === ${i === 1 ? "PICKUP.coin" : "fondoLayer[0]"}`), true);
     assert.equal(run("getCellCollision(0, 0)"), 0);
   }
@@ -216,32 +198,24 @@ test("el dash recoge monedas y objetos por el recorrido y respeta las monedas pe
   assert.equal(run("p.coins"), 2);
 });
 
-test("las explosiones usan Urban en cada bioma sin componer los premios", () => {
+test("las explosiones usan directamente el tileset Urban", () => {
   const run = setup();
   run(`
-    const urban = {}, desert = {}, snow = {};
-    assets.biomeTilesets = [urban, desert, snow];
+    const urban = {};
+    assets.biomeTilesets = [urban];
     players = [{ id: 0, ch: { ult: "area", img: "playerImage" }, x: 32 << 8, y: 32 << 8,
       facing: 5, row: 0, ultCharges: 1, active: true, hp: 100, shield: 1 }];
     updateSpecial(players[0], BTN.SELECT); updateSpecial(players[0], 0);
   `);
-  for (const biome of ["urban", "desert", "snow"]) {
-    run(`assets.tilesetImage = ${biome}; draws.length = 0; render()`);
-    assert.equal(run("draws.some(d => d.id === 156 && d.image === urban)"), true);
-  }
+  run("assets.tilesetImage = urban; draws.length = 0; render()");
+  assert.equal(run("draws.some(d => d.id === 156 && d.image === urban)"), true);
   run(`
-    compCtx = {};
     itemsLayer[0] = PICKUP.key;
-    const compositeDraws = [];
-    drawTileInto = (ctx, id, attr, x, y, image) => compositeDraws.push({ id, image });
-    document.createElement = () => ({
-      getContext: () => ({ clearRect() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} })
-    });
     draws.length = 0;
     drawSpecialTile(ctx, { tx: 0, ty: 0, id: 124, attr: 0 }, 156, 0, false, null, urban);
   `);
   assert.equal(run("draws.some(d => d.id === 156 && d.image === urban)"), true);
-  assert.equal(run("compositeDraws.length"), 0);
+  assert.equal(run("draws.filter(d => d.id === 156).length"), 1);
 });
 
 test("selecciona extremos, bordes y esquinas volteadas para cada forma", () => {
@@ -677,7 +651,6 @@ test("las cuatro partes de una lucky block herida usan el tileset aclarado y lue
     itemsLayer[2 * MAP_W + 2] = 27; itemsLayer[2 * MAP_W + 3] = 28;
     itemsLayer[3 * MAP_W + 2] = 59; itemsLayer[3 * MAP_W + 3] = 60;
     itemsLayer[2 * MAP_W + 6] = 19; barrierHit.set(2 * MAP_W + 6, 6);
-    compSlot.set(2 * MAP_W + 2, 0); compTiles[0] = { name: "composite" };
     const images = [];
     ctx.drawImage = (image) => images.push(image);
     drawMapTile = actualDrawMapTile;
@@ -688,145 +661,18 @@ test("las cuatro partes de una lucky block herida usan el tileset aclarado y lue
   assert.deepEqual(Array.from(run("hitImages.luckyTileset.pixels.slice(0, 4)")), [200, 0, 0, 255]);
   assert.equal(run("images.filter(image => image === hitImages.luckyTileset).length"), 4);
   assert.equal(run("images.filter(image => image === hitImages.tileset).length"), 1);
-  assert.equal(run("images.includes(compTiles[0])"), false);
   run("images.length = 0; luckyBoxes[0].hit = 0; render()");
   assert.equal(run("images.includes(hitImages.luckyTileset)"), false);
-  assert.equal(run("images.includes(compTiles[0])"), true);
 });
 
-test("recorta la mitad bloqueada y recompone el diamante y la moneda sobre el especial", () => {
+test("los avisos de cofres y cristales dibujan su tile Urban directamente", () => {
   const run = setup();
-  run(`
-    const calls = [], clips = [];
-    compCtx = {};
-    specialCompCv = {};
-    specialCompCtx = { clearRect() {}, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
-    ctx.drawImage = () => calls.push("composite");
-    ctx.rect = (...args) => clips.push(args);
-    drawTileInto = (c, id, attr, x, y) => calls.push([id, attr, y].join(":"));
-    transparentTiles.add(30);
-    itemsLayer[2 * MAP_W + 2] = 30;
-    itemsAttrs[2 * MAP_W + 2] = 32;
-    drawSpecialTile(ctx, {tx:2,ty:2}, 88, 64);
-  `);
-  assert.equal(run("JSON.stringify(specialFreeParts(2,2))"), '[{"x":0,"y":0},{"x":4,"y":0}]');
-  assert.equal(run("JSON.stringify(clips)"), "[[16,16,4,4],[20,16,4,4]]");
-  assert.equal(run("calls.join(',')"), "88:64:0,30:32:0,composite");
-  run(`
-    calls.length = 0; clips.length = 0;
-    itemsLayer[2 * MAP_W + 2] = PICKUP.coin;
-    coinAnim.set(2 * MAP_W + 2, {fall:true,t:1});
-    drawSpecialTile(ctx, {tx:2,ty:2}, 156, 0);
-  `);
-  assert.equal(run("calls.join(',')"), "");
-});
-
-test("compone los tiles solicitados sobre el suelo 49 y sobre los especiales", () => {
-  const run = setup();
-  run(`
-    const calls = [];
-    compCtx = { clearRect() {}, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
-    specialCompCv = {};
-    specialCompCtx = compCtx;
-    ctx.drawImage = () => {};
-    drawTileInto = (c, id, attr) => calls.push([id, attr].join(":"));
-    assets.tilesetImage = {};
-    assets.biomeTilesets.push(assets.tilesetImage);
-    compFree.push(0);
-    for (const id of FLOOR_COMPOSITE_TILES) transparentTiles.add(id);
-    fondoLayer[42] = 8; itemsLayer[42] = 64; itemsAttrs[42] = 32;
-    setComposite(42, 0);
-  `);
-  assert.equal(run("calls.join(',')"), "49:0,64:32");
-  run("calls.length = 0; drawSpecialComposite(ctx, 42, 156, 64, 0, 0)");
-  assert.equal(run("calls.join(',')"), "156:64,64:32");
-  run("calls.length = 0; fondoLayer[42] = 69; drawSpecialComposite(ctx, 42, 156, 0, 0, 0)");
-  assert.equal(run("calls.join(',')"), "156:0,64:32");
-  run("calls.length = 0; fondoLayer[42] = 69; fondoAttrs[42] = 64; itemsLayer[42] = -1; setComposite(42, 0)");
-  assert.equal(run("calls.join(',')"), "49:0,69:64");
-  run("calls.length = 0; drawSpecialComposite(ctx, 42, 90, 32, 0, 0)");
-  assert.equal(run("calls.join(',')"), "90:32,69:64");
-  assert.equal(run("[64,65,66,67,69,70,71,72].every(id => needsComposite(id))"), true);
-});
-
-test("elimina solo el color de suelo de los tiles indicados al analizar el tileset", () => {
-  const run = setup();
-  run(`
-    const pixels = new Uint8ClampedArray(256 * 64 * 4);
-    for (let i = 0; i < pixels.length; i += 4) {
-      pixels[i] = 75; pixels[i + 1] = 110; pixels[i + 2] = 26; pixels[i + 3] = 255;
-    }
-    const pixelAt = (id, x = 0, y = 0) => (((id >> 5) * 8 + y) * 256 + (id % 32) * 8 + x) * 4;
-    pixels[pixelAt(64, 1)] = 9;
-    let written;
-    document.createElement = () => ({
-      getContext: () => ({ drawImage() {}, getImageData: () => ({ data: pixels }),
-        putImageData: (data) => { written = data.data; } })
-    });
-    assets.tilesetImage = { width: 256, height: 64 };
-    scanTilesetTransparency();
-  `);
-  assert.equal(run("[64,65,66,67,69,70,71,72].every(id => written[pixelAt(id) + 3] === 0 && transparentTiles.has(id))"), true);
-  assert.equal(run("written[pixelAt(64, 1) + 3]"), 255);
-  assert.equal(run("written[pixelAt(49) + 3]"), 255);
-  assert.equal(run("written[pixelAt(68) + 3]"), 255);
-});
-
-test("Urban solo combina los tiles 70, 71 y 72, ademas de premios y avisos", () => {
-  const run = setup();
-  run(`
-    const raw = new Uint8ClampedArray(256 * 64 * 4).fill(255);
-    const transparent = new Uint8ClampedArray(raw);
-    const pixelAt = (id, x = 0) => (((id >> 5) * 8) * 256 + (id % 32) * 8 + x) * 4;
-    transparent[pixelAt(29) + 3] = 0;
-    raw[pixelAt(30) + 3] = 0;
-    const urban = { width: 256, height: 64, pixels: raw };
-    const overlay = { width: 256, height: 64, pixels: transparent };
-    assets.tilesetImage = urban; assets.biomeTilesets = [urban];
-    assets.urbanTransparentTileset = overlay;
-    compCtx = {};
-    document.createElement = () => ({
-      width: 0, height: 0,
-      getContext: () => {
-        let current;
-        return { clearRect() {}, drawImage(image) { current = new Uint8ClampedArray(image.pixels); },
-          getImageData() { return { data: current }; },
-          putImageData(data) { current = data.data; } };
-      }
-    });
-    scanTilesetTransparency();
-  `);
-  assert.equal(run("[70,71,72].every(id => needsComposite(id) && transparentTiles.has(id))"), true);
-  assert.equal(run("[29,30,31,64,65,66,67,69,76,77,78,79,82,83,88,114,115,156].every(id => !needsComposite(id) && !transparentTiles.has(id))"), true);
-  assert.equal(run("[93,126,127].every(id => needsComposite(id))"), true);
-  assert.equal(run("LUCKY_DROPS.every(id => !needsComposite(id))"), true);
-  assert.equal(run("isFloorCompositeTile(70) && !isFloorCompositeTile(69)"), true);
-  run("fondoLayer[42] = 69; itemsLayer[42] = -1");
-  assert.equal(run("fondoClear(42)"), false);
-  run("fondoLayer[42] = 70");
-  assert.equal(run("fondoClear(42)"), true);
-});
-
-test("las alertas componen cofre o cristal y el 93 volteado sobre el fondo", () => {
-  const run = setup();
-  run(`
-    const calls = [];
-    compCtx = { clearRect() {}, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
-    specialCompCv = {};
-    specialCompCtx = compCtx;
-    ctx.drawImage = () => {};
-    drawTileInto = (c, id, attr) => calls.push([id, attr].join(":"));
-    compFree.push(0);
-    itemsLayer[42] = 93; itemsAttrs[42] = 32;
-    setComposite(42, 0);
-  `);
-  assert.equal(run("calls.join(',')"), "49:0,29:32,93:32");
-  run("calls.length = 0; itemsAttrs[42] = 0; setComposite(42, 0)");
-  assert.equal(run("calls.join(',')"), "49:0,29:0,93:0");
-  run("calls.length = 0; itemsLayer[42] = 126; itemsAttrs[42] = 64; setComposite(42, 0)");
-  assert.equal(run("calls.join(',')"), "49:0,30:64,93:32");
-  run("calls.length = 0; itemsLayer[42] = 127; itemsAttrs[42] = 0; drawSpecialComposite(ctx, 42, 157, 0, 0, 0)");
-  assert.equal(run("calls.join(',')"), "157:0,31:0,93:0");
+  run("assets.biomeTilesets = [{}]; assets.tilesetImage = {}");
+  for (const tile of [93, 126, 127]) {
+    run(`draws.length = 0; itemsLayer[2 * MAP_W + 2] = ${tile}; render()`);
+    assert.equal(run("draws.some(d => d.tx === 2 && d.ty === 2 && d.id === itemsLayer[2 * MAP_W + 2] && d.image === assets.biomeTilesets[0])"), true);
+    assert.equal(run("draws.some(d => d.tx === 2 && d.ty === 2 && [29, 30, 31].includes(d.id))"), false);
+  }
 });
 
 test("dibuja el marcador sobre items sin modificar las capas y lo sustituye por la explosion", () => {

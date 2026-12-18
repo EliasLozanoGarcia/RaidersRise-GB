@@ -12,6 +12,7 @@ function setup() {
     let MAP_W = 20, MAP_H = 16;
     const VIEW_H = 120;
     const cam = { x: 0, y: 0 };
+    const PBOX = { x: 4, y: 10, w: 8, h: 6 };
     const BBOX = { x: 0, y: 0, w: 1, h: 1 };
     const CFG = { bulletEdgeSlack: 2, bulletHitPad: 2, bulletGroundOffset: 6,
       bulletLinger: 4, fuseRadius: 8, barrierHp: 1, hurtFlash: 6, nudgePixels: 3 };
@@ -39,6 +40,14 @@ function setup() {
     setItemTile = (idx, tile, attr = 0) => { itemsLayer[idx] = tile; itemsAttrs[idx] = attr; };
   `, context);
   return (code) => vm.runInContext(code, context);
+}
+
+function readLayer(name) {
+  return fs.readFileSync(path.join(__dirname, "..", "maps", name), "utf8")
+    .trim().split(/\r?\n/).flatMap((row) => row.split(",").map((value) => {
+      const raw = Number(value);
+      return raw === -1 || (raw & 0x20000000) ? -1 : raw & 0x0fffffff;
+    }));
 }
 
 test("los nuevos tiles solidos bloquean movimiento y balas en ambas capas", () => {
@@ -94,21 +103,16 @@ test("abejas atraviesan tiles medios pero no solidos ni limites del mapa", () =>
   assert.equal(run("boxBlocked(24, 24, BBOX, true)"), true);
 });
 
-test("una abeja atraviesa el tile 8 real de Level1-1", () => {
+test("una abeja atraviesa el tile 8 real de Level0-1", () => {
   const run = setup();
-  const readLayer = (name) => fs.readFileSync(path.join(__dirname, "..", "maps", name), "utf8")
-    .trim().split(/\r?\n/).flatMap((row) => row.split(",").map((value) => {
-      const raw = Number(value);
-      return raw === -1 || (raw & 0x20000000) ? -1 : raw & 0x0fffffff;
-    }));
-  const floor = readLayer("Level1-1_Fondo.csv");
-  const items = readLayer("Level1-1_Items.csv");
+  const floor = readLayer("Level0-1_Fondo.csv");
+  const items = readLayer("Level0-1_Items.csv");
   run(`fondoLayer = ${JSON.stringify(floor)}; itemsLayer = ${JSON.stringify(items)}`);
-  assert.equal(run("fondoLayer[5 * MAP_W + 7]"), 8);
+  assert.equal(run("fondoLayer[6 * MAP_W + 7]"), 8);
   run(`
-    var bee = { x: 50 << 8, y: 40 << 8, flying: true };
+    var bee = { x: 50 << 8, y: 48 << 8, flying: true };
     for (let i = 0; i < 18; i++) tryMove(bee, 256, 0, { x: 1, y: 1, w: 6, h: 6 }, false);
-    bullets = [{ x: 50 << 8, y: 40 << 8, vx: 3 << 8, vy: 0, life: 100 << 8, direct: true }];
+    bullets = [{ x: 50 << 8, y: 48 << 8, vx: 3 << 8, vy: 0, life: 100 << 8, direct: true }];
     for (let i = 0; i < 6; i++) updateBullets();
   `);
   assert.equal(run("bee.x >> 8"), 68);
@@ -116,15 +120,10 @@ test("una abeja atraviesa el tile 8 real de Level1-1", () => {
   assert.equal(run("bullets[0].linger"), undefined);
 });
 
-test("Level1-2 distingue el tile 8 del borde inferior solido", () => {
+test("Level0-9 distingue el tile 8 del borde inferior solido", () => {
   const run = setup();
-  const readLayer = (name) => fs.readFileSync(path.join(__dirname, "..", "maps", name), "utf8")
-    .trim().split(/\r?\n/).flatMap((row) => row.split(",").map((value) => {
-      const raw = Number(value);
-      return raw === -1 || (raw & 0x20000000) ? -1 : raw & 0x0fffffff;
-    }));
-  const floor = readLayer("Level1-2_Fondo.csv");
-  const items = readLayer("Level1-2_Items.csv");
+  const floor = readLayer("Level0-9_Fondo.csv");
+  const items = readLayer("Level0-9_Items.csv");
   run(`MAP_W = 32; MAP_H = 32; fondoLayer = ${JSON.stringify(floor)}; itemsLayer = ${JSON.stringify(items)}`);
   assert.equal(run("fondoLayer[24 * MAP_W + 10]"), 8);
   run(`
@@ -141,11 +140,6 @@ test("Level1-2 distingue el tile 8 del borde inferior solido", () => {
 
 test("Level1-7 permite atravesar filas reales y paredes de tiles 40 y 41", () => {
   const run = setup();
-  const readLayer = (name) => fs.readFileSync(path.join(__dirname, "..", "maps", name), "utf8")
-    .trim().split(/\r?\n/).flatMap((row) => row.split(",").map((value) => {
-      const raw = Number(value);
-      return raw === -1 || (raw & 0x20000000) ? -1 : raw & 0x0fffffff;
-    }));
   const floor = readLayer("Level1-7_Fondo.csv");
   const items = readLayer("Level1-7_Items.csv");
   run(`MAP_H = 32; fondoLayer = ${JSON.stringify(floor)}; itemsLayer = ${JSON.stringify(items)}`);

@@ -12,64 +12,10 @@ python -m http.server 8000 --directory .\gbc-game
 Luego abre `http://localhost:8000`. El navegador bloquea la carga de los CSV
 cuando se abre la pagina directamente con `file://`.
 
-### Registrar combinaciones de tiles
-
-Para guardar automáticamente las combinaciones mientras juegas, inicia el
-servidor de registro desde `gbc-game`:
-
-```powershell
-node .\tools\composite-server.js
-```
-
-Abre `http://127.0.0.1:8000` y deja el servidor ejecutándose. El contador bajo
-el juego muestra el total guardado y las combinaciones pendientes. Se acumulan
-en `composite-observations.json` entre partidas y reinicios; el objetivo de
-1024 no limita el registro. Si el puerto está ocupado, usa otro con
-`$env:PORT=8001; node .\tools\composite-server.js` y abre ese puerto.
-Usa una sola instancia del servidor y una sola pestaña para este archivo.
-
-El registro contiene recetas únicas observadas al construir tiles compuestos:
-bioma, capas ordenadas, fuente, ID interno, espejos y desplazamiento. Recetas
-distintas pueden producir los mismos píxeles, por lo que el total no es aún un
-recuento exacto de gráficos únicos ni mide su frecuencia visual. Los cambios
-de paleta aplicados posteriormente no son recetas adicionales.
-Si falla la conexión, el navegador conserva los pendientes en su almacenamiento
-local y reintenta; vuelve a abrir la misma dirección y puerto. Si aparece un
-error de almacenamiento, no cierres la página antes de resolverlo.
-
-### Generar y revisar tiles observados
-
-Con Python y Pillow instalados, desde `gbc-game` ejecuta:
-
-```powershell
-python .\tools\generate_composites.py
-```
-
-La herramienta genera `assets/composite-tiles.png`, los datos GBC 2bpp en
-`assets/composite-tiles.2bpp` y el catálogo `maps/composite-tiles.json`.
-Los números empiezan en 1: el tile 1 está en los primeros 16 bytes, el tile 2
-en los 16 siguientes, etc. Al volver a generar se conservan los números
-existentes y se añaden los nuevos al final; no borres el catálogo si quieres
-mantenerlos. Los gráficos se regeneran con los tilesets actuales.
-
-Con el servidor local iniciado, abre `http://127.0.0.1:8000/composite-viewer.html`
-para verlos ampliados, buscar un número y filtrar por bioma o tipo. El atlas
-contiene los colores cuantizados del fondo GBC; el binario contiene los índices
-de color 2bpp. En Urban solo los tiles de mapa 70, 71 y 72 (IDs desde cero)
-usan transparencia de suelo; monedas, premios, avisos y especiales conservan
-sus composiciones. Para los premios y el icono de aviso se usa el PNG Urban
-transparente; el resto usa el PNG Urban editado. Desert y Snow no cambian.
-`composite-required.json` añade los casos solicitados
-expresamente, sin mezclarlos con las observaciones de partidas.
-
-El juego utiliza `assets/composite-unique.2bpp`, que elimina duplicados y
-espejos y recupera la orientación mediante los atributos GBC. Cuando aparece
-una combinación que aún no está generada, muestra un patrón de cuadros y la
-registra. Para incorporarla, espera a que se guarde el registro, ejecuta de
-nuevo el generador y recarga el juego. Si modificas un tileset de bioma,
-regenera los tiles antes de jugar; el inicio avisa si los archivos no coinciden.
-Tras actualizar el servidor de registro, reinícialo para servir el formato
-`.2bpp`.
+El mapa, los avisos y los efectos usan directamente los tiles del atlas activo,
+sin crear tiles compuestos. El texto se rasteriza bajo demanda desde sus
+fuentes. `composite-observations.json` se conserva como archivo histórico, pero
+el juego ya no lo lee ni necesita herramientas de generación.
 
 El selector **Escala del juego** permite elegir entre el tamaño automático
 (el predeterminado) y las escalas fijas 1:1, 1:2, 1:3 y 1:4. Las escalas fijas
@@ -101,8 +47,13 @@ del menú de pausa sigue disponible desde el nivel 1. La habilidad de movimiento
 cooldown; cada mejora lo reduce 5 segundos hasta cero. La ultimate empieza sin
 cargas, se recarga cada 59 segundos y almacena hasta nueve usos; los premios de
 mana de las cajas dan una carga. La mejora Ultimate Rapida acorta el tiempo de
-recarga. El contador visual del
-HUD muestra la cuenta atrás de campaña, vida, monedas, nivel y las cargas de
+recarga. La tienda muestra tres tarjetas; Izquierda/Derecha cambia la
+selección (abre en la central), A compra y B sale. Usa
+`assets/tileset_shop.png` mientras está abierta y restaura el tileset activo al
+salir. Las cartas, bordes y controles se montan con tiles extraídos del
+mockup; el título y el incremento de cada mejora usan `font_6x6.png`, y el
+resto del texto de la tienda usa `font_8x8.png`. El contador visual del HUD muestra la cuenta atrás de campaña, vida,
+monedas, nivel y las cargas de
 habilidad como `X1`–`X9`, o el tiempo restante de recarga, con la fuente
 `font_6x6.png`. El reloj de arena cambia entre siete estados; parpadea una vez
 por segundo al quedar un minuto y dos
@@ -152,7 +103,7 @@ Con una carga de ultimate disponible, mantén R (o Y en un mando) para marcar el
 área o trayectoria y suéltalo para activar la habilidad. El marcador y la explosión solo aparecen
 en celdas sin colisión y en la mitad libre de los tiles de media colisión parcial;
 las mitades bloqueadas, y los tiles de colisión completa, no se marcan. Las
-monedas y los elementos transparentes se recomponen sobre el marcador.
+áreas usan sus tiles directamente y reemplazan visualmente el tile de la celda.
 Las áreas diagonales se giran y usan el tile diagonal volteado en sus bordes;
 los especiales de suelo de Kathy y Kurt atraviesan obstáculos y dañan dentro
 de toda el área, también al otro lado. Kathy repite los cuatro tiles de
@@ -188,11 +139,11 @@ puntos no genera enemigos. Los puntos normales se reparten el total configurado
 en el panel; los personalizados conservan su tipo y cantidad. Los intentos
 bloqueados se repiten cuando haya espacio.
 
-Los mapas se barajan independientemente del bioma: Urban se usa en los niveles
-1–10, Desert en 11–20 y Snow en 21–30, repitiendo el ciclo. Puertas y bloques
-están disponibles desde el principio, pinchos desde el nivel 4 y botones con
-muros bajables desde el 7. Desde el 10 se elige aleatoriamente si aparece cada
-tipo de trampa; al desactivar un muro también se retira su botón.
+Los mapas se barajan independientemente del nivel y usan `tileset_GBC_Urban.png`
+durante toda la campaña Single Player. Puertas y bloques están disponibles
+desde el principio, pinchos desde el nivel 4 y botones con muros bajables desde
+el 7. Desde el 10 se elige aleatoriamente si aparece cada tipo de trampa; al
+desactivar un muro también se retira su botón.
 
 Cada nivel contiene uno o dos cofres elegidos al azar, más uno adicional en
 los niveles de cristal. Se seleccionan mapas con suficientes ubicaciones y,
@@ -242,8 +193,11 @@ los numeros de Tiled 153–156 (IDs internos 152–155).
   Al iniciar, el motor convierte los tiles a 2bpp: los fondos usan
   `#7A953A`, `#55742A`, `#2A4E19` y `#0F380F`; los sprites usan tres
   colores opacos y transparencia. El HUD y los
-  nuevos iconos y explosiones utilizan el tileset Urban en todos los biomas;
-  el escudo, la llave y la granada conservan los iconos anteriores de Desert.
+  nuevos iconos y explosiones utilizan el tileset Urban;
+  los avisos de cofres y cristales usan directamente sus tiles del atlas, sin
+  capas añadidas. El atlas Urban con transparencia solo se usa para extraer
+  iconos recogibles como sprites. El escudo, la llave y la granada también se
+  extraen del atlas Urban.
   Los enemigos se dibujan desde
   `assets/enemies_run.png`, `assets/enemies_Bee.png` y
   `assets/enemies_Slug_Big.png`.
@@ -265,18 +219,17 @@ los numeros de Tiled 153–156 (IDs internos 152–155).
 - `assets/selection Screen.png` y `assets/riders Profile.png` aportan los
   gráficos de la galería, la selección de personaje y las fichas. Los nombres,
   estados, estadísticas y descripciones se dibujan según el personaje elegido.
-- Los textos usan `assets/font_8x8.png` (ancho proporcional): se componen en un
+- Los textos generales usan `assets/font_8x8.png` (ancho proporcional): se componen en un
   buffer propio de 32 tiles en el banco 1 (ids 160-191) y se pintan como tiles.
-- Tiles compuestos: los elementos de escenario con transparencia detectados
-  por alfa y las alertas (93 cofre, 126/127 cristal) se dibujan como un tile
-  buffer (suelo + item) de un pool de 96 huecos (ids 160-255, filas 6-8), que se libera al desaparecer el item.
-  Los objetos recogibles (corazón, moneda, mana, cristal, escudo, llave y
-  granada) no forman parte de las combinaciones: se cargan en VRAM como sprites
-  OAM de 8×8 y se dibujan directamente sobre el mapa.
-  Los tiles 64-67 y 69-72 usan el color del suelo 49 como transparencia; si estan en la capa de fondo,
-  o de items, se componen sobre el suelo 49. Los especiales sustituyen el suelo y conservan el objeto encima.
-  Las monedas caen (1 px mas arriba durante 0,1 s) y salen escalonadas en grupos de 1-3.
-  Al empujar un cofre o cristal, la alerta 93 se compone sobre sus tiles superiores originales.
+- La pantalla de mejoras ensambla sus elementos visuales desde
+  `assets/tileset_shop.png`, recortado en tiles del mockup. Los pickups urbanos
+  se extraen del atlas opaco `assets/tileset_GBC_Urban.png`; se usa clave de
+  color solo para recortar el fondo de los sprites.
+- Los avisos, las explosiones y los tiles de escenario se dibujan directamente
+  desde el atlas opaco activo; un tile de la capa Items reemplaza el tile de
+  Fondo en esa celda. Los objetos recogibles se cargan como sprites OAM de 8×8.
+  Las monedas caen (1 px mas arriba durante 0,1 s) y salen escalonadas en grupos
+  de 1-3.
 - Logica en enteros (pensada para portarla a Game Boy): posiciones y velocidades en 8.8
   (256 = 1 px), angulos de 0-255 con tabla de seno y `atan2b`, RNG xorshift de 16 bits
   (`rnd`, `shuffle`), sin `Math.random/hypot/atan2/sin/cos` en el juego. Los
@@ -286,5 +239,4 @@ los numeros de Tiled 153–156 (IDs internos 152–155).
 Los datos de mapa usan los IDs locales exportados desde Tiled: el juego aplica
 las banderas de volteo y dibuja cada tile directamente desde el PNG original.
 El valor `-1` indica celdas vacias en la capa de items.
-Los recursos `composite-*` se generan con `tools/generate_composites.py`; no se
-incluyen en el flujo los generados del pipeline anterior.
+El PPU de GBC y el renderizado Canvas dibujan directamente los tiles originales.

@@ -106,6 +106,26 @@ test("comprar la mejora tambien reduce el cooldown que ya esta en marcha", () =>
   assert.equal(run("players[0].tpCooldown"), 301);
 });
 
+test("la tienda abre en la tarjeta central y se navega horizontalmente", () => {
+  const run = setup(1, 5);
+  run(`
+    players = [{ active: true, coins: 100 }];
+    openShop("pause");
+  `);
+  assert.equal(run("shop.offers.length"), 3);
+  assert.equal(run("shop.sel"), 1);
+  run("input.pressed[0] = BTN.LEFT; updateShop(); input.pressed[0] = 0");
+  assert.equal(run("shop.sel"), 0);
+  run("input.pressed[0] = BTN.RIGHT; updateShop(); input.pressed[0] = 0");
+  assert.equal(run("shop.sel"), 1);
+  run("input.pressed[0] = BTN.RIGHT; updateShop(); input.pressed[0] = 0");
+  assert.equal(run("shop.sel"), 2);
+  run("input.pressed[0] = BTN.RIGHT; updateShop(); input.pressed[0] = 0");
+  assert.equal(run("shop.sel"), 0);
+  run("input.pressed[0] = BTN.A; updateShop()");
+  assert.equal(run("shop.sel"), 1);
+});
+
 test("las cargas de movimiento se guardan para reintentar el nivel", () => {
   const run = setup(0, 5);
   run(`

@@ -19,6 +19,7 @@ function setup() {
           getImageData: () => ({ data: cv.pixels || new Uint8ClampedArray(cv.width * cv.height * 4) }),
           putImageData: (img) => { cv.pixels = img.data; },
           drawImage: (img) => { if (img && img.pixels) cv.pixels = img.pixels; },
+          fillRect: () => {},
           clearRect: () => {},
           save: () => {},
           restore: () => {},
@@ -46,16 +47,15 @@ function setup() {
     }};
     const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
     const LUCKY_DROPS = Object.values(PICKUP);
-    const FLOOR_COMPOSITE_TILES = new Set([64, 65, 66, 67, 69, 70, 71, 72]);
-    const isFloorCompositeTile = id => FLOOR_COMPOSITE_TILES.has(id);
+    const ALERT_CHEST = 93, ALERT_CRYSTAL = [126, 127];
     let frame = 0, selFrame = -1, screen = "game", gameOver = false, shop = null, paused = false, wallShake = 0, wave = 1;
     const cam = { x: 0, y: 0 };
     let players = [{ id: 0, active: true, hp: 5, mana: 50, coins: 10, crystals: 2, x: 32 << 8, y: 32 << 8, facing: 0, row: 0, inv: 0, hit: 0, ch: { img: "playerImage" } }];
     let enemies = [{ type: "slime", sprite: "enemyImage", size: 8, x: 48 << 8, y: 48 << 8, dir: 0, hp: 2, hit: 0, moving: true, animT: 5 }];
     let bullets = [], luckyBoxes = [], teleportEffects = [], specialExplosions = [], enemyDeathEffects = [];
-    const blasts = new Map(), barrierHit = new Map(), tileOffY = new Map(), tileOffX = new Map(), compSlot = new Map(), coinAnim = new Map();
-    const coinWaiting = () => false, fondoClear = () => false, baseFloor = () => 49;
-    const specialMarkerCells = () => [];
+    const blasts = new Map(), barrierHit = new Map(), tileOffY = new Map(), tileOffX = new Map(), coinAnim = new Map();
+    const coinWaiting = () => false;
+    let specialMarkerCells = () => [];
     const specialFloor = () => false;
     let itemsLayer = new Array(MAP_W * MAP_H).fill(-1);
     let fondoLayer = new Array(MAP_W * MAP_H).fill(49);
@@ -90,6 +90,7 @@ function setup() {
       fontImage: mockImg(64, 96, 255),
       font6Image: mockImg(64, 96, 255),
       hudTilesImage,
+      shopTileset: mockImg(256, 64, 180),
       pickupTileset: mockImg(256, 64, 100),
       reloadImage: mockImg(8, 8, 100),
       enemyDeathImage: mockImg(8, 8, 100),
@@ -147,7 +148,7 @@ test("los menus dibujan el texto en el canvas aunque exista el mini-PPU", () => 
   assert.equal(run("canvasCalls[0][0] === assets.textBuffer"), true);
 });
 
-test("un cambio de tileset recarga los composites y el texto en VRAM", () => {
+test("un cambio de tileset recarga los pickups y el texto en VRAM", () => {
   const run = setup();
   run(`
     currentLoadedTileset = null;
@@ -155,11 +156,30 @@ test("un cambio de tileset recarga los composites y el texto en VRAM", () => {
     const sequence = [];
     loadTilesetToVram = () => sequence.push("tileset");
     loadPickupTilesToVram = () => sequence.push("pickups");
-    syncAllCompositesToVram = () => sequence.push("composites");
     updateTextBufferVram = () => sequence.push("text");
     ensureTilesetLoaded();
   `);
-  assert.equal(run("sequence.join(',')"), "tileset,pickups,composites,text");
+  assert.equal(run("sequence.join(',')"), "tileset,pickups,text");
+});
+
+test("la tienda sustituye el tileset urbano y lo restaura al salir", () => {
+  const run = setup();
+  const result = run(`
+    initHud();
+    shop = { offers: [] };
+    ensureTilesetLoaded();
+    const shopTilesetActive = currentLoadedTileset === assets.shopTileset;
+    shop = null;
+    ensureTilesetLoaded();
+    ({
+      shopTilesetActive,
+      urbanTilesetRestored: currentLoadedTileset === assets.tilesetImage
+    })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    shopTilesetActive: true,
+    urbanTilesetRestored: true
+  });
 });
 
 test("los premios con transparencia se cargan en tiles de sprite sin pisar el HUD", () => {
@@ -204,7 +224,7 @@ test("el pickup de teletransporte usa su sprite asignado", () => {
   assert.equal(run("Array.from(gbc.oam).some((value, i) => i % 4 === 2 && value === PICKUP_SPRITE_TILES.get(PICKUP.teleport))"), true);
 });
 
-test("la moneda se dibuja como tile opaco sin ocupar OAM ni crear composites", () => {
+test("la moneda se dibuja como tile opaco sin ocupar OAM ni slots auxiliares", () => {
   const run = setup();
   run(`
     const idx = 2 * MAP_W + 3;
@@ -219,7 +239,52 @@ test("la moneda se dibuja como tile opaco sin ocupar OAM ni crear composites", (
   assert.equal(run("gbc.mapTile[0][2 * 32 + 3]"), 153);
   assert.equal(run("PICKUP_SPRITE_TILES.has(PICKUP.coin)"), false);
   assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && [...PICKUP_SPRITE_TILES.values()].includes(tile)).length"), 0);
-  assert.equal(run("compSlot.size"), 0);
+});
+
+test("avisos, marcadores y explosiones usan IDs Urban directamente en el mapa GBC", () => {
+  const run = setup();
+  const result = run(`
+    initHud();
+    enemies = [];
+    const idx = 2 * MAP_W + 2, mapIndex = 2 * 32 + 2;
+    itemsLayer[idx] = ALERT_CHEST;
+    render();
+    const chest = gbc.mapTile[0][mapIndex];
+    const chestBytesMatch = convert8x8To2bpp(assets.biomeTilesets[0].pixels, 256, (93 % 32) * 8, (93 >> 5) * 8)
+      .every((value, i) => gbc.vram[0][204 * 16 + i] === value);
+    itemsLayer[idx] = ALERT_CRYSTAL[0];
+    render();
+    const crystal = gbc.mapTile[0][mapIndex];
+    itemsLayer[idx] = -1;
+    players[0].active = true;
+    players[0].hp = 3;
+    players[0].sp = { state: "aim", t: 0 };
+    specialMarkerCells = () => [{ tx: 2, ty: 2, id: 90, attr: 0x20 }];
+    render();
+    const marker = [gbc.mapTile[0][mapIndex], gbc.mapAttr[0][mapIndex]];
+    players[0].sp.state = "active";
+    render();
+    ({ chest, chestBytesMatch, crystal, marker, explosion: gbc.mapTile[0][mapIndex] })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    chest: 204,
+    chestBytesMatch: true,
+    crystal: 209,
+    marker: [201, 0x20],
+    explosion: 211
+  });
+});
+
+test("los mapas dejan libres los IDs reservados para efectos Urban", () => {
+  const mapDir = path.join(__dirname, "..", "maps");
+  const files = fs.readdirSync(mapDir).filter(name => /_(Fondo|Items)\.csv$/.test(name));
+  for (const file of files) {
+    const values = fs.readFileSync(path.join(mapDir, file), "utf8").trim().split(/[\r\n,]+/);
+    for (const value of values) {
+      const tile = Number(value) >>> 0 & 0x0fffffff;
+      assert.ok(tile < 199 || tile > 214, `${file} uses reserved tile ${tile}`);
+    }
+  }
 });
 
 test("los tres colores opacos de un sprite conservan indices distintos", () => {
@@ -453,7 +518,7 @@ test("los tiles, barra, iconos y numeros del HUD conservan los colores del tiles
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [colors, [...colors].reverse(), colors, colors]);
 });
 
-test("los tiles del HUD sobreviven a la carga del mapa y sus composites", () => {
+test("los tiles del HUD sobreviven a la carga de otro mapa", () => {
   const run = setup();
   const result = run(`
     initHud();
@@ -461,9 +526,6 @@ test("los tiles del HUD sobreviven a la carga del mapa y sus composites", () => 
     const hudSlots = [...HUD_TILES.values(), ...HUD_IMAGE_TILES.values(), ...Object.values(HUD_ABILITY_VRAM_TILES).flat()];
     const before = hudSlots.map(id => Array.from(gbc.vram[1].slice(id * 16, (id + 1) * 16)));
     ensureTilesetLoaded();
-    compCv = { width: 8, height: 8, pixels: new Uint8ClampedArray(8 * 8 * 4).fill(255) };
-    COMP_SLOTS = 96;
-    syncAllCompositesToVram();
     assets.tilesetImage = { width: 256, height: 64, pixels: new Uint8ClampedArray(256 * 64 * 4).fill(255) };
     ensureTilesetLoaded();
     hudSlots.every((id, i) => before[i].every((value, j) => gbc.vram[1][id * 16 + j] === value))
@@ -527,15 +589,6 @@ test("X1 sube un pixel sin borrar la fila inferior de sus iconos", () => {
   ]);
 });
 
-test("los composites se copian directamente desde los datos pregenerados", () => {
-  const run = setup();
-  run(`
-    const compTiles = [{ bytes: new Uint8Array(16).fill(0xa5), flip: 32 }];
-    updateCompositeVram(0);
-  `);
-  assert.equal(run("gbc.vram[0].subarray(160 * 16, 161 * 16).every(value => value === 0xa5)"), true);
-});
-
 test("el texto usa VRAM banco 1 y no sobrescribe los tiles del mapa", () => {
   const run = setup();
   const result = run(`
@@ -585,4 +638,56 @@ test("los overlays usan la capa Window a pantalla completa (wy = 0)", () => {
   assert.equal(run("gbc.lcdc.winOn"), true);
   assert.equal(run("gbc.wy"), 0);
   assert.equal(run("gbc.wx"), 7);
+});
+
+test("la tienda dibuja las tres tarjetas, destaca la seleccionada y muestra la guia", () => {
+  const run = setup();
+  const result = run(`
+    initHud();
+    initText();
+    setupGBCPalettes();
+    globalThis.shopSource = "pause";
+    globalThis.totalCoins = () => 20;
+    globalThis.lv = () => 0;
+    globalThis.upgCost = upgrade => upgrade.base;
+    shop = { sel: 1, offers: [
+      { key: "dmg", name: "DANO BALA", value: "+1", base: 6, max: 5 },
+      { key: "mag", name: "CARGADOR", value: "+10", base: 4, max: 5 },
+      { key: "mana", name: "ULTIMATE RAPIDA", value: "+5", base: 5, max: 3 },
+    ] };
+    gbc.mapTile[1].fill(49);
+    gbc.mapAttr[1].fill(2);
+    drawShop(gbc.ctx);
+    const hasAttr = (row, startCol, endCol, attr) =>
+      gbc.mapAttr[1].slice(row * 32 + startCol, row * 32 + endCol + 1).some(value => value === attr);
+    ({
+      leftCardUsesMockupTiles: gbc.mapTile[1][3 * 32 + 1] === SHOP_CARD_TILE,
+      centerCardUsesSelectedMockupTiles: gbc.mapTile[1][3 * 32 + 7] === SHOP_SELECTED_CARD_TILE,
+      rightCardUsesMockupTiles: gbc.mapTile[1][3 * 32 + 13] === SHOP_CARD_TILE,
+      titleUsesTextTiles: gbc.mapTile[1].slice(32 + 6, 32 + 14).every(id => id >= TEXT_VRAM_FIRST),
+      selectedNameUsesCompositedText: hasAttr(4, 7, 12, 0x08),
+      unselectedNameUsesCompositedText: hasAttr(4, 1, 6, 0x08),
+      priceUsesCompositedText: hasAttr(12, 1, 6, 0x08),
+      guideIconsDrawn: [SHOP_UI_TILES.dpad, SHOP_UI_TILES.a, SHOP_UI_TILES.b]
+        .every(id => gbc.mapTile[1].includes(id)),
+      shopTilesetActive: currentLoadedTileset === assets.shopTileset,
+      font8Ready: !!assets.fontTinted,
+      plusUsesFont6Glyph: HUD_FONT_GLYPHS["+"].source === 69,
+      textSlotsInRange: hudFontSlotCursor <= TEXT_TILES,
+    })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    leftCardUsesMockupTiles: true,
+    centerCardUsesSelectedMockupTiles: true,
+    rightCardUsesMockupTiles: true,
+    titleUsesTextTiles: true,
+    selectedNameUsesCompositedText: true,
+    unselectedNameUsesCompositedText: true,
+    priceUsesCompositedText: true,
+    guideIconsDrawn: true,
+    shopTilesetActive: true,
+    font8Ready: true,
+    plusUsesFont6Glyph: true,
+    textSlotsInRange: true,
+  });
 });

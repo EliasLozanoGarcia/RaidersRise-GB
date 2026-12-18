@@ -39,16 +39,15 @@ function setup() {
   return (code) => vm.runInContext(code, context);
 }
 
-test("los limites de bioma, oleadas, agresividad y cristal siguen las tablas", () => {
+test("los limites de oleadas, agresividad y cristal siguen las tablas", () => {
   const run = setup();
-  for (const [level, biome, waves, aggression, crystal] of [
-    [1,0,1,256,false], [2,0,1,256,false], [3,0,2,320,true],
-    [5,0,2,320,false], [6,0,3,384,true], [8,0,3,384,false],
-    [9,0,4,512,true], [10,0,4,512,false], [11,1,4,512,false],
-    [12,1,5,512,true], [15,1,6,512,true], [20,1,7,512,false],
-    [21,2,8,512,true], [30,2,11,512,true], [31,0,11,512,false]
+  for (const [level, waves, aggression, crystal] of [
+    [1,1,256,false], [2,1,256,false], [3,2,320,true],
+    [5,2,320,false], [6,3,384,true], [8,3,384,false],
+    [9,4,512,true], [10,4,512,false], [11,4,512,false],
+    [12,5,512,true], [15,6,512,true], [20,7,512,false],
+    [21,8,512,true], [30,11,512,true], [31,11,512,false]
   ]) {
-    assert.equal(run(`biomeIndex(${level})`), biome);
     assert.equal(run(`wavesPerPoint(${level})`), waves);
     assert.equal(run(`aggressionMultiplier(${level})`), aggression);
     assert.equal(run(`isCrystalLevel(${level})`), crystal);

@@ -76,11 +76,9 @@ function resetGame(keepUpgrades, retryLevel = false, forcedMapKey = null) {
     }
   }
   pickLevel(forcedMapKey);
-  assets.tilesetImage = activeLevel && activeLevel.city ? assets.cityTileset : assets.biomeTilesets[biomeIndex(level)];
-  scanTilesetTransparency();
+  assets.tilesetImage = activeLevel && activeLevel.city ? assets.cityTileset : assets.biomeTilesets[0];
   hitImages.tileset = makeHitImage(assets.tilesetImage);
   hitImages.luckyTileset = makeLuckyHitImage(assets.tilesetImage);
-  hitImages.transparentTileset = makeHitImage(transparentTilesetImage);
   shop = null;
   itemsLayer = initialItemsLayer.slice();
   barrierHp.clear();
@@ -114,8 +112,8 @@ function resetGame(keepUpgrades, retryLevel = false, forcedMapKey = null) {
   paused = false;
   cam.x = Math.max(0, Math.min(MAP_W * 8 - 160, (players[0].x >> 8) + 8 - 80));
   cam.y = Math.max(0, Math.min(MAP_H * 8 - VIEW_H, (players[0].y >> 8) + 12 - (VIEW_H >> 1)));
+  coinAnim.clear();
   initInteractives();
-  resetComposites();
   for (const p of players) unstickPlayer(p, true); // Start mal colocado (fuera del mapa/camara o sobre un muro)
   initSpawnPoints();
   if (typeof levelStartUpg !== "undefined") levelStartUpg = { ...upg };
@@ -150,7 +148,6 @@ function switchCityMap(targetName) {
 
   useLayout(target);
   assets.tilesetImage = assets.cityTileset;
-  scanTilesetTransparency();
   hitImages.tileset = makeHitImage(assets.tilesetImage);
   hitImages.luckyTileset = makeLuckyHitImage(assets.tilesetImage);
   itemsLayer = initialItemsLayer.slice();
@@ -164,8 +161,8 @@ function switchCityMap(targetName) {
   });
   enemies = []; globalThis.noVisibleEnemyFrames = 0; bullets = []; teleportEffects = []; specialExplosions = []; enemyDeathEffects = [];
   blasts.clear();
+  coinAnim.clear();
   initInteractives();
-  resetComposites();
   initSpawnPoints();
   cam.x = Math.max(0, Math.min(MAP_W * 8 - 160, (players[0].x >> 8) - 72));
   cam.y = Math.max(0, Math.min(MAP_H * 8 - VIEW_H, (players[0].y >> 8) - (VIEW_H >> 1)));

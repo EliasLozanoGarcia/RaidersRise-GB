@@ -288,14 +288,12 @@ const ENEMY_HIT_SPRITES = ["enemyImage", "bigSlugImage", "beeImage"];
 async function start() {
   assets = await DMGLoader.init();
   if (typeof registerCinematics === "function") registerCinematics(assets.cinematicScenes, assets.cinematicImages);
-  await window.CompositeTiles.load();
   allLevels = assets.levels;
   window.dispatchEvent(new Event("levels-ready"));
   initPickupTiles();
   initHud();
   initText();
   initAboutQr();
-  initComposites();
   initEnemyFrameBottoms();
   for (const key of HIT_SPRITES) hitImages[key] = makeHitImage(assets[key]);
   Object.assign(hitImages, makeEnemyHitImages(Object.fromEntries(ENEMY_HIT_SPRITES.map((key) => [key, assets[key]]))));

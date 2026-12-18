@@ -79,9 +79,6 @@ window.DMGLoader = (function () {
     init: async function () {
       const [
         tilesetImage,
-        desertTileset,
-        snowTileset,
-        urbanTransparentTileset,
         playerImage,
         kurtImage,
         skreekImage,
@@ -102,12 +99,10 @@ window.DMGLoader = (function () {
         reloadImage,
         cityTileset,
         hudTilesImage,
+        shopTileset,
         cinematicBundle
       ] = await Promise.all([
         loadImage("assets/tileset_GBC_Urban.png"),
-        loadImage("assets/tileset_GBC_Desert.png"),
-        loadImage("assets/tileset_GBC_Snow.png"),
-        loadImage("assets/tileset_GBC_Urban_Transparente.png"),
         loadImage("assets/Kathy_Sprites.png"),
         loadImage("assets/Kurt_Sprites.png"),
         loadImage("assets/Skreel_Sprites.png"),
@@ -132,6 +127,7 @@ window.DMGLoader = (function () {
         loadImage("assets/Reload.png"),
         loadImage("assets/tileset_City.png"),
         loadImage("assets/Tiles_HUD.PNG"),
+        loadImage("assets/tileset_shop.png"),
         loadCinematics()
       ]);
 
@@ -210,12 +206,12 @@ window.DMGLoader = (function () {
 
       return {
         tilesetImage,
-        biomeTilesets: [tilesetImage, desertTileset, snowTileset],
+        biomeTilesets: [tilesetImage],
         cityTileset,
         hudTilesImage,
+        shopTileset,
         cinematicScenes: cinematicBundle.scenes,
         cinematicImages: cinematicBundle.images,
-        urbanTransparentTileset,
         playerImage,
         kurtImage,
         skreekImage,

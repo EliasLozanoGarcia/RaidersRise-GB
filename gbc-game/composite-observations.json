@@ -39108,6 +39108,26 @@
           "y": 0
         }
       ]
+    },
+    {
+      "biome": "urban",
+      "kind": "special",
+      "layers": [
+        {
+          "source": "urban",
+          "tile": 50,
+          "attr": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "source": "urban",
+          "tile": 156,
+          "attr": 0,
+          "x": 0,
+          "y": 0
+        }
+      ]
     }
   ]
 }
