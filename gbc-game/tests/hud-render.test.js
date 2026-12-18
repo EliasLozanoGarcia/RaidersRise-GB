@@ -13,7 +13,8 @@ function setup() {
     const LUCKY_DROPS = Object.values(PICKUP);
     const VIEW_H = 120, HUD_H = 24, GBC_W = 160;
     const CFG = { ultimateChargeFrames: 1200 };
-    const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round(20 * 60 * 59.73);
+    const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round((9 * 60 + 59) * 59.73);
+    const CAMPAIGN_TIME_BONUS_FRAMES = Math.floor(30 * 59.73);
     let campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
     let frame = 0, level = 16, screen = "game";
     let storyActive = true;
@@ -83,14 +84,16 @@ test("el HUD muestra vida, monedas, nivel, cuenta atrás y los valores iniciales
   assert.equal(run("[[48, HUD_DECOR_VRAM_IDS[10]], [96, HUD_DECOR_VRAM_IDS[16]], [104, HUD_DECOR_VRAM_IDS[17]]].every(([x, tile]) => calls.some(c => c.kind === 'image' && c.tile === tile && c.x === x && c.y === 128))"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96 + 16) * 4]"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_EXTRA_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96) * 4]"), true);
-  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,20:00,21,30");
+  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,9:59,21,30");
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'heart9').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'coin99').x"), 4);
-  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === '20:00').x"), 73);
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === '9:59').x"), 73);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'LV16/16').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'LV16/16').colorMode"), "textSecondary");
   assert.equal(run("calls.filter(c => c.kind === 'ability').map(c => `${c.ability}:${c.ready}`).join(',')"), "power:false,move:false");
   assert.equal(run("calls.some(c => c.kind === 'image' && c.tile === HUD_HOURGLASS_TILES && c.x === 64 && c.y === 128 && c.attr === 5)"), true);
+  assert.equal(run("calls.some(c => c.kind === 'image' && c.tile === HUD_DECOR_VRAM_IDS[11] && c.x === 56 && c.y === 128 && c.attr === 0)"), true);
+  assert.equal(run("calls.some(c => c.kind === 'image' && c.tile === HUD_DECOR_VRAM_IDS[11] && c.x === 104 && c.y === 128 && c.attr === 0x20)"), true);
   assert.equal(run("calls.some(c => c.kind === 'legacyText')"), false);
 });
 
@@ -158,6 +161,14 @@ test("cada número y letra del HUD deja un píxel entre glifos", () => {
   assert.deepEqual(Array.from(levelPositions), [0, 7, 14, 21, 26, 33]);
 });
 
+test("la Ñ usa el glifo que sigue a la coma en ambas fuentes", () => {
+  const run = setup();
+  assert.equal(run("textNorm('Ñ')"), "ñ");
+  assert.equal(run("FONT_CHARS[64]"), "ñ");
+  assert.equal(run("HUD_FONT_GLYPHS['Ñ'].source"), 64);
+  assert.deepEqual(Array.from(run("hudFontTokens('Ñ')")), ["Ñ"]);
+});
+
 test("el tono central de la moneda se conserva al convertir texto para GBC", () => {
   const run = setup();
   const indices = run(`
@@ -201,10 +212,10 @@ test("la cuenta atrás cambia entre siete estados y se oculta fuera de campaña"
   assert.equal(run("campaignHudClock()"), null);
 });
 
-test("el reloj del HUD muestra el bonus por encima del tiempo inicial", () => {
+test("el bonus de reloj aumenta el tiempo por debajo del limite", () => {
   const run = setup();
-  run("campaignTimeRemaining += Math.floor(30 * 59.73)");
-  assert.equal(run("campaignHudClock().text"), "20:30");
+  run("campaignTimeRemaining -= Math.floor(60 * 59.73); campaignTimeRemaining += CAMPAIGN_TIME_BONUS_FRAMES");
+  assert.equal(run("campaignHudClock().text"), "9:29");
   assert.equal(run("campaignHudClock().state"), 0);
 });
 

@@ -446,20 +446,9 @@ function updateInteractives() {
     if (pusher) {
       playerPushing(pusher, cBox, true);
       pusher.pushStatic = true;
-    }
-    const topCells = [c.ty * MAP_W + c.tx, c.ty * MAP_W + c.tx + 1];
-    if (pusher) {
-      if (!c.saved) {
-        c.saved = topCells.map((i) => [itemsLayer[i], itemsAttrs[i]]);
-        topCells.forEach((i, k) => setItemTile(i, ALERT_CHEST, k === 0 ? 0x20 : 0));
-      }
       c.pushTime++;
       if (c.pushTime >= 90) openCoinChest(c, pusher);
     } else {
-      if (c.saved) {
-        topCells.forEach((i, k) => setItemTile(i, c.saved[k][0], c.saved[k][1]));
-        c.saved = null;
-      }
       c.pushTime = 0;
     }
   }

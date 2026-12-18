@@ -539,7 +539,10 @@ function collectPickup(p, idx) {
   else if (item === PICKUP.teleport)
     p.tpCharges = Math.min(9, (Number.isFinite(p.tpCharges) ? p.tpCharges : 0) + 1);
   else if (item === PICKUP.clock && typeof storyModeActive === "function" && storyModeActive())
-    campaignTimeRemaining += CAMPAIGN_TIME_BONUS_FRAMES;
+    campaignTimeRemaining = Math.min(
+      CAMPAIGN_TIME_LIMIT_FRAMES,
+      campaignTimeRemaining + CAMPAIGN_TIME_BONUS_FRAMES
+    );
   else if (item === PICKUP.shield) p.shield = CFG.shieldFrames;
   else if (item === PICKUP.key) p.keys++;
   else if (item === PICKUP.grenade) p.grenades++;

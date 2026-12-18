@@ -18,7 +18,7 @@ function setup() {
     const DIR_INDEX = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     const itemsLayer = Array(MAP_W * MAP_H).fill(-1);
     const itemsAttrs = Array(MAP_W * MAP_H).fill(0);
-    const ALERT_CHEST = 93, ALERT_CRYSTAL = [126, 127];
+    const ALERT_CRYSTAL = [126, 127];
     let level = 1;
     const players = [
       { id: 0, x: 34 << 8, y: 39 << 8, active: true, hp: 4, coins: 0, crystals: 0, animT: 0 },
@@ -64,20 +64,22 @@ test("solo avanza y se abre el cofre mas cercano", () => {
   assert.equal(run("itemsLayer[4 * MAP_W + 6]"), 29);
 });
 
-test("cambiar de cofre reinicia el progreso y restaura la alerta", () => {
+test("cambiar de cofre reinicia el progreso sin alterar sus tiles", () => {
   const run = setup();
   run("for (let i = 0; i < 30; i++) updateInteractives()");
   assert.equal(run("coinChests[0].pushTime"), 30);
-  assert.equal(run("itemsLayer[4 * MAP_W + 4]"), 93);
-  assert.equal(run("itemsAttrs[4 * MAP_W + 4]"), 32);
+  assert.equal(run("itemsLayer[4 * MAP_W + 4]"), 29);
+  assert.equal(run("itemsAttrs[4 * MAP_W + 4]"), 0);
   assert.equal(run("itemsAttrs[4 * MAP_W + 5]"), 0);
   run("players[0].x = 42 << 8; updateInteractives()");
   assert.equal(run("coinChests[0].pushTime"), 0);
   assert.equal(run("itemsLayer[4 * MAP_W + 4]"), 29);
+  assert.equal(run("itemsLayer[4 * MAP_W + 5]"), 29);
   assert.equal(run("coinChests[1].pushTime"), 1);
   run("input.held[0] = 0; updateInteractives()");
   assert.equal(run("coinChests[1].pushTime"), 0);
   assert.equal(run("itemsLayer[4 * MAP_W + 6]"), 29);
+  assert.equal(run("itemsLayer[4 * MAP_W + 7]"), 29);
 });
 
 test("el cristal conserva sus tiles y atributos al dejar de empujar", () => {

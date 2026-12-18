@@ -39,9 +39,10 @@ un obstáculo. Durante el dash son inmunes al daño y recogen monedas y objetos
 que atraviesen.
 
 En Single Player no aparecen los cristales grandes. La campaña tiene un límite
-inicial de 10 minutos de tiempo de juego; el contador se pausa en menús, tienda,
-pausa y cinemáticas. Desde que se completa el nivel 4 aparece la tienda de
-upgrades antes de la cinemática de transición, si existe. La opción **Upgrades**
+máximo de 9:59 de tiempo de juego; las bonificaciones de reloj no lo superan.
+El contador se pausa en menús, tienda, pausa y cinemáticas. Desde que se
+completa el nivel 4 aparece la tienda de upgrades antes de la cinemática de
+transición, si existe. La opción **Upgrades**
 del menú de pausa sigue disponible desde el nivel 1. La habilidad de movimiento
 (teletransporte de Kathy y dash de Kurt/Skreek) empieza con 30 segundos de
 cooldown; cada mejora lo reduce 5 segundos hasta cero. La ultimate empieza sin
@@ -78,7 +79,8 @@ manteniendo el HUD en la ventana.
 
 Pulsa `P` para pausar. En un mando, Y equivale a SELECT. Se admiten dos
 mandos; el primero controla J1 y el segundo J2.
-Durante la recarga aparece un icono parpadeante sobre el personaje.
+Durante la recarga parpadean alternativamente el personaje y el icono de
+recarga.
 
 El juego arranca con una splash screen con cuatro opciones (Arriba/Abajo y A):
 **Single Player**, **Multiplayer**, **Raiders** (galería de personajes con ficha

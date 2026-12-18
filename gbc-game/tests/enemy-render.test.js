@@ -75,12 +75,16 @@ test("el indicador de recarga parpadea sobre cada jugador activo y sigue la cama
     render();
   `);
   assert.deepEqual(JSON.parse(run("JSON.stringify(calls.filter(c => c[0] === assets.reloadImage).map(c => c.slice(1)))")),
-    [[34, 29], [66, 37]]);
+    [[34, 41], [66, 49]]);
+  assert.equal(run("calls.some(c => c[0] === assets.playerImage)"), false);
   run("frame = 16; calls.length = 0; render()");
   assert.equal(run("calls.some(c => c[0] === assets.reloadImage)"), false);
+  assert.equal(run("calls.some(c => c[0] === assets.playerImage)"), true);
   run("frame = 24; players[0].reloadT = 0; players[1].x += 256; calls.length = 0; render()");
   assert.deepEqual(JSON.parse(run("JSON.stringify(calls.filter(c => c[0] === assets.reloadImage).map(c => c.slice(1)))")),
-    [[67, 37]]);
+    [[67, 49]]);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(calls.filter(c => c[0] === assets.playerImage).map(c => c.slice(-4, -2)))")),
+    [[30, 37]]);
 });
 
 test("los enemigos heridos usan sus sprites aclarados y recuperan los originales", () => {

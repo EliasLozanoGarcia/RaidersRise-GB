@@ -66,7 +66,7 @@ const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, sh
 const LUCKY_DROPS = Object.values(PICKUP);
 const coinChanceTenths = () => Math.max(1, 11 - level);
 const COIN_TILE = PICKUP.coin, FALL_FRAMES = 6;
-const ALERT_CHEST = 93, ALERT_CRYSTAL = [126, 127];
+const ALERT_CRYSTAL = [126, 127];
 const cityMapActive = () => typeof activeLevel !== "undefined" && activeLevel && activeLevel.city;
 const coinAnim = new Map();
 

@@ -461,6 +461,7 @@ const HUD_FONT_GLYPHS = {
   "/": { source: 65, width: 6, advance: 5 },
   "+": { source: 69, width: 6, advance: 7 },
   LV: { source: 68, width: 6, advance: 7 },
+  "Ñ": { source: 64, width: 6, advance: 7 },
   space: { source: 0, width: 0, advance: 4 },
   heart: { source: 66, width: 8, advance: 8 },
   coin: { source: 67, width: 8, advance: 8 },
@@ -516,8 +517,9 @@ const TEXT_BASE_TILES = 32 - HUD_EXTRA_DECOR_VRAM_IDS.length;
 const SHOP_BACKGROUND_TILE = 0;
 const SHOP_CARD_TILE = 1;
 const SHOP_SELECTED_CARD_TILE = 67;
-const SHOP_UI_TILES = { dpad: 133, a: 137, b: 141 };
-const SHOP_BUTTON_TILE_IDS = [133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144];
+const SHOP_UI_TILES = { dpad: 160, a: 169, b: 175 };
+const SHOP_UI_TILE_DIMS = { dpad: [3, 3], a: [2, 3], b: [2, 3] };
+const SHOP_BUTTON_TILE_IDS = Array.from({ length: 21 }, (_, i) => 160 + i);
 const TEXT_IDS = [
   ...Array.from({ length: TEXT_BASE_TILES }, (_, i) => TEXT_VRAM_FIRST + i),
   ...Array.from({ length: 64 }, (_, i) => 192 + i),
@@ -564,7 +566,7 @@ function initText() {
   }
 }
 
-const textNorm = (str) => String(str).normalize("NFD").replace(/n\u0303/g, "ñ").replace(/[\u0300-\u036f]/g, "");
+const textNorm = (str) => String(str).normalize("NFD").replace(/n\u0303/gi, "ñ").replace(/[\u0300-\u036f]/g, "");
 function textWidth(str) {
   let w = 0;
   for (const ch of textNorm(str)) w += fontGlyphs[ch] ? fontGlyphs[ch].w + 1 : SPACE_W + 1;
@@ -743,9 +745,11 @@ function drawShopFont8(ctx, text, x, y, color = "#7a953a") {
 
 function drawShopButtonIcon(ctx, button, x, y) {
   const base = SHOP_UI_TILES[button];
-  if (base === undefined) throw new Error(`Boton no disponible en la tienda: ${button}`);
-  for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++)
-    drawShopUiTile(ctx, base + row * 2 + col, x + col * 8, y + row * 8, 5);
+  const dims = SHOP_UI_TILE_DIMS[button];
+  if (base === undefined || !dims) throw new Error(`Boton no disponible en la tienda: ${button}`);
+  const [cols, rows] = dims;
+  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++)
+    drawShopUiTile(ctx, base + row * cols + col, x + col * 8, y + row * 8, 5);
 }
 
 function drawShopCard(ctx, upgrade, x, selected) {
@@ -767,18 +771,19 @@ function drawShopCard(ctx, upgrade, x, selected) {
 
   const levelText = `${lv(upgrade.key)}/${upgrade.max}`;
   const levelWidth = textWidth(levelText);
-  drawShopFont8(ctx, levelText, x + ((48 - levelWidth) >> 1), 80,
+  drawShopFont8(ctx, levelText, x + ((48 - levelWidth) >> 1), 56,
     selected ? "#0f380f" : "#2a4e19");
 
-  const costText = String(upgCost(upgrade));
-  const priceWidth = textWidth(costText) + 8;
+  const costTokens = hudFontTokens(String(upgCost(upgrade)));
+  const costWidth = costTokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
+  const priceWidth = costWidth + HUD_FONT_GLYPHS.coin.advance;
   const priceX = x + ((48 - priceWidth) >> 1);
-  drawShopFont8(ctx, costText, priceX, 96);
-  drawShopFont6Tokens(ctx, ["coin"], priceX + textWidth(costText), 96, "#7a953a");
+  drawShopFont6Tokens(ctx, costTokens, priceX, 96, "#7a953a");
+  drawShopFont6Tokens(ctx, ["coin"], priceX + costWidth, 96);
 }
 
 function drawButtonGuide(ctx, entries, y = 128) {
-  const positions = { dpad: [8, 28], a: [68, 89], b: [110, 131] };
+  const positions = { dpad: [0, 26], a: [64, 82], b: [112, 130] };
   for (const { button, label } of entries) {
     const position = positions[button];
     if (!position) throw new Error(`Boton no disponible en la guia: ${button}`);
@@ -804,6 +809,8 @@ function drawShop(ctx) {
     gbc.mapAttr[1].fill(0);
   }
   drawTextCentered6(ctx, "UPGRADES", 8);
+  drawShopFont6Tokens(ctx, ["coin"], 8, 8);
+  drawShopFont6Tokens(ctx, hudFontTokens(String(totalCoins())), 17, 8, "#7a953a");
   const startCol = shop.offers.length === 1 ? 7 : shop.offers.length === 2 ? 4 : 1;
   shop.offers.forEach((upgrade, i) => {
     drawShopCard(ctx, upgrade, (startCol + i * 6) * 8, i === shop.sel);
@@ -1309,9 +1316,12 @@ function drawHud(ctx) {
   drawHudFontLabeledField(ctx, "LV", `${currentLevel}/${levelMax}`, 4, top + 16, 5);
 
   const clock = campaignHudClock();
-  if (clock && clock.visible) {
-    drawHudImage(ctx, hudHourglassImages[clock.state], 0, 0, 64, top + 8, 0x05);
-    drawHudFontField(ctx, clock.text, 73, top + 8, 5);
+  if (clock) {
+    if (clock.visible) {
+      drawHudImage(ctx, hudHourglassImages[clock.state], 0, 0, 64, top + 8, 0x05);
+      drawHudFontField(ctx, clock.text, 73, top + 8, 5);
+    }
+    drawHudImage(ctx, HUD_IMAGE_BY_TILE.get(HUD_DECOR_VRAM_IDS[11]), 0, 0, 104, top + 8, 0x20);
   }
 
   const ultCharges = Math.max(0, Math.min(9, Math.floor(Number.isFinite(p.ultCharges) ? p.ultCharges : 0)));
@@ -1550,6 +1560,7 @@ function renderGBC() {
   for (const p of players) {
     if (!p.active || p.hp <= 0) continue;
     if (p.inv > 0 && !(p.hit > 0) && ((frame >> 2) & 1)) continue;
+    if (p.reloadT > 0 && ((frame >> 3) & 1)) continue;
     const px = (p.x >> 8) - cam.x + shakeX;
     const py = (p.y >> 8) - cam.y;
     if (p.tp && p.tp.step === 1) continue;
@@ -1743,8 +1754,8 @@ function renderGBC() {
     for (const p of players) {
       if (p.active && p.hp > 0 && p.reloadT > 0) {
         const rx = (p.x >> 8) - cam.x + shakeX + 4;
-        const ry = (p.y >> 8) - cam.y - 8;
-        if (oamIdx < 40) gbc.setSprite(oamIdx++, rx, ry, 8, 0x08 | 6);
+        const ry = (p.y >> 8) - cam.y + 4;
+        if (oamIdx < 40) gbc.setSprite(oamIdx++, rx, ry, 8, 0x08);
       }
     }
   }
@@ -1787,6 +1798,7 @@ function renderGBC() {
   }
 
   // 11. Ejecutar el mini-PPU de Game Boy Color
+  if (shop) gbc.clearOam();
   gbc.renderFrame();
 
   const status = players.map((p) => p.active ? `J${p.id + 1} HP ${p.hp} $ ${p.coins}` : `J${p.id + 1} -`).join("   ");
@@ -1888,6 +1900,7 @@ function renderFallback(ctx) {
   for (const p of players) {
     if (!p.active || p.hp <= 0) continue;
     if (p.inv > 0 && !(p.hit > 0) && ((frame >> 2) & 1)) continue;
+    if (p.reloadT > 0 && ((frame >> 3) & 1)) continue;
     const px = (p.x >> 8) - cam.x;
     const py = (p.y >> 8) - cam.y;
     if (p.tp && p.tp.step === 1) continue;
@@ -2016,7 +2029,7 @@ function renderFallback(ctx) {
   if ((frame >> 3) & 1) {
     for (const p of players) {
       if (p.active && p.hp > 0 && p.reloadT > 0)
-        ctx.drawImage(assets.reloadImage, (p.x >> 8) - cam.x + 4, (p.y >> 8) - cam.y - 8);
+        ctx.drawImage(assets.reloadImage, (p.x >> 8) - cam.x + 4, (p.y >> 8) - cam.y + 4);
     }
   }
   ctx.restore();

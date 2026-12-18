@@ -14,6 +14,7 @@ const CINEMATICS = {
   ] },
 };
 const CINEMATIC_IMAGES = {};
+const CINEMATIC_IMAGE_HEIGHT = 72;
 
 function registerCinematics(scenes, images = {}) {
   if (scenes && typeof scenes === "object") Object.assign(CINEMATICS, scenes);
@@ -54,10 +55,10 @@ function drawCinematic(ctx) {
   const page = cinematic.scene.pages[cinematic.page];
   const image = page.image && ((typeof assets !== "undefined" && assets[page.image]) || CINEMATIC_IMAGES[page.image]);
   if (image) {
-    ctx.drawImage(image, 8, 8, 144, 64);
+    ctx.drawImage(image, 0, 0, GBC_W, CINEMATIC_IMAGE_HEIGHT);
   } else {
     ctx.fillStyle = "#2a4e19";
-    ctx.fillRect(8, 8, 144, 64);
+    ctx.fillRect(0, 0, GBC_W, CINEMATIC_IMAGE_HEIGHT);
   }
   const text = typeof page.text === "string" ? page.text : page.text[settings.lang ? "en" : "es"];
   const lines = wrapText(text || "", 136);

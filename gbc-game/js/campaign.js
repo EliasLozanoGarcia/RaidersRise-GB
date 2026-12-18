@@ -2,7 +2,7 @@
 /* Campanas de Single Player y progreso persistente. */
 
 const CAMPAIGN_SAVE_KEY = "raidersCampaignProgress";
-const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round(20 * 60 * 59.73);
+const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round((9 * 60 + 59) * 59.73);
 const CAMPAIGN_TIME_BONUS_FRAMES = Math.floor(30 * 59.73);
 
 // La campaña de Kathy usa los catorce mapas Level0 preparados en Tiled.

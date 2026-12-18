@@ -47,7 +47,7 @@ function setup() {
     }};
     const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
     const LUCKY_DROPS = Object.values(PICKUP);
-    const ALERT_CHEST = 93, ALERT_CRYSTAL = [126, 127];
+    const ALERT_CRYSTAL = [126, 127];
     let frame = 0, selFrame = -1, screen = "game", gameOver = false, shop = null, paused = false, wallShake = 0, wave = 1;
     const cam = { x: 0, y: 0 };
     let players = [{ id: 0, active: true, hp: 5, mana: 50, coins: 10, crystals: 2, x: 32 << 8, y: 32 << 8, facing: 0, row: 0, inv: 0, hit: 0, ch: { img: "playerImage" } }];
@@ -131,6 +131,27 @@ test("render() en modo juego utiliza el mini-PPU sin llamadas a ctx.drawImage ni
   // OAM contiene sprites activos (jugador 16x16 = 4 sprites, enemigo = 1 sprite)
   const oamUsed = run("gbc.stats.oamUsed");
   assert.ok(oamUsed >= 5, `Se esperaban al menos 5 sprites en OAM, pero hay ${oamUsed}`);
+});
+
+test("el icono de recarga ocupa el centro del jugador y usa su paleta verde", () => {
+  const run = setup();
+  const result = run(`
+    players[0].reloadT = 20;
+    frame = 8;
+    initEnemyFrameBottoms();
+    initHud();
+    render();
+    const i = Array.from({ length: 40 }, (_, n) => n).find(n => gbc.oam[n * 4 + 2] === 8);
+    ({
+      sprite: i === undefined ? null : Array.from(gbc.oam.slice(i * 4, i * 4 + 4)),
+      playerSprites: Array.from({ length: 40 }, (_, n) => n)
+        .filter(n => gbc.oam[n * 4] !== 0 && gbc.oam[n * 4 + 2] < 4).length
+    })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    sprite: [52, 44, 8, 8],
+    playerSprites: 0
+  });
 });
 
 test("los menus dibujan el texto en el canvas aunque exista el mini-PPU", () => {
@@ -241,17 +262,12 @@ test("la moneda se dibuja como tile opaco sin ocupar OAM ni slots auxiliares", (
   assert.equal(run("Array.from(gbc.oam).filter((tile, i) => i % 4 === 2 && [...PICKUP_SPRITE_TILES.values()].includes(tile)).length"), 0);
 });
 
-test("avisos, marcadores y explosiones usan IDs Urban directamente en el mapa GBC", () => {
+test("cristales, marcadores y explosiones usan IDs Urban directamente en el mapa GBC", () => {
   const run = setup();
   const result = run(`
     initHud();
     enemies = [];
     const idx = 2 * MAP_W + 2, mapIndex = 2 * 32 + 2;
-    itemsLayer[idx] = ALERT_CHEST;
-    render();
-    const chest = gbc.mapTile[0][mapIndex];
-    const chestBytesMatch = convert8x8To2bpp(assets.biomeTilesets[0].pixels, 256, (93 % 32) * 8, (93 >> 5) * 8)
-      .every((value, i) => gbc.vram[0][204 * 16 + i] === value);
     itemsLayer[idx] = ALERT_CRYSTAL[0];
     render();
     const crystal = gbc.mapTile[0][mapIndex];
@@ -264,11 +280,9 @@ test("avisos, marcadores y explosiones usan IDs Urban directamente en el mapa GB
     const marker = [gbc.mapTile[0][mapIndex], gbc.mapAttr[0][mapIndex]];
     players[0].sp.state = "active";
     render();
-    ({ chest, chestBytesMatch, crystal, marker, explosion: gbc.mapTile[0][mapIndex] })
+    ({ crystal, marker, explosion: gbc.mapTile[0][mapIndex] })
   `);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), {
-    chest: 204,
-    chestBytesMatch: true,
     crystal: 209,
     marker: [201, 0x20],
     explosion: 211
@@ -650,6 +664,16 @@ test("la tienda dibuja las tres tarjetas, destaca la seleccionada y muestra la g
     globalThis.totalCoins = () => 20;
     globalThis.lv = () => 0;
     globalThis.upgCost = upgrade => upgrade.base;
+    const font6Calls = [], font8Calls = [];
+    const drawFont6 = drawShopFont6Tokens, drawFont8 = drawShopFont8;
+    drawShopFont6Tokens = (ctx, tokens, x, y, color) => {
+      font6Calls.push({ text: tokens.join(""), x, y, color });
+      drawFont6(ctx, tokens, x, y, color);
+    };
+    drawShopFont8 = (ctx, text, x, y, color) => {
+      font8Calls.push({ text, x, y });
+      drawFont8(ctx, text, x, y, color);
+    };
     shop = { sel: 1, offers: [
       { key: "dmg", name: "DANO BALA", value: "+1", base: 6, max: 5 },
       { key: "mag", name: "CARGADOR", value: "+10", base: 4, max: 5 },
@@ -658,18 +682,35 @@ test("la tienda dibuja las tres tarjetas, destaca la seleccionada y muestra la g
     gbc.mapTile[1].fill(49);
     gbc.mapAttr[1].fill(2);
     drawShop(gbc.ctx);
+    const priceText = font6Calls.find(call => call.text === "6" && call.y === 96);
+    const priceCoin = font6Calls.find(call => call.text === "coin" && call.y === 96 &&
+      priceText && call.x === priceText.x +
+        hudFontTokens(priceText.text).reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0));
     const hasAttr = (row, startCol, endCol, attr) =>
       gbc.mapAttr[1].slice(row * 32 + startCol, row * 32 + endCol + 1).some(value => value === attr);
     ({
       leftCardUsesMockupTiles: gbc.mapTile[1][3 * 32 + 1] === SHOP_CARD_TILE,
       centerCardUsesSelectedMockupTiles: gbc.mapTile[1][3 * 32 + 7] === SHOP_SELECTED_CARD_TILE,
       rightCardUsesMockupTiles: gbc.mapTile[1][3 * 32 + 13] === SHOP_CARD_TILE,
+      levelTextUsesMockupPosition: font8Calls.some(call => call.text === "0/5" && call.y === 56),
+      guideLabelsHaveTwoPixelGap: ["SELECT:26", "BUY:82", "EXIT:130"]
+        .every(expected => font8Calls.some(call => `${call.text}:${call.x}` === expected && call.y === 128)),
       titleUsesTextTiles: gbc.mapTile[1].slice(32 + 6, 32 + 14).every(id => id >= TEXT_VRAM_FIRST),
       selectedNameUsesCompositedText: hasAttr(4, 7, 12, 0x08),
       unselectedNameUsesCompositedText: hasAttr(4, 1, 6, 0x08),
       priceUsesCompositedText: hasAttr(12, 1, 6, 0x08),
-      guideIconsDrawn: [SHOP_UI_TILES.dpad, SHOP_UI_TILES.a, SHOP_UI_TILES.b]
-        .every(id => gbc.mapTile[1].includes(id)),
+      priceNumberUsesFont6: !!priceText && priceText.color === "#7a953a",
+      availableCoinIconAtTopLeft: font6Calls.some(call => call.text === "coin" && call.x === 8 && call.y === 8),
+      availableCoinCountUsesFont6WithGap: font6Calls.some(call => call.text === "20" && call.x === 17 && call.y === 8),
+      availableCoinKeepsSourceColors: font6Calls.some(call => call.text === "coin" && call.x === 8 && call.y === 8 && call.color === undefined),
+      priceCoinHasOnePixelGap: !!priceCoin,
+      priceCoinKeepsSourceColors: !!priceCoin && priceCoin.color === undefined,
+      guideIconsDrawn: gbc.mapTile[1][15 * 32] === 160 &&
+        gbc.mapTile[1][17 * 32 + 2] === 168 &&
+        gbc.mapTile[1][15 * 32 + 8] === 169 &&
+        gbc.mapTile[1][17 * 32 + 9] === 174 &&
+        gbc.mapTile[1][15 * 32 + 14] === 175 &&
+        gbc.mapTile[1][17 * 32 + 15] === 180,
       shopTilesetActive: currentLoadedTileset === assets.shopTileset,
       font8Ready: !!assets.fontTinted,
       plusUsesFont6Glyph: HUD_FONT_GLYPHS["+"].source === 69,
@@ -680,14 +721,38 @@ test("la tienda dibuja las tres tarjetas, destaca la seleccionada y muestra la g
     leftCardUsesMockupTiles: true,
     centerCardUsesSelectedMockupTiles: true,
     rightCardUsesMockupTiles: true,
+    levelTextUsesMockupPosition: true,
+    guideLabelsHaveTwoPixelGap: true,
     titleUsesTextTiles: true,
     selectedNameUsesCompositedText: true,
     unselectedNameUsesCompositedText: true,
     priceUsesCompositedText: true,
+    priceNumberUsesFont6: true,
+    availableCoinIconAtTopLeft: true,
+    availableCoinCountUsesFont6WithGap: true,
+    availableCoinKeepsSourceColors: true,
+    priceCoinHasOnePixelGap: true,
+    priceCoinKeepsSourceColors: true,
     guideIconsDrawn: true,
     shopTilesetActive: true,
     font8Ready: true,
     plusUsesFont6Glyph: true,
     textSlotsInRange: true,
   });
+});
+
+test("la tienda oculta los sprites del juego mientras esta abierta", () => {
+  const run = setup();
+  const result = run(`
+    initHud();
+    enemies = [];
+    drawShop = () => {};
+    shop = { sel: 0, offers: [] };
+    renderGBC();
+    const hidden = gbc.stats.oamUsed === 0;
+    shop = null;
+    renderGBC();
+    ({ hidden, restored: gbc.stats.oamUsed > 0 })
+  `);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { hidden: true, restored: true });
 });

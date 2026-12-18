@@ -12,6 +12,7 @@ function setup() {
     const CFG = { ultimateChargeFrames: 3, specialDamage: 1, specialTickFrames: 30,
       specialExplosionFrameTicks: 12, bulletSpeed: 3 * 256, hurtFlash: 6,
       maxSprites: 40, maxSpritesPerLine: 10 };
+    const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round((9 * 60 + 59) * 59.73);
     const CAMPAIGN_TIME_BONUS_FRAMES = Math.floor(30 * 59.73);
     let campaignTimeRemaining = 1000;
     function storyModeActive() { return true; }
@@ -103,6 +104,18 @@ test("los premios de caja mantienen sus efectos y el mana da un uso de ultimate"
   assert.equal(run("[p.hp,p.coins,p.ultCharges,p.crystals,p.shield,p.keys,p.grenades,p.tpCharges].join(',')"), "2,1,1,0,300,1,1,1");
   assert.equal(run("campaignTimeRemaining"), 1000 + Math.floor(30 * 59.73));
   assert.equal(run("itemsLayer[0]"), -1);
+});
+
+test("la bonificacion del reloj no supera el limite de campaña", () => {
+  const run = setup();
+  run(`
+    campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES - 10;
+    gbc.mapTile = [Array(300).fill(0)];
+    gbc.mapAttr = [Array(300).fill(0)];
+    itemsLayer[0] = PICKUP.clock;
+    collectPickup({ hp: 1 }, 0);
+  `);
+  assert.equal(run("campaignTimeRemaining"), run("CAMPAIGN_TIME_LIMIT_FRAMES"));
 });
 
 test("las cargas de teletransporte se acumulan hasta nueve", () => {
@@ -665,13 +678,13 @@ test("las cuatro partes de una lucky block herida usan el tileset aclarado y lue
   assert.equal(run("images.includes(hitImages.luckyTileset)"), false);
 });
 
-test("los avisos de cofres y cristales dibujan su tile Urban directamente", () => {
+test("los avisos de cristales dibujan sus tiles Urban directamente", () => {
   const run = setup();
   run("assets.biomeTilesets = [{}]; assets.tilesetImage = {}");
-  for (const tile of [93, 126, 127]) {
+  for (const tile of [126, 127]) {
     run(`draws.length = 0; itemsLayer[2 * MAP_W + 2] = ${tile}; render()`);
     assert.equal(run("draws.some(d => d.tx === 2 && d.ty === 2 && d.id === itemsLayer[2 * MAP_W + 2] && d.image === assets.biomeTilesets[0])"), true);
-    assert.equal(run("draws.some(d => d.tx === 2 && d.ty === 2 && [29, 30, 31].includes(d.id))"), false);
+    assert.equal(run("draws.some(d => d.tx === 2 && d.ty === 2 && [30, 31].includes(d.id))"), false);
   }
 });
 
