@@ -647,7 +647,7 @@ function loadShopTilesetIcons(img) {
 }
 
 function drawShopUiTile(ctx, tileId, x, y, palette) {
-  if (hasGBCPPU() && gbc.mapTile) {
+  if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
     const col = x >> 3, row = y >> 3;
     if (row < 0 || row >= (GBC_H >> 3) || col < 0 || col >= (GBC_W >> 3)) return;
     const mapIndex = row * 32 + col;
@@ -681,7 +681,7 @@ function finishShopText(ctx, x, y, tileCount, brightColor) {
     hudFontBufferCtx.fillRect(0, 0, width, 8);
     hudFontBufferCtx.globalCompositeOperation = "source-over";
   }
-  if (hasGBCPPU() && gbc.mapTile) {
+  if (screen === "game" && hasGBCPPU() && gbc.mapTile) {
     drawShopTextBackground(tileBufCtx, x, y, tileCount);
     tileBufCtx.drawImage(hudFontBuffer, 0, 0, width, 8, 0, 0, width, 8);
     const pixels = tileBufCtx.getImageData(0, 0, width, 8).data;
@@ -701,9 +701,9 @@ function finishShopText(ctx, x, y, tileCount, brightColor) {
 function drawShopFont6Tokens(ctx, tokens, x, y, color) {
   const width = tokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
   if (!width) return;
-  const offsetX = hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
+  const offsetX = screen === "game" && hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
   const tileCount = Math.ceil((offsetX + width) / 8);
-  if (hudFontSlotCursor + tileCount > TEXT_TILES)
+  if (screen === "game" && hudFontSlotCursor + tileCount > TEXT_TILES)
     throw new Error("El texto de la tienda excede los tiles reservados");
   if (!hudFontBufferCtx || !assets.font6Image)
     throw new Error("No se inicializo la fuente font_6x6 para la tienda");
@@ -726,9 +726,9 @@ function drawShopFont8(ctx, text, x, y, color = "#7a953a") {
   if (!width) return;
   if (!assets.fontTinted) throw new Error("No se inicializo la fuente font_8x8 para la tienda");
 
-  const offsetX = hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
+  const offsetX = screen === "game" && hasGBCPPU() && gbc.mapTile ? x & 7 : 0;
   const tileCount = Math.ceil((offsetX + width) / 8);
-  if (hudFontSlotCursor + tileCount > TEXT_TILES)
+  if (screen === "game" && hudFontSlotCursor + tileCount > TEXT_TILES)
     throw new Error("El texto de la tienda excede los tiles reservados");
   if (!hudFontBufferCtx)
     throw new Error("No se inicializo el buffer de texto de la tienda");
