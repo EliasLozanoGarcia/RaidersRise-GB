@@ -14,8 +14,14 @@ test("el CSV se exporta y reimporta con las quince mejoras y todos sus metadatos
   const upgrades = JSON.parse(run("JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv()))"));
   assert.equal(upgrades.length, 15);
   assert.equal(upgrades[0].name, "VIDA MAX");
+  assert.deepEqual(upgrades.map((upgrade) => upgrade.key), [
+    "KaHp", "KaSpeed", "KaInvuln", "KaDmg", "KaMag", "KaRate", "KaReload",
+    "KaSpDmg", "KaSpArea", "KaSpTime", "KaBlast", "KaRange", "KaMana",
+    "KaMoveCd", "KaAlcanceMov",
+  ]);
+  assert.equal(upgrades[0].effect, "hp");
   assert.equal(upgrades[14].effect, "alcanceMov");
-  assert.equal(upgrades[0].character, "Kathy");
+  assert.equal(upgrades[0].character, "Ka");
   assert.equal(upgrades[0].totalCost, 32);
 });
 
@@ -30,21 +36,40 @@ test("el CSV permite filas nuevas con ids propios y un efecto existente", () => 
   assert.equal(rows[1].key, "dmgPremium");
 });
 
+test("personajes con el mismo efecto mantienen nivel y coste independientes por key", () => {
+  const rows = run(`parseUpgradeCsv([
+    "key;effect;character;name;value;base;step;max",
+    "KaHp;Hp;Ka;VIDA KATHY;1;8;6;4",
+    "KuHp;Hp;Ku;VIDA KURT;3;10;7;2"
+  ].join("\\r\\n"))`);
+  run(`UPGRADES = ${JSON.stringify(rows)}; upg.KaHp = 1; upg.KuHp = 2`);
+  assert.equal(run('upgradeAmount("hp", { ch: { name: "KATHY" } })'), 1);
+  assert.equal(run('upgradeAmount("hp", { ch: { name: "KURT" } })'), 6);
+  assert.equal(run("upgCost(UPGRADES[0])"), 14);
+  assert.equal(run("upgCost(UPGRADES[1])"), 24);
+});
+
 test("el CSV actual conserva campos auxiliares y valores numéricos de la hoja de cálculo", () => {
   const csv = fs.readFileSync(path.join(__dirname, "..", "content", "upgrades.csv"), "utf8");
   const upgrades = JSON.parse(run(`JSON.stringify(parseUpgradeCsv(${JSON.stringify(csv)}))`));
   assert.equal(upgrades.length, 15);
   assert.deepEqual(upgrades[0], {
-    key: "hp", effect: "hp", character: "Kathy", name: "VIDA MAX",
+    key: "KaHp", effect: "Hp", character: "Ka", name: "VIDA MAX",
     icon: "Personaje", description: "Limite de corazones que  puedes tener",
     value: 1, base: 8, step: 6, max: 4, totalUpgrade: 4, totalCost: 32,
   });
-  assert.equal(upgrades[14].effect, "alcanceMov");
+  assert.equal(upgrades[14].effect, "AlcanceMov");
   assert.equal(upgrades[14].value, 1);
+  const roundTrip = JSON.parse(run(`JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv(${JSON.stringify(upgrades)})))`));
+  assert.equal(roundTrip[0].key, "KaHp");
+  assert.equal(roundTrip[0].effect, "Hp");
+  assert.equal(roundTrip[0].character, "Ka");
   run(`UPGRADES = parseUpgradeCsv(${JSON.stringify(csv)})`);
-  assert.equal(run('upgradeValue("dmg", { ch: { name: "KATHY" } })'), 2);
-  assert.equal(run('upgradeValue("dmg", { ch: { name: "KURT" } })'), 0);
-  run("globalThis.CFG = { teleportDistance: 2 }; upg.alcanceMov = 1;");
+  assert.equal(run('upgradeAmount("dmg", { ch: { name: "KATHY" } })'), 0);
+  run("upg.KaDmg = 1;");
+  assert.equal(run('upgradeAmount("Dmg", { ch: { name: "KATHY" } })'), 2);
+  assert.equal(run('upgradeAmount("Dmg", { ch: { name: "KURT" } })'), 0);
+  run("globalThis.CFG = { teleportDistance: 2 }; upg.KaAlcanceMov = 1;");
   assert.equal(run('teleportDistance({ ch: { name: "KATHY" } })'), 3);
   assert.equal(run('teleportDistance({ ch: { name: "KURT" } })'), 2);
 });

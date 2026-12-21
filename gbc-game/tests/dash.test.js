@@ -86,20 +86,20 @@ test("dash diagonal reduce ambos ejes a la mitad y se detiene al chocar", () => 
 test("la mejora de distancia solo aumenta el teletransporte del personaje asignado", () => {
   const run = setup(0, 5);
   assert.equal(run("player.tp.destination[0]"), 16);
-  run("upg.alcanceMov = 1; startTeleport(player, 5)");
+  run("upg.KaAlcanceMov = 1; startTeleport(player, 5)");
   assert.equal(run("player.tp.destination[0]"), 24);
 
   const dashRun = setup(1, 5);
-  dashRun("player.dash = null; upg.alcanceMov = 1; input.pressed[0] = BTN.B; updatePlayer(player)");
+  dashRun("player.dash = null; upg.KaAlcanceMov = 1; input.pressed[0] = BTN.B; updatePlayer(player)");
   assert.equal(dashRun("player.dash.left"), 240);
 });
 
 test("cada nivel reduce ocho segundos el cooldown de movimiento", () => {
   const run = setup(0, 5, 1792);
   assert.equal(run("moveCooldownFrames(player)"), 1792);
-  run("upg.moveCd = 1");
+  run("upg.KaMoveCd = 1");
   assert.equal(run("moveCooldownFrames(player)"), 1314);
-  run("upg.moveCd = 3");
+  run("upg.KaMoveCd = 3");
   assert.equal(run("moveCooldownFrames(player)"), 358);
 });
 
@@ -107,11 +107,11 @@ test("comprar la mejora tambien reduce el cooldown que ya esta en marcha", () =>
   const run = setup(0, 5, 1792);
   run(`
     players = [{ active: true, ch: CHARS[0], coins: 100, tpCooldown: 600 }];
-    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "moveCd")] };
+    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.effect === "moveCd")] };
     input.pressed[0] = BTN.A;
     updateShop();
   `);
-  assert.equal(run("upg.moveCd"), 1);
+  assert.equal(run("upg.KaMoveCd"), 1);
   assert.equal(run("players[0].tpCooldown"), 122);
 });
 
@@ -166,7 +166,7 @@ test("la mejora de vida no reduce la vida acumulada por encima del maximo inicia
   const run = setup(0, 5);
   run(`
     players = [{ active: true, ch: CHARS[0], hp: 8, coins: 100 }];
-    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "hp")] };
+    shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.effect === "hp")] };
     input.pressed[0] = BTN.A;
     updateShop();
   `);

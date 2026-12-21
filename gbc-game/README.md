@@ -74,7 +74,10 @@ la sesión; para conservar esos cambios al reiniciar, sustituye
 `content/upgrades.csv` por el archivo editado. Los efectos disponibles son los que
 ya implementa el juego; añadir un efecto nuevo requiere programar su comportamiento.
 Cadencia admite hasta 4 niveles y los máximos de Recarga y Distancia Teleport son
-4 para respetar los límites de sus cálculos.
+4 para respetar los límites de sus cálculos. Las claves de Kathy usan el prefijo
+`Ka` (por ejemplo, `KaHp`); `Efecto` permanece sin prefijo para identificar el
+comportamiento del juego. El nivel y el precio se guardan por `key`, así otros
+personajes pueden tener su propia mejora aunque compartan el mismo efecto.
 
 Para abrir un cofre o una puerta, mantente empujándolo en su dirección durante
 1,5 segundos. La hoja de la puerta gira junto al marco y deja libre el paso. Si

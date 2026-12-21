@@ -170,7 +170,7 @@ function explode(cx, cy, attacker) {
     const dy = (enemy.y >> 8) + 4 - cy;
     if (dx * dx + dy * dy <= radius * radius &&
         attackReachesBox(cx, cy + CFG.bulletGroundOffset, enemy.x >> 8, enemy.y >> 8, enemy.box, CFG.bulletGroundOffset))
-      damageEnemy(enemy, 1 + upgradeValue("dmg", attacker) * upgradeLevel("dmg", attacker));
+      damageEnemy(enemy, 1 + upgradeAmount("dmg", attacker));
   }
 
   for (let ty = (cy - radius) >> 3; ty <= (cy + radius) >> 3; ty++) {
@@ -384,7 +384,7 @@ function updatePlayer(p) {
   const moveChargeAvailable = Number.isFinite(p.tpCharges) && p.tpCharges > 0;
   if ((input.pressed[p.id] & BTN.B) && (p.tpCooldown === 0 || moveChargeAvailable)) {
     if (p.ch.dash) {
-      p.dash = { d: DIRS[p.facing], left: 240 + 20 * upgradeLevel("alcanceMov", p) };
+      p.dash = { d: DIRS[p.facing], left: 240 + 20 * upgradeAmount("alcanceMov", p) };
       if (moveChargeAvailable) p.tpCharges--;
       p.tpCooldown = moveCooldownFrames(p);
       sfx("teleport");
@@ -439,7 +439,7 @@ function updatePlayer(p) {
       for (const e of enemies) {
         if (e.hp > 0 && overlap(e.x >> 8, e.y >> 8, e.box, 0, 0, r) &&
             attackReachesBox(p.slashOrigin.x, p.slashOrigin.y, e.x >> 8, e.y >> 8, e.box))
-          damageEnemy(e, 1 + upgradeValue("dmg", p) * upgradeLevel("dmg", p));
+          damageEnemy(e, 1 + upgradeAmount("dmg", p));
       }
       const itemPoints = [[2, 2], [10, 2], [2, 10], [10, 10]]
         .map(([ox, oy]) => [r.x + ox + 2, r.y + oy + 2])
@@ -778,7 +778,7 @@ function updateSpecial(p, held) {
     const d = DIRS[p.facing], u = DIRU[p.facing];
     let w = specialSize(p), h = w;
     if (ult === "burst") {
-      const long = 5 + upgradeLevel("spArea", p);
+      const long = 5 + upgradeAmount("spArea", p);
       // Kurt ultimate: área girada 90 grados
       [w, h] = d[0] ? [2, long] : [long, 2];
     }
@@ -787,7 +787,7 @@ function updateSpecial(p, held) {
     const cy = (p.y >> 8) + 9 + ((u[1] * dist + 128) >> 8);
     p.sp = { state: "aim", w, h, tx: (cx >> 3) - (w >> 1), ty: (cy >> 3) - (h >> 1), t: 0 };
     if (d[0] && d[1]) {
-      const long = ult === "burst" ? 5 + upgradeLevel("spArea", p) : specialSize(p);
+      const long = ult === "burst" ? 5 + upgradeAmount("spArea", p) : specialSize(p);
       const short = ult === "burst" ? 2 : long;
       p.sp.diagonal = diagonalArea(cx, cy, d[0] === d[1] ? short : long, d[0] === d[1] ? long : short);
     }

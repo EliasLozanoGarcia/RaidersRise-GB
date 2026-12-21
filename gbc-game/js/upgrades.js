@@ -23,39 +23,49 @@ const CHARS = [
             en: { weapon: "Sword, 5 hits per second, 2 tile reach. Fast and sturdy.", special: "Projectile pierces enemies and stops at obstacles." } } },
 ];
 const chars = [0, 1];
-const maxHp = (p) => ((CFG.playerHp * p.ch.hp + 128) >> 8) + upgradeValue("hp", p) * upgradeLevel("hp", p);
-const ammoMax = (p) => (((CFG.ammoMax + upgradeValue("mag", p) * upgradeLevel("mag", p)) * p.ch.ammo) + 128) >> 8;
+const maxHp = (p) => ((CFG.playerHp * p.ch.hp + 128) >> 8) + upgradeAmount("hp", p);
+const ammoMax = (p) => (((CFG.ammoMax + upgradeAmount("mag", p)) * p.ch.ammo) + 128) >> 8;
 const fireDelay = (p) => {
-  const rate = upgradeValue("rate", p) * upgradeLevel("rate", p);
+  const rate = upgradeAmount("rate", p);
   const multiplier = Math.round((256 * 256) / (256 + Math.round(rate * 256 / 100)));
   return Math.max(1, mulf(p.ch.delay || CFG.fireDelay, multiplier));
 };
 const playerSpeed = (p) => {
-  const multiplier = 256 + Math.round(upgradeValue("speed", p) * 256 / 100) * upgradeLevel("speed", p);
+  const multiplier = 256 + Math.round(upgradeAmount("speed", p) * 256 / 100);
   return mulf(mulf(CFG.playerSpeed, p.ch.speed), multiplier);
 };
-const specialDamage = (p) => CFG.specialDamage + upgradeValue("spDmg", p) * upgradeLevel("spDmg", p);
-const specialSize = (p) => 3 + upgradeValue("spArea", p) * upgradeLevel("spArea", p);
+const specialDamage = (p) => CFG.specialDamage + upgradeAmount("spDmg", p);
+const specialSize = (p) => 3 + upgradeAmount("spArea", p);
 const specialFrames = (p) => CFG.specialFrames +
-  Math.round(upgradeValue("spTime", p) * 59.73) * upgradeLevel("spTime", p);
-const blastRadius = (p) => CFG.blastRadius + upgradeValue("blast", p) * upgradeLevel("blast", p);
-const bulletRange = (p) => CFG.bulletRange + upgradeValue("range", p) * upgradeLevel("range", p);
+  Math.round(upgradeAmount("spTime", p) * 59.73);
+const blastRadius = (p) => CFG.blastRadius + upgradeAmount("blast", p);
+const bulletRange = (p) => CFG.bulletRange + upgradeAmount("range", p);
 const reloadFrames = (p) => {
-  const multiplier = Math.max(1, 256 - Math.round(upgradeValue("reload", p) * 256 / 100) * upgradeLevel("reload", p));
+  const multiplier = Math.max(1, 256 - Math.round(upgradeAmount("reload", p) * 256 / 100));
   return mulf(CFG.reloadFrames, multiplier);
 };
 const ultimateCooldownFrames = (p) => Math.max(1,
-  CFG.ultimateChargeFrames - Math.round(upgradeValue("mana", p) * 59.73) * upgradeLevel("mana", p));
-const invulnFrames = (p) => CFG.invuln + upgradeValue("invuln", p) * upgradeLevel("invuln", p);
+  CFG.ultimateChargeFrames - Math.round(upgradeAmount("mana", p) * 59.73));
+const invulnFrames = (p) => CFG.invuln + upgradeAmount("invuln", p);
 const moveCooldownFrames = (p) => Math.max(0,
-  CFG.teleportCooldown - Math.round(upgradeValue("moveCd", p) * 59.73) * upgradeLevel("moveCd", p));
-const teleportDistance = (p) => CFG.teleportDistance + upgradeValue("alcanceMov", p) * upgradeLevel("alcanceMov", p);
+  CFG.teleportCooldown - Math.round(upgradeAmount("moveCd", p) * 59.73));
+const teleportDistance = (p) => CFG.teleportDistance + upgradeAmount("alcanceMov", p);
 
 // name: texto del tileset (A-Z, �, 0-9); base: coste inicial; step: coste extra por nivel; max: niveles.
 const UPGRADE_EFFECT_KEYS = new Set([
   "dmg", "mag", "rate", "speed", "spDmg", "spArea", "spTime", "hp",
   "blast", "range", "reload", "mana", "invuln", "moveCd", "alcanceMov",
 ]);
+const UPGRADE_EFFECT_BY_NAME = new Map(
+  Array.from(UPGRADE_EFFECT_KEYS, (effect) => [effect.toLowerCase(), effect])
+);
+const UPGRADE_CHARACTER_ALIASES = { ka: "kathy", ku: "kurt", sk: "skreek" };
+const canonicalUpgradeEffect = (effect) =>
+  UPGRADE_EFFECT_BY_NAME.get(String(effect).trim().toLowerCase());
+const canonicalUpgradeCharacter = (character) => {
+  const name = String(character).trim().toLowerCase();
+  return UPGRADE_CHARACTER_ALIASES[name] || name;
+};
 const UPGRADE_EFFECT_MAX_LEVELS = { rate: 4, reload: 6, alcanceMov: 4 };
 const UPGRADE_CSV_COLUMNS = [
   "key", "effect", "character", "name", "icon", "description",
@@ -69,21 +79,21 @@ const UPGRADE_CSV_HEADERS = {
   totalupgrade: "totalUpgrade", totalcost: "totalCost",
 };
 let UPGRADES = [
-  { key: "hp", effect: "hp", character: "Kathy", name: "VIDA MAX", icon: "Personaje", description: "Limite de corazones que  puedes tener", value: 1, base: 8, step: 6, max: 4, totalUpgrade: 4, totalCost: 32 },
-  { key: "speed", effect: "speed", character: "Kathy", name: "VELOCIDAD PERSONAJE", icon: "Personaje", description: "Velocidad de movimento.", value: 12, base: 6, step: 4, max: 3, totalUpgrade: 36, totalCost: 18 },
-  { key: "invuln", effect: "invuln", character: "Kathy", name: "INVULNERAB", icon: "Personaje", description: "Tiempo de invulneravilidad tras recivir daño.", value: 90, base: 12, step: 0, max: 1, totalUpgrade: 90, totalCost: 12 },
-  { key: "dmg", effect: "dmg", character: "Kathy", name: "DAÑO BAZOOKA", icon: "Basica", description: "Daño del Misil a cada enemigo entro del area de la explosion.", value: 2, base: 10, step: 10, max: 3, totalUpgrade: 6, totalCost: 40 },
-  { key: "mag", effect: "mag", character: "Kathy", name: "CARGADOR BAZOOKA", icon: "Basica", description: "Misiles que puedes disparar antes de tener que recargar.", value: 10, base: 4, step: 2, max: 3, totalUpgrade: 30, totalCost: 10 },
-  { key: "rate", effect: "rate", character: "Kathy", name: "CADENCIA BAZOOKA", icon: "Basica", description: "Intervalo de tiempo entre misil y misil.", value: 25, base: 5, step: 3, max: 4, totalUpgrade: 100, totalCost: 17 },
-  { key: "reload", effect: "reload", character: "Kathy", name: "RECARGA RAP", icon: "Basica", description: "Velocidad de recarga del bazooka", value: 15, base: 5, step: 3, max: 4, totalUpgrade: 60, totalCost: 17 },
-  { key: "spDmg", effect: "spDmg", character: "Kathy", name: "DAÑO AREA", icon: "Abilidad especial", description: "Daño de área de la abilidad especial.", value: 2, base: 12, step: 8, max: 3, totalUpgrade: 6, totalCost: 36 },
-  { key: "spArea", effect: "spArea", character: "Kathy", name: "AREA GRANDE", icon: "Abilidad especial", description: "Tamaño del área de la abilidad especial.", value: 2, base: 8, step: 6, max: 2, totalUpgrade: 4, totalCost: 20 },
-  { key: "spTime", effect: "spTime", character: "Kathy", name: "TIEMPO AREA", icon: "Abilidad especial", description: "Tiempo del área de la abilidad especial.", value: 2, base: 5, step: 3, max: 4, totalUpgrade: 8, totalCost: 17 },
-  { key: "blast", effect: "blast", character: "Kathy", name: "EXPLOSION", icon: "Basica", description: "Aumenta el area de la explosion del bazooka.", value: 4, base: 6, step: 4, max: 3, totalUpgrade: 12, totalCost: 18 },
-  { key: "range", effect: "range", character: "Kathy", name: "ALCANCE", icon: "Basica", description: "Distancia a la que pueden llegar los misiles del bazooka.", value: 32, base: 8, step: 6, max: 3, totalUpgrade: 96, totalCost: 26 },
-  { key: "mana", effect: "mana", character: "Kathy", name: "ULTIMATE RAPIDA", icon: "Abilidad especial", description: "Velocidad de recarga de la ultimate.", value: 5, base: 5, step: 3, max: 3, totalUpgrade: 15, totalCost: 14 },
-  { key: "moveCd", effect: "moveCd", character: "Kathy", name: "MOVE CD", icon: "Abilidad de Movimiento", description: "Reduce el tiempo de cooldown del teleport.", value: 8, base: 12, step: 8, max: 3, totalUpgrade: 24, totalCost: 36 },
-  { key: "alcanceMov", effect: "alcanceMov", character: "Kathy", name: "DISTANCIA TELEPORT", icon: "Abilidad de Movimiento", description: "Lo lejos que puedes teletransportarte.", value: 1, base: 6, step: 3, max: 4, totalUpgrade: 4, totalCost: 18 },
+  { key: "KaHp", effect: "hp", character: "Ka", name: "VIDA MAX", icon: "Personaje", description: "Limite de corazones que  puedes tener", value: 1, base: 8, step: 6, max: 4, totalUpgrade: 4, totalCost: 32 },
+  { key: "KaSpeed", effect: "speed", character: "Ka", name: "VELOCIDAD PERSONAJE", icon: "Personaje", description: "Velocidad de movimento.", value: 12, base: 6, step: 4, max: 3, totalUpgrade: 36, totalCost: 18 },
+  { key: "KaInvuln", effect: "invuln", character: "Ka", name: "INVULNERAB", icon: "Personaje", description: "Tiempo de invulneravilidad tras recivir daño.", value: 90, base: 12, step: 0, max: 1, totalUpgrade: 90, totalCost: 12 },
+  { key: "KaDmg", effect: "dmg", character: "Ka", name: "DAÑO BAZOOKA", icon: "Basica", description: "Daño del Misil a cada enemigo entro del area de la explosion.", value: 2, base: 10, step: 10, max: 3, totalUpgrade: 6, totalCost: 40 },
+  { key: "KaMag", effect: "mag", character: "Ka", name: "CARGADOR BAZOOKA", icon: "Basica", description: "Misiles que puedes disparar antes de tener que recargar.", value: 10, base: 4, step: 2, max: 3, totalUpgrade: 30, totalCost: 10 },
+  { key: "KaRate", effect: "rate", character: "Ka", name: "CADENCIA BAZOOKA", icon: "Basica", description: "Intervalo de tiempo entre misil y misil.", value: 25, base: 5, step: 3, max: 4, totalUpgrade: 100, totalCost: 17 },
+  { key: "KaReload", effect: "reload", character: "Ka", name: "RECARGA RAP", icon: "Basica", description: "Velocidad de recarga del bazooka", value: 15, base: 5, step: 3, max: 4, totalUpgrade: 60, totalCost: 17 },
+  { key: "KaSpDmg", effect: "spDmg", character: "Ka", name: "DAÑO AREA", icon: "Abilidad especial", description: "Daño de área de la abilidad especial.", value: 2, base: 12, step: 8, max: 3, totalUpgrade: 6, totalCost: 36 },
+  { key: "KaSpArea", effect: "spArea", character: "Ka", name: "AREA GRANDE", icon: "Abilidad especial", description: "Tamaño del área de la abilidad especial.", value: 2, base: 8, step: 6, max: 2, totalUpgrade: 4, totalCost: 20 },
+  { key: "KaSpTime", effect: "spTime", character: "Ka", name: "TIEMPO AREA", icon: "Abilidad especial", description: "Tiempo del área de la abilidad especial.", value: 2, base: 5, step: 3, max: 4, totalUpgrade: 8, totalCost: 17 },
+  { key: "KaBlast", effect: "blast", character: "Ka", name: "EXPLOSION", icon: "Basica", description: "Aumenta el area de la explosion del bazooka.", value: 4, base: 6, step: 4, max: 3, totalUpgrade: 12, totalCost: 18 },
+  { key: "KaRange", effect: "range", character: "Ka", name: "ALCANCE", icon: "Basica", description: "Distancia a la que pueden llegar los misiles del bazooka.", value: 32, base: 8, step: 6, max: 3, totalUpgrade: 96, totalCost: 26 },
+  { key: "KaMana", effect: "mana", character: "Ka", name: "ULTIMATE RAPIDA", icon: "Abilidad especial", description: "Velocidad de recarga de la ultimate.", value: 5, base: 5, step: 3, max: 3, totalUpgrade: 15, totalCost: 14 },
+  { key: "KaMoveCd", effect: "moveCd", character: "Ka", name: "MOVE CD", icon: "Abilidad de Movimiento", description: "Reduce el tiempo de cooldown del teleport.", value: 8, base: 12, step: 8, max: 3, totalUpgrade: 24, totalCost: 36 },
+  { key: "KaAlcanceMov", effect: "alcanceMov", character: "Ka", name: "DISTANCIA TELEPORT", icon: "Abilidad de Movimiento", description: "Lo lejos que puedes teletransportarte.", value: 1, base: 6, step: 3, max: 4, totalUpgrade: 4, totalCost: 18 },
 ];
 
 function parseUpgradeCsv(text) {
@@ -141,7 +151,8 @@ function parseUpgradeCsv(text) {
     };
     if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(row.key))
       throw new Error(`Fila ${index + 2}: "key" debe empezar por una letra y solo usar letras, números, guion o guion bajo.`);
-    if (!UPGRADE_EFFECT_KEYS.has(row.effect))
+    const effect = canonicalUpgradeEffect(row.effect);
+    if (!effect)
       throw new Error(`Fila ${index + 2}: el efecto "${row.effect}" no existe en el juego.`);
     if (!row.name) throw new Error(`Fila ${index + 2}: "Nombre" no puede estar vacío.`);
     const upgrade = {
@@ -158,19 +169,15 @@ function parseUpgradeCsv(text) {
       totalUpgrade: number("totalUpgrade", 0),
       totalCost: number("totalCost", 0),
     };
-    const effectMax = UPGRADE_EFFECT_MAX_LEVELS[row.effect];
+    const effectMax = UPGRADE_EFFECT_MAX_LEVELS[effect];
     if (effectMax !== undefined && upgrade.max > effectMax)
       throw new Error(`Fila ${index + 2}: el máximo de "${row.effect}" no puede superar ${effectMax}.`);
     return upgrade;
   });
   const keys = new Set();
-  const maxByEffect = new Map();
   for (const row of rows) {
     if (keys.has(row.key)) throw new Error(`La clave "${row.key}" está repetida.`);
     keys.add(row.key);
-    if (maxByEffect.has(row.effect) && maxByEffect.get(row.effect) !== row.max)
-      throw new Error(`Las mejoras con efecto "${row.effect}" deben tener el mismo máximo de niveles.`);
-    maxByEffect.set(row.effect, row.max);
   }
   return rows;
 }
@@ -195,23 +202,23 @@ async function loadUpgradeCsv() {
   UPGRADES = upgrades;
 }
 
-const upgradeEffect = (u) => u.effect || u.key;
-const upgradeRow = (effect) => UPGRADES.find((row) => upgradeEffect(row) === effect);
-const upgradeAppliesTo = (effect, player) => {
-  const upgrade = upgradeRow(effect);
-  if (!upgrade) return false;
+const upgradeEffect = (u) => canonicalUpgradeEffect(u.effect || u.key) || u.effect || u.key;
+const upgradeCharacterMatches = (upgrade, player) => {
   if (!upgrade.character) return true;
   return !!(player && player.ch && player.ch.name &&
-    upgrade.character.trim().toLowerCase() === player.ch.name.trim().toLowerCase());
+    canonicalUpgradeCharacter(upgrade.character) === canonicalUpgradeCharacter(player.ch.name));
 };
-const upgradeLevel = (effect, player) => upgradeAppliesTo(effect, player) ? lv(effect) : 0;
-const upgradeValue = (effect, player) => {
-  const upgrade = upgradeRow(effect);
-  if (!upgrade || !upgradeAppliesTo(effect, player)) return 0;
+const upgradesForPlayer = (effect, player) =>
+  UPGRADES.filter((upgrade) => upgradeEffect(upgrade) === canonicalUpgradeEffect(effect) &&
+    upgradeCharacterMatches(upgrade, player));
+const upgradeRowValue = (upgrade) => {
   const value = Number(String(upgrade.value).replace(/^\+/, ""));
   return Number.isFinite(value) ? value : 0;
 };
-const upgCost = (u) => u.base + u.step * lv(upgradeEffect(u));
+const upgradeAmount = (effect, player) =>
+  upgradesForPlayer(effect, player).reduce((total, upgrade) =>
+    total + upgradeRowValue(upgrade) * lv(upgrade.key), 0);
+const upgCost = (u) => u.base + u.step * lv(u.key);
 let shop = null, level = 1;
 let shopSource = "pause"; // "pause" | "death" | "win" | "story-win"
 let shopContinuation = null;
@@ -239,8 +246,8 @@ function spendCoins(n) {
 }
 
 function rollOffers() {
-  const avail = UPGRADES.filter((u) => lv(upgradeEffect(u)) < u.max &&
-    (!u.character || players.some((p) => p.active && upgradeAppliesTo(upgradeEffect(u), p))));
+  const avail = UPGRADES.filter((u) => lv(u.key) < u.max &&
+    (!u.character || players.some((p) => p.active && upgradeCharacterMatches(u, p))));
   const coins = totalCoins();
   const cheap = avail.filter((u) => upgCost(u) <= coins);
   if (!cheap.length) return [];
@@ -304,20 +311,20 @@ function updateShop() {
     if (upgCost(u) <= totalCoins()) {
       spendCoins(upgCost(u));
       const effect = upgradeEffect(u);
-      upg[effect] = lv(effect) + 1;
+      upg[u.key] = lv(u.key) + 1;
       sfx("coin");
       if (effect === "moveCd") {
-        for (const p of players) if (upgradeAppliesTo(effect, p))
-          p.tpCooldown = Math.max(0, p.tpCooldown - Math.round(upgradeValue(effect, p) * 59.73));
+        for (const p of players) if (upgradeCharacterMatches(u, p))
+          p.tpCooldown = Math.max(0, p.tpCooldown - Math.round(upgradeRowValue(u) * 59.73));
       }
       if (effect === "mana") {
-        for (const p of players) if (upgradeAppliesTo(effect, p))
-          p.ultCooldown = Math.max(0, p.ultCooldown - Math.round(upgradeValue(effect, p) * 59.73));
+        for (const p of players) if (upgradeCharacterMatches(u, p))
+          p.ultCooldown = Math.max(0, p.ultCooldown - Math.round(upgradeRowValue(u) * 59.73));
       }
       for (const p of players) {
-        if (effect === "hp" && upgradeAppliesTo(effect, p))
-          p.hp = Math.min(99, p.hp + upgradeValue(effect, p));
-        if (effect === "mag" && upgradeAppliesTo(effect, p)) p.ammo = ammoMax(p);
+        if (effect === "hp" && upgradeCharacterMatches(u, p))
+          p.hp = Math.min(99, p.hp + upgradeRowValue(u));
+        if (effect === "mag" && upgradeCharacterMatches(u, p)) p.ammo = ammoMax(p);
       }
       const offers = rollOffers();
       shop = { sel: shopDefaultSelection(offers), offers };

@@ -261,7 +261,7 @@ function updateBullets() {
             damageEnemy(e, 99);
           }
         } else if (b.direct && overlapHit) {
-          damageEnemy(e, 1 + upgradeValue("dmg", b.owner) * upgradeLevel("dmg", b.owner));
+          damageEnemy(e, 1 + upgradeAmount("dmg", b.owner));
           b.dead = true;
           break;
         } else if (!b.direct) {
