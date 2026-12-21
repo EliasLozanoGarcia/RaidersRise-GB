@@ -108,13 +108,13 @@ function update() {
         if (typeof captureLevelStartResources === "function") captureLevelStartResources();
       }
       const nextDefinition = campaignComplete ? null : storyLevelDefinition(level);
-      const cinematicId = (completedDefinition && completedDefinition.outro) ||
-        (nextDefinition && nextDefinition.intro);
-      const continueCampaign = () => {
-        if (cinematicId && typeof startCinematic === "function") {
-          startCinematic(cinematicId, () => {
-            if (campaignComplete) { gameOver = true; goSel = 0; }
-          });
+      const cinematicIds = [
+        completedDefinition && completedDefinition.outro,
+        nextDefinition && nextDefinition.intro,
+      ].filter(Boolean);
+      const continueCampaign = (cinematicIndex = 0) => {
+        if (typeof startCinematic === "function" && cinematicIndex < cinematicIds.length) {
+          startCinematic(cinematicIds[cinematicIndex], () => continueCampaign(cinematicIndex + 1));
         } else if (campaignComplete) {
           gameOver = true;
           goSel = 0;

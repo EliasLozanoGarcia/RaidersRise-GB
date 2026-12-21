@@ -1,0 +1,149 @@
+{
+  "kathy-01-intro": {
+    "pages": [
+      {
+        "image": "Kathy_Serious.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "Vale, tengo 10 minutos para cumplir esta mission.... \r\nCreo que sera suficiente.",
+          "en": "Vale, tengo 10 minutos para cumplir esta mission.... \r\nCreo que sera suficiente."
+        }
+      },
+      {
+        "image": "Slugs.png",
+        "text": {
+          "es": "Solo tengo que ir matando a todos los bichos para que se abránn las compuertas y poder avanzar...",
+          "en": "Solo tengo que ir matando a todos los bichos para que se abránn las compuertas y poder avanzar..."
+        }
+      },
+      {
+        "image": "Slugs_Targeted.png",
+        "effect": "fade-out",
+        "text": {
+          "es": "Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado A para mantener la misma direccion al moverte.",
+          "en": "Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado A para mantener la misma direccion al moverte."
+        }
+      }
+    ]
+  },
+  "kathy-02-intro": {
+    "pages": [
+      {
+        "image": "Kathy_Serious.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "Esto es demasiado facil...",
+          "en": "Esto es demasiado facil..."
+        }
+      },
+      {
+        "image": "Kathy_Open_Door.png",
+        "text": {
+          "es": "Ok, si me encuentro una puerta, solo tengo que empujarla un poco para que se abra...",
+          "en": "Ok, si me encuentro una puerta, solo tengo que empujarla un poco para que se abra..."
+        }
+      },
+      {
+        "image": "Teleport.png",
+        "effect": "fade-out",
+        "text": {
+          "es": "Aunque con mi TELEPORT (Boton B) puede atravesar paredes sin problema, solo que tendré que esperar a que se recargue.",
+          "en": "Aunque con mi TELEPORT (Boton B) puede atravesar paredes sin problema, solo que tendré que esperar a que se recargue."
+        }
+      }
+    ]
+  },
+  "kathy-03-outro": {
+    "pages": [
+      {
+        "image": "Ultimate.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "Si la cosa se pone fea, puedo usar mi ULTIMATE que crea un area de daño continuo.",
+          "en": "Si la cosa se pone fea, puedo usar mi ULTIMATE que crea un area de daño continuo."
+        }
+      },
+      {
+        "image": "Ultimate.png",
+        "text": {
+          "es": "Mantel pulsado SELECT para apuntar y sueltalo para lanzar el ataque.",
+          "en": "Mantel pulsado SELECT para apuntar y sueltalo para lanzar el ataque."
+        }
+      }
+    ]
+  },
+  "kathy-04-intro": {
+    "pages": [
+      {
+        "image": "Cofres.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "\"Empuja\" los COFRES para abrirlos y conseguir más monedas.",
+          "en": "\"Empuja\" los COFRES para abrirlos y conseguir más monedas."
+        }
+      },
+      {
+        "image": "Upgrades.png",
+        "text": {
+          "es": "A Partir de ahora, al terminar cada nivel podras usarla las monedas para comprar mejoras.",
+          "en": "A Partir de ahora, al terminar cada nivel podras usarla las monedas para comprar mejoras."
+        }
+      },
+      {
+        "image": "",
+        "effect": "fade-out",
+        "text": {
+          "es": "Elige bien que UPGRADE compras!!",
+          "en": "Elige bien que UPGRADE compras!!"
+        }
+      }
+    ]
+  },
+  "kathy-05-intro": {
+    "pages": [
+      {
+        "image": "Luckyblock.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "Disparale a los LUCKY BLOCKS para ronperlos.",
+          "en": "Disparale a los LUCKY BLOCKS para ronperlos."
+        }
+      },
+      {
+        "image": "",
+        "effect": "fade-out",
+        "text": {
+          "es": "Puede darte MONEDAS, una VIDA, una ULTIMATE, TIEMPO extra o un TELEPORT.",
+          "en": "Puede darte MONEDAS, una VIDA, una ULTIMATE, TIEMPO extra o un TELEPORT."
+        }
+      }
+    ]
+  },
+  "kathy-14-intro": {
+    "pages": [
+      {
+        "image": "Kathy_Serious.png",
+        "effect": "fade-in",
+        "text": {
+          "es": "Este ya es el último nivel",
+          "en": "Este ya es el último nivel"
+        }
+      },
+      {
+        "image": "Kathy_Open_Door.png",
+        "text": {
+          "es": "Estoy muy cerca de cumplir la mision",
+          "en": "Estoy muy cerca de cumplir la mision"
+        }
+      },
+      {
+        "image": "Kathy_Smile.png",
+        "effect": "fade-out",
+        "text": {
+          "es": "Cuando salga de aqui, quizas ya pueda probar el multijugador!",
+          "en": "Cuando salga de aqui, quizas ya pueda probar el multijugador!"
+        }
+      }
+    ]
+  }
+}

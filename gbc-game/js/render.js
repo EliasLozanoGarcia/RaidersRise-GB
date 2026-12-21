@@ -621,7 +621,8 @@ function drawText(ctx, str, x, y) {
     updateTextBufferVram();
   }
   const tiles = Math.min(TEXT_TILES, Math.ceil(w / 8));
-  for (let i = 0; i < tiles; i++) drawGlyph(ctx, TEXT_IDS[i], x + i * 8, y);
+  for (let i = 0; i < tiles; i++)
+    ctx.drawImage(assets.textBuffer, i * 8, 0, 8, 8, x + i * 8, y, 8, 8);
 }
 const drawTextCentered = (ctx, str, y, cx = GBC_W >> 1) => drawText(ctx, str, cx - (textWidth(str) >> 1), y);
 
