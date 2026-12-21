@@ -27,6 +27,8 @@
   #help { opacity: .7; text-align: center; max-width: 90vw; }
   #debug-controls { display: flex; align-items: center; gap: 6px; }
   #debug-info { margin: 0; max-width: 95vw; white-space: pre-wrap; color: #d66; text-align: left; }
+  #upgrade-csv-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 90vw; }
+  #upgrade-csv-status { flex-basis: 100%; text-align: center; }
 </style>
 </head>
 <body>
@@ -41,6 +43,12 @@
   </select>
 </label>
 <div id="info"></div>
+<div id="upgrade-csv-controls">
+  <button id="upgrade-csv-export" type="button">Exportar upgrades CSV</button>
+  <label for="upgrade-csv-import">Importar CSV editado</label>
+  <input id="upgrade-csv-import" type="file" accept=".csv,text/csv">
+  <span id="upgrade-csv-status" role="status" aria-live="polite"></span>
+</div>
 <label id="debug-controls"><input id="debug-overlay" type="checkbox"> Depuración de salida (centro, END, oleadas y coordenadas)</label>
 <pre id="debug-info" hidden></pre>
 <div id="tuning"></div>
@@ -66,6 +74,7 @@
 <script src="js/interactives.js"></script>
 
 <script src="js/upgrades.js"></script>
+<script src="js/upgrades-csv.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/entities.js"></script>
 

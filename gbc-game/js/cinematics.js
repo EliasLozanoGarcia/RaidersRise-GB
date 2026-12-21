@@ -15,8 +15,8 @@ const CINEMATICS = {
 };
 const CINEMATIC_IMAGES = {};
 const CINEMATIC_IMAGE_HEIGHT = 72;
-const CINEMATIC_TEXT_TILES_PER_SECOND = 12;
-const CINEMATIC_TEXT_HOLD_MULTIPLIER = 4;
+const CINEMATIC_TEXT_TILES_PER_SECOND = 14.4;
+const CINEMATIC_TEXT_HOLD_MULTIPLIER = 8;
 const CINEMATIC_TICKS_PER_SECOND = 59.73;
 const CINEMATIC_FADE_TICKS = Math.ceil(CINEMATIC_TICKS_PER_SECOND);
 const CINEMATIC_PALETTE = [
@@ -192,7 +192,7 @@ function drawCinematic(ctx) {
   drawText(ctx, "SALTAR", 108, GBC_H - 16);
   if (cinematic.pages.length > 1) {
     const pageNumber = `${cinematic.page + 1}/${cinematic.pages.length}`;
-    drawShopFont8(ctx, pageNumber, GBC_W - 8 - textWidth(pageNumber), GBC_H - 24, "#55742a");
+    drawShopFont8(ctx, pageNumber, GBC_W - 8 - textWidth(pageNumber), 8, "#55742a");
   }
   const frame = ctx.getImageData(0, 0, GBC_W, GBC_H);
   applyCinematicPaletteFade(frame, cinematicFadeStage());

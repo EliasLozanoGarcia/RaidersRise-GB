@@ -1,0 +1,47 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const context = vm.createContext({ fetch: async () => ({ ok: true, text: async () => "" }) });
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "upgrades.js"), "utf8"), context);
+const run = (code) => vm.runInContext(code, context);
+
+test("el CSV se exporta y reimporta con los catorce upgrades y los efectos actuales", () => {
+  const upgrades = JSON.parse(run("JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv()))"));
+  assert.equal(upgrades.length, 14);
+  assert.equal(upgrades[0].name, "DAÑO BALA");
+  assert.equal(upgrades[13].effect, "moveCd");
+});
+
+test("el CSV permite filas nuevas con ids propios y un efecto existente", () => {
+  const rows = run(`parseUpgradeCsv([
+    "sep=;",
+    "key;effect;name;value;base;step;max",
+    "dmg;dmg;DAÑO BALA;+1;6;4;5",
+    "dmgPremium;dmg;DAÑO POTENTE;+2;10;5;5"
+  ].join("\\r\\n"))`);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1].key, "dmgPremium");
+});
+
+test("el import rechaza ids duplicados, efectos desconocidos y valores inválidos", () => {
+  const header = "key;effect;name;value;base;step;max";
+  const parse = (row) => run(`parseUpgradeCsv(${JSON.stringify(`${header}\n${row}`)})`);
+  assert.throws(() => parse("dmg;dmg;A;+1;6;4;5\ndmg;dmg;B;+1;6;4;5"), /repetida/);
+  assert.throws(() => parse("newUpgrade;unknown;A;+1;6;4;5"), /no existe/);
+  assert.throws(() => parse("newUpgrade;dmg;A;+1;-1;4;5"), /entero no negativo/);
+  assert.throws(() => parse("newUpgrade;dmg;A;+1;6;4;0"), /al menos 1/);
+  assert.throws(() => parse("newUpgrade;rate;A;+1;6;4;5"), /no puede superar 4/);
+  assert.throws(() => parse("newUpgrade;reload;A;+1;6;4;7"), /no puede superar 6/);
+});
+
+test("el CSV escapa delimitadores, comillas y saltos de línea en textos", () => {
+  const rows = [{ key: "custom", effect: "dmg", name: 'DAÑO; "PRO"', value: "+1",
+    base: 2, step: 1, max: 5 }];
+  const parsed = JSON.parse(run(`JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv(${JSON.stringify(rows)})))`));
+  assert.equal(parsed[0].name, rows[0].name);
+});

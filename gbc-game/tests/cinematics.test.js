@@ -79,38 +79,44 @@ test("la guia muestra A/continuar y B/saltar, con el contador solo en escenas de
   assert.deepEqual(JSON.parse(JSON.stringify(multiPage.buttonCalls)), [["a", 0, 120], ["b", 90, 120]]);
   assert.ok(multiPage.textCalls.some(([text, x, y]) => text === "CONTINUAR" && x === 18 && y === 128));
   assert.ok(multiPage.textCalls.some(([text, x, y]) => text === "SALTAR" && x === 108 && y === 128));
-  assert.deepEqual(JSON.parse(JSON.stringify(multiPage.coloredTextCalls)), [["1/2", 128, 120, "#55742a"]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(multiPage.coloredTextCalls)), [["1/2", 128, 8, "#55742a"]]);
 
   const singlePage = setup([{ text: "" }]);
   singlePage.run("drawCinematic(ctx)");
   assert.equal(singlePage.coloredTextCalls.length, 0);
 });
 
-test("A acelera el texto al cuadruple y soltarlo no lo completa", () => {
+test("A acelera mucho el texto y soltarlo no lo completa", () => {
   const state = setup([{ text: "ABCDEFGHIJKL" }, { text: "NEXT" }]);
   for (let i = 0; i < 5; i++) state.run("updateCinematic()");
   state.run("drawCinematic(ctx)");
   assert.ok(state.textCalls.some(([text, , y]) => text === "A" && y === 82));
 
   state.run("input.held[0] = BTN.A; input.pressed[0] = BTN.A");
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 4; i++) {
     state.run("updateCinematic()");
     state.run("input.pressed[0] = 0");
   }
   state.textCalls.length = 0;
   state.run("drawCinematic(ctx)");
-  assert.ok(state.textCalls.some(([text, , y]) => text === "ABCDEFGHIJK" && y === 82));
+  assert.ok(state.textCalls.some(([text, , y]) => text === "ABCDEFGH" && y === 82));
 
   state.run("input.held[0] = 0; updateCinematic()");
   state.textCalls.length = 0;
   state.run("drawCinematic(ctx)");
-  assert.ok(state.textCalls.some(([text, , y]) => text === "ABCDEFGHIJK" && y === 82));
+  assert.ok(state.textCalls.some(([text, , y]) => text === "ABCDEFGHI" && y === 82));
   assert.equal(state.run("cinematic.page"), 0);
 
   for (let i = 0; i < 28; i++) state.run("updateCinematic()");
   assert.equal(state.run("cinematic.revealed"), 12);
   state.run("input.held[0] = BTN.A; input.pressed[0] = BTN.A; updateCinematic()");
   assert.equal(state.run("cinematic.page"), 1);
+});
+
+test("la velocidad normal revela un 20% mas de texto", () => {
+  const state = setup([{ text: "ABCDEFGHIJKL" }]);
+  for (let i = 0; i < 25; i++) state.run("updateCinematic()");
+  assert.equal(state.run("cinematic.revealed"), 6);
 });
 
 test("B salta la cinemática aunque el texto siga apareciendo", () => {

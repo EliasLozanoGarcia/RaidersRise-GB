@@ -769,7 +769,7 @@ function drawShopCard(ctx, upgrade, x, selected) {
   const valueWidth = valueTokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
   drawShopFont6Tokens(ctx, valueTokens, x + ((48 - valueWidth) >> 1), 64, "#0f380f");
 
-  const levelText = `${lv(upgrade.key)}/${upgrade.max}`;
+  const levelText = `${lv(upgradeEffect(upgrade))}/${upgrade.max}`;
   const levelWidth = textWidth(levelText);
   drawShopFont8(ctx, levelText, x + ((48 - levelWidth) >> 1), 56,
     selected ? "#0f380f" : "#2a4e19");

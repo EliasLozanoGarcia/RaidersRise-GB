@@ -39,23 +39,120 @@ const invulnFrames = () => CFG.invuln + 30 * lv("invuln");
 const moveCooldownFrames = () => Math.max(0, CFG.teleportCooldown - Math.round(5 * 59.73) * lv("moveCd"));
 
 // name: texto del tileset (A-Z, �, 0-9); base: coste inicial; step: coste extra por nivel; max: niveles.
-const UPGRADES = [
-  { key: "dmg", name: "DA\u00d1O BALA", value: "+1", base: 6, step: 4, max: 5 },
-  { key: "mag", name: "CARGADOR", value: "+10", base: 4, step: 2, max: 5 },
-  { key: "rate", name: "CADENCIA", value: "+25", base: 5, step: 3, max: 4 },
-  { key: "speed", name: "VELOCIDAD", value: "+10", base: 4, step: 3, max: 4 },
-  { key: "spDmg", name: "DA\u00d1O AREA", value: "+1", base: 6, step: 4, max: 5 },
-  { key: "spArea", name: "AREA GRANDE", value: "+2", base: 8, step: 6, max: 2 },
-  { key: "spTime", name: "TIEMPO AREA", value: "+2", base: 5, step: 3, max: 4 },
-  { key: "hp", name: "VIDA MAX", value: "+1", base: 8, step: 6, max: 2 },
-  { key: "blast", name: "EXPLOSION", value: "+4", base: 6, step: 4, max: 3 },
-  { key: "range", name: "ALCANCE", value: "+24", base: 3, step: 2, max: 5 },
-  { key: "reload", name: "RECARGA RAP", value: "+15", base: 5, step: 3, max: 4 },
-  { key: "mana", name: "ULTIMATE RAPIDA", value: "+5", base: 5, step: 3, max: 3 },
-  { key: "invuln", name: "INVULNERAB", value: "+30", base: 4, step: 3, max: 3 },
-  { key: "moveCd", name: "MOVE CD", value: "+5", base: 6, step: 4, max: 6 },
+const UPGRADE_EFFECT_KEYS = new Set([
+  "dmg", "mag", "rate", "speed", "spDmg", "spArea", "spTime", "hp",
+  "blast", "range", "reload", "mana", "invuln", "moveCd",
+]);
+const UPGRADE_EFFECT_MAX_LEVELS = { rate: RATE_MUL.length - 1, reload: 6 };
+const UPGRADE_CSV_COLUMNS = ["key", "effect", "name", "value", "base", "step", "max"];
+let UPGRADES = [
+  { key: "dmg", effect: "dmg", name: "DA\u00d1O BALA", value: "+1", base: 6, step: 4, max: 5 },
+  { key: "mag", effect: "mag", name: "CARGADOR", value: "+10", base: 4, step: 2, max: 5 },
+  { key: "rate", effect: "rate", name: "CADENCIA", value: "+25", base: 5, step: 3, max: 4 },
+  { key: "speed", effect: "speed", name: "VELOCIDAD", value: "+10", base: 4, step: 3, max: 4 },
+  { key: "spDmg", effect: "spDmg", name: "DA\u00d1O AREA", value: "+1", base: 6, step: 4, max: 5 },
+  { key: "spArea", effect: "spArea", name: "AREA GRANDE", value: "+2", base: 8, step: 6, max: 2 },
+  { key: "spTime", effect: "spTime", name: "TIEMPO AREA", value: "+2", base: 5, step: 3, max: 4 },
+  { key: "hp", effect: "hp", name: "VIDA MAX", value: "+1", base: 8, step: 6, max: 2 },
+  { key: "blast", effect: "blast", name: "EXPLOSION", value: "+4", base: 6, step: 4, max: 3 },
+  { key: "range", effect: "range", name: "ALCANCE", value: "+24", base: 3, step: 2, max: 5 },
+  { key: "reload", effect: "reload", name: "RECARGA RAP", value: "+15", base: 5, step: 3, max: 4 },
+  { key: "mana", effect: "mana", name: "ULTIMATE RAPIDA", value: "+5", base: 5, step: 3, max: 3 },
+  { key: "invuln", effect: "invuln", name: "INVULNERAB", value: "+30", base: 4, step: 3, max: 3 },
+  { key: "moveCd", effect: "moveCd", name: "MOVE CD", value: "+5", base: 6, step: 4, max: 6 },
 ];
-const upgCost = (u) => u.base + u.step * lv(u.key);
+
+function parseUpgradeCsv(text) {
+  const source = String(text).replace(/^\uFEFF/, "").replace(/^(?:sep=;|sep=,)\r?\n/i, "");
+  const firstLine = source.split(/\r?\n/, 1)[0] || "";
+  const delimiter = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ";" : ",";
+  const records = [];
+  let record = [], field = "", quoted = false;
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') { field += '"'; i++; }
+      else if (char === '"') quoted = false;
+      else field += char;
+    } else if (char === '"' && field === "") quoted = true;
+    else if (char === delimiter) { record.push(field); field = ""; }
+    else if (char === "\n" || char === "\r") {
+      if (char === "\r" && source[i + 1] === "\n") i++;
+      record.push(field);
+      if (record.some((value) => value.trim() !== "")) records.push(record);
+      record = []; field = "";
+    } else field += char;
+  }
+  if (quoted) throw new Error("El CSV contiene un campo entre comillas sin cerrar.");
+  record.push(field);
+  if (record.some((value) => value.trim() !== "")) records.push(record);
+  if (!records.length) throw new Error("El CSV está vacío.");
+
+  const headers = records.shift().map((header) => header.trim().toLowerCase());
+  if (headers.length !== UPGRADE_CSV_COLUMNS.length ||
+      UPGRADE_CSV_COLUMNS.some((column) => !headers.includes(column))) {
+    throw new Error(`Las columnas deben ser: ${UPGRADE_CSV_COLUMNS.join(", ")}.`);
+  }
+  const rows = records.map((values, index) => {
+    if (values.length !== headers.length)
+      throw new Error(`La fila ${index + 2} tiene ${values.length} columnas; se esperaban ${headers.length}.`);
+    const row = Object.fromEntries(headers.map((header, i) => [header, values[i].trim()]));
+    const number = (column, minimum) => {
+      if (!/^\d+$/.test(row[column])) throw new Error(`Fila ${index + 2}: "${column}" debe ser un entero no negativo.`);
+      const parsed = Number(row[column]);
+      if (!Number.isSafeInteger(parsed) || parsed < minimum)
+        throw new Error(`Fila ${index + 2}: "${column}" debe ser ${minimum === 1 ? "al menos 1" : "un entero válido"}.`);
+      return parsed;
+    };
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(row.key))
+      throw new Error(`Fila ${index + 2}: "key" debe empezar por una letra y solo usar letras, números, guion o guion bajo.`);
+    if (!UPGRADE_EFFECT_KEYS.has(row.effect))
+      throw new Error(`Fila ${index + 2}: el efecto "${row.effect}" no existe en el juego.`);
+    if (!row.name || !row.value) throw new Error(`Fila ${index + 2}: "name" y "value" no pueden estar vacíos.`);
+    const upgrade = {
+      key: row.key,
+      effect: row.effect,
+      name: row.name,
+      value: row.value,
+      base: number("base", 0),
+      step: number("step", 0),
+      max: number("max", 1),
+    };
+    const effectMax = UPGRADE_EFFECT_MAX_LEVELS[row.effect];
+    if (effectMax !== undefined && upgrade.max > effectMax)
+      throw new Error(`Fila ${index + 2}: el máximo de "${row.effect}" no puede superar ${effectMax}.`);
+    return upgrade;
+  });
+  const keys = new Set();
+  const maxByEffect = new Map();
+  for (const row of rows) {
+    if (keys.has(row.key)) throw new Error(`La clave "${row.key}" está repetida.`);
+    keys.add(row.key);
+    if (maxByEffect.has(row.effect) && maxByEffect.get(row.effect) !== row.max)
+      throw new Error(`Las mejoras con efecto "${row.effect}" deben tener el mismo máximo de niveles.`);
+    maxByEffect.set(row.effect, row.max);
+  }
+  return rows;
+}
+
+function serializeUpgradeCsv(upgrades = UPGRADES) {
+  const quote = (value) => {
+    const text = String(value);
+    return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  return `\uFEFFsep=;\r\n${UPGRADE_CSV_COLUMNS.join(";")}\r\n` +
+    upgrades.map((upgrade) => UPGRADE_CSV_COLUMNS.map((column) => quote(upgrade[column])).join(";")).join("\r\n") +
+    "\r\n";
+}
+
+async function loadUpgradeCsv() {
+  const response = await fetch("content/upgrades.csv");
+  if (!response.ok) throw new Error(`No se pudo cargar upgrades.csv (HTTP ${response.status}).`);
+  UPGRADES = parseUpgradeCsv(await response.text());
+}
+
+const upgradeEffect = (u) => u.effect || u.key;
+const upgCost = (u) => u.base + u.step * lv(upgradeEffect(u));
 let shop = null, level = 1;
 let shopSource = "pause"; // "pause" | "death" | "win" | "story-win"
 let shopContinuation = null;
@@ -83,7 +180,7 @@ function spendCoins(n) {
 }
 
 function rollOffers() {
-  const avail = UPGRADES.filter((u) => lv(u.key) < u.max);
+  const avail = UPGRADES.filter((u) => lv(upgradeEffect(u)) < u.max);
   const coins = totalCoins();
   const cheap = avail.filter((u) => upgCost(u) <= coins);
   if (!cheap.length) return [];
@@ -146,17 +243,18 @@ function updateShop() {
     const u = shop.offers[shop.sel];
     if (upgCost(u) <= totalCoins()) {
       spendCoins(upgCost(u));
-      upg[u.key] = lv(u.key) + 1;
+      const effect = upgradeEffect(u);
+      upg[effect] = lv(effect) + 1;
       sfx("coin");
-      if (u.key === "moveCd") {
+      if (effect === "moveCd") {
         for (const p of players) p.tpCooldown = Math.max(0, p.tpCooldown - Math.round(5 * 59.73));
       }
-      if (u.key === "mana") {
+      if (effect === "mana") {
         for (const p of players) p.ultCooldown = Math.max(0, p.ultCooldown - Math.round(5 * 59.73));
       }
       for (const p of players) {
-        if (u.key === "hp") p.hp = Math.min(99, p.hp + 1);
-        if (u.key === "mag") p.ammo = ammoMax(p);
+        if (effect === "hp") p.hp = Math.min(99, p.hp + 1);
+        if (effect === "mag") p.ammo = ammoMax(p);
       }
       const offers = rollOffers();
       shop = { sel: shopDefaultSelection(offers), offers };

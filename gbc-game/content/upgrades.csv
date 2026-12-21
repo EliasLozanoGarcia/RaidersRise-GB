@@ -1,0 +1,16 @@
+sep=;
+key;effect;name;value;base;step;max
+dmg;dmg;DAÑO BALA;+1;6;4;5
+mag;mag;CARGADOR;+10;4;2;5
+rate;rate;CADENCIA;+25;5;3;4
+speed;speed;VELOCIDAD;+10;4;3;4
+spDmg;spDmg;DAÑO AREA;+1;6;4;5
+spArea;spArea;AREA GRANDE;+2;8;6;2
+spTime;spTime;TIEMPO AREA;+2;5;3;4
+hp;hp;VIDA MAX;+1;8;6;2
+blast;blast;EXPLOSION;+4;6;4;3
+range;range;ALCANCE;+24;3;2;5
+reload;reload;RECARGA RAP;+15;5;3;4
+mana;mana;ULTIMATE RAPIDA;+5;5;3;3
+invuln;invuln;INVULNERAB;+30;4;3;3
+moveCd;moveCd;MOVE CD;+5;6;4;6

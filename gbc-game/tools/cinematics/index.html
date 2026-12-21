@@ -99,7 +99,7 @@
       ctx.fillStyle="#0f380f"; ctx.fillRect(0,0,160,144); ctx.fillStyle="#2a4e19"; ctx.fillRect(8,8,144,96); ctx.fillStyle="#0f380f"; ctx.fillRect(4,104,152,36);
       ctx.fillStyle="#d5e6a1"; ctx.font="8px monospace";
       const words=(page.text.es||page.text.en||"").split(/\s+/), lines=[]; let line=""; for(const word of words){const next=line?`${line} ${word}`:word;if(next.length>26){lines.push(line);line=word;}else line=next;} if(line)lines.push(line); lines.slice(0,4).forEach((v,i)=>ctx.fillText(v,12,114+i*8));
-      ctx.fillText(`${state.page+1}/${state.pages.length}`,136,137); ctx.fillText("F CONTINUAR",8,137); $("counter").textContent=`Página ${state.page+1} de ${state.pages.length}`;
+      ctx.fillText(`${state.page+1}/${state.pages.length}`,136,8); ctx.fillText("F CONTINUAR",8,137); $("counter").textContent=`Página ${state.page+1} de ${state.pages.length}`;
     };
     const imagePath = previewSources.get(page.image) || knownImages[page.image] || (page.image.startsWith("assets/") ? `../../${page.image}` : (page.image ? `../../cinematics/${page.image}` : ""));
     if (!imagePath) { draw(); return; }

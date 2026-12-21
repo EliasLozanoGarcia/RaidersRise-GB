@@ -286,6 +286,7 @@ const HIT_SPRITES = ["playerImage", "kurtImage", "skreekImage"];
 const ENEMY_HIT_SPRITES = ["enemyImage", "bigSlugImage", "beeImage"];
 
 async function start() {
+  await loadUpgradeCsv();
   assets = await DMGLoader.init();
   if (typeof registerCinematics === "function") registerCinematics(assets.cinematicScenes, assets.cinematicImages);
   allLevels = assets.levels;
