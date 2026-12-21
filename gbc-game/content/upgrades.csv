@@ -1,16 +1,17 @@
-sep=;
-key;effect;name;value;base;step;max
-dmg;dmg;DAÑO BALA;+1;6;4;5
-mag;mag;CARGADOR;+10;4;2;5
-rate;rate;CADENCIA;+25;5;3;4
-speed;speed;VELOCIDAD;+10;4;3;4
-spDmg;spDmg;DAÑO AREA;+1;6;4;5
-spArea;spArea;AREA GRANDE;+2;8;6;2
-spTime;spTime;TIEMPO AREA;+2;5;3;4
-hp;hp;VIDA MAX;+1;8;6;2
-blast;blast;EXPLOSION;+4;6;4;3
-range;range;ALCANCE;+24;3;2;5
-reload;reload;RECARGA RAP;+15;5;3;4
-mana;mana;ULTIMATE RAPIDA;+5;5;3;3
-invuln;invuln;INVULNERAB;+30;4;3;3
-moveCd;moveCd;MOVE CD;+5;6;4;6
+sep=,,,,,,,,,,,
+key,Efecto,Personaje,Nombre,Icono,Descripcion,value,base,step,max,Total Upgrade,Total cost
+hp,hp,Kathy,VIDA MAX,Personaje,Limite de corazones que  puedes tener,1,8,6,4,4,32
+speed,speed,Kathy,VELOCIDAD PERSONAJE,Personaje,Velocidad de movimento.,12,6,4,3,36,18
+invuln,invuln,Kathy,INVULNERAB,Personaje,Tiempo de invulneravilidad tras recivir daño.,90,12,0,1,90,12
+dmg,dmg,Kathy,DAÑO BAZOOKA,Basica,Daño del Misil a cada enemigo entro del area de la explosion.,2,10,10,3,6,40
+mag,mag,Kathy,CARGADOR BAZOOKA,Basica,Misiles que puedes disparar antes de tener que recargar.,10,4,2,3,30,10
+rate,rate,Kathy,CADENCIA BAZOOKA,Basica,Intervalo de tiempo entre misil y misil.,25,5,3,4,100,17
+reload,reload,Kathy,RECARGA RAP,Basica,Velocidad de recarga del bazooka,15,5,3,4,60,17
+spDmg,spDmg,Kathy,DAÑO AREA,Abilidad especial,Daño de área de la abilidad especial.,2,12,8,3,6,36
+spArea,spArea,Kathy,AREA GRANDE,Abilidad especial,Tamaño del área de la abilidad especial.,2,8,6,2,4,20
+spTime,spTime,Kathy,TIEMPO AREA,Abilidad especial,Tiempo del área de la abilidad especial.,2,5,3,4,8,17
+blast,blast,Kathy,EXPLOSION,Basica,Aumenta el area de la explosion del bazooka.,4,6,4,3,12,18
+range,range,Kathy,ALCANCE,Basica,Distancia a la que pueden llegar los misiles del bazooka.,32,8,6,3,96,26
+mana,mana,Kathy,ULTIMATE RAPIDA,Abilidad especial,Velocidad de recarga de la ultimate.,5,5,3,3,15,14
+moveCd,moveCd,Kathy,MOVE CD,Abilidad de Movimiento,Reduce el tiempo de cooldown del teleport.,8,12,8,3,24,36
+alcanceMov,alcanceMov,Kathy,DISTANCIA TELEPORT,Abilidad de Movimiento,Lo lejos que puedes teletransportarte.,1,6,3,4,4,18
