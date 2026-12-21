@@ -7,10 +7,15 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 function setup() {
+  const imageCalls = [];
   const context = vm.createContext({
     PICKUP: { coin: 1, heart: 2 },
     LUCKY_DROPS: [],
-    assets: { fontImage: { width: 64, height: 96 } },
+    assets: { fontImage: { width: 64, height: 96 }, tilesetImage: {} },
+    screen: "cinematic",
+    hasGBC: () => false,
+    hasGBCPPU: () => false,
+    ctx: { drawImage(...args) { imageCalls.push(args); } },
     document: {
       createElement() {
         const canvas = { width: 0, height: 0 };
@@ -54,11 +59,14 @@ function setup() {
     };
     initText();
   `, context);
-  return (expression) => vm.runInContext(expression, context);
+  return {
+    run: (expression) => vm.runInContext(expression, context),
+    imageCalls,
+  };
 }
 
 test("la ñ usa el glifo de la celda solitaria y se conserva al normalizar texto", () => {
-  const run = setup();
+  const { run } = setup();
   assert.equal(run("fontGlyphs['ñ'].sy"), 64);
   assert.equal(run("fontGlyphs['ñ'].w"), 3);
   assert.equal(run("textNorm('n\\u0303')"), "ñ");
@@ -66,7 +74,16 @@ test("la ñ usa el glifo de la celda solitaria y se conserva al normalizar texto
 });
 
 test("los glifos auxiliares siguen leyéndose de la fila añadida al canvas", () => {
-  const run = setup();
+  const { run } = setup();
   assert.equal(run("fontGlyphs['/'].sy"), 96);
   assert.equal(run("fontGlyphs['©'].sy"), 96);
+});
+
+test("el texto fuera del juego usa el buffer aunque el PPU haya vaciado los slots", () => {
+  const { run, imageCalls } = setup();
+  run("TEXT_SLOT.clear(); drawText(ctx, 'nivel dos', 12, 82)");
+
+  const textBuffer = run("assets.textBuffer");
+  assert.ok(imageCalls.length > 0);
+  assert.ok(imageCalls.every(([image]) => image === textBuffer));
 });

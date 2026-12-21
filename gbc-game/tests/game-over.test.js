@@ -133,7 +133,7 @@ test("desde el nivel 4 la tienda se abre antes de la cinematica de transicion", 
   assert.equal(run("shopSource"), "story-win");
   assert.equal(run("cinematicCalls.length"), 0);
   run("shopContinuation()");
-  assert.equal(run("JSON.stringify(cinematicCalls)"), '["level-4-outro"]');
+  assert.equal(run("JSON.stringify(cinematicCalls)"), '["level-4-outro","level-5-intro"]');
 });
 
 test("las estadisticas se conservan al avanzar y se reinician en una partida nueva", () => {

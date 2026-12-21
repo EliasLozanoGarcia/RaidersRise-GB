@@ -1,0 +1,31 @@
+Nivel,Descripcion fila,Pagina 1,Pagina 2,Pagina 3
+1,Imagen,,,
+,Imagen,Kathy_Serious.png,Slugs.png,Slugs_Targeted.png
+,Efecto,Fade In,,Fade out
+,Texto,"Vale, tengo 10 minutos para cumplir esta mission.... 
+Creo que sera suficiente.",Solo tengo que ir matando a todos los bichos para que se abránn las compuertas y poder avanzar...,"Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado A para mantener la misma direccion al moverte."
+,,,,
+2,Imagen,,,
+,Imagen,Kathy_Serious.png,Kathy_Open_Door.png,Teleport.png
+,Efecto,Fade In,,Fade out
+,Texto,Esto es demasiado facil...,"Ok, si me encuentro una puerta, solo tengo que empujarla un poco para que se abra...","Aunque con mi TELEPORT (Boton B) puede atravesar paredes sin problema, solo que tendré que esperar a que se recargue."
+,,,,º
+3,Imagen,,,
+,Imagen,Ultimate.png,Ultimate.png,
+,Efecto,Fade In,,
+,Texto,"Si la cosa se pone fea, puedo usar mi ULTIMATE que crea un area de daño continuo. ",Mantel pulsado SELECT para apuntar y sueltalo para lanzar el ataque.,
+,,,,
+4,Imagen,,,
+,Imagen,Cofres.png,Upgrades.png,
+,Efecto,Fade In,,Fade out
+,Texto,"""Empuja"" los COFRES para abrirlos y conseguir más monedas.","A Partir de ahora, al terminar cada nivel podras usarla las monedas para comprar mejoras.",Elige bien que UPGRADE compras!!
+,,,,
+5,Imagen,,,
+,Imagen,Luckyblock.png,Fade out,
+,Efecto,Fade In,,
+,Texto,Disparale a los LUCKY BLOCKS para ronperlos.,"Puede darte MONEDAS, una VIDA, una ULTIMATE, TIEMPO extra o un TELEPORT.",
+,,,,
+14,Imagen,,,
+,Imagen,Kathy_Serious.png,Kathy_Open_Door.png,Kathy_Smile.png
+,Efecto,Fade In,,Fade out
+,Texto,Este ya es el último nivel,Estoy muy cerca de cumplir la mision,"Cuando salga de aqui, quizas ya pueda probar el multijugador!"

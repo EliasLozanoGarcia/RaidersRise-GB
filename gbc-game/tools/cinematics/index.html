@@ -21,7 +21,7 @@
     .layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
     .panel, .page { border:1px solid var(--mid); background:#121b12; border-radius:4px; padding:14px; }
     .page { margin-bottom:12px; } .page-title { display:flex; justify-content:space-between; gap:10px; align-items:center; }
-    .page-title strong { color:#fff; } .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+    .page-title strong { color:#fff; } .grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap:0 12px; }
     .preview-wrap { position:sticky; top:14px; } #preview { width:320px; height:288px; image-rendering:pixelated; display:block; margin:auto; border:8px solid #050805; background:var(--dark); }
     .preview-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
     pre { min-height:160px; max-height:350px; overflow:auto; white-space:pre-wrap; background:var(--panel); border:1px solid var(--mid); padding:10px; }
@@ -32,20 +32,22 @@
 <body>
 <main>
   <h1>Editor de cinemáticas</h1>
-  <p>Define una escena por páginas. La vista previa respeta la pantalla de juego (160×144) y la exportación genera el formato que usa <code>CINEMATICS</code>.</p>
+  <p>Importa JSON o el CSV de Excel con escenas por nivel. La exportación genera el formato que carga <code>CINEMATICS</code>.</p>
   <div class="toolbar">
+    <label for="scene-select">Escena</label><select id="scene-select"></select>
     <label for="scene-id">ID de escena</label><input id="scene-id" value="kathy-01-intro" spellcheck="false">
-    <button id="add-page">+ Página</button><button id="find-images">Buscar imágenes</button><button id="import">Importar JSON</button>
-    <button id="export">Exportar escena</button><button id="copy">Copiar JSON</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="add-page">+ Página</button><button id="find-images">Buscar imágenes</button><button id="import">Importar JSON/CSV</button>
+    <button id="export">Exportar JSON</button><button id="copy">Copiar JSON</button>
+    <input id="file" type="file" accept=".json,.csv,application/json,text/csv" hidden>
   </div>
   <div id="status" class="status"></div>
   <div class="layout">
     <section><div id="pages"></div></section>
     <aside class="preview-wrap">
       <div class="panel">
-        <h2>Vista previa</h2><canvas id="preview" width="160" height="144"></canvas>
+        <h2>Vista previa del juego</h2><canvas id="preview" width="160" height="144"></canvas>
         <div class="preview-controls"><button id="previous">← Anterior</button><button id="next">Siguiente →</button></div>
+        <label for="preview-language">Idioma</label><select id="preview-language"><option value="es">Español</option><option value="en">English</option></select>
         <p id="counter" class="hint"></p>
         <p class="hint">Imagen: usa una clave de <code>assets</code>, por ejemplo <code>selectionImage</code>, o una ruta que después se incorpore al cargador.</p>
       </div>
@@ -54,36 +56,87 @@
   </div>
 </main>
 <script>
+  const GBC_W = 160;
+  const GBC_H = 144;
+  const settings = { lang: 0 };
+  let screen = "game";
+  let assets = {};
+  const BTN = { A: 16, B: 32 };
+  const input = { pressed: [0, 0], held: [0, 0] };
+</script>
+<script src="../../js/cinematics.js"></script>
+<script src="preview-render.js"></script>
+<script src="csv.js"></script>
+<script>
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { page: 0, pages: [] };
+  const state = { page: 0, pages: [], scenes: {} };
   const previewSources = new Map();
-  const defaults = () => ({ image: "", text: { es: "", en: "" }, sound: "" });
+  let activeSceneId = "";
+  const defaults = () => ({ image: "", text: { es: "", en: "" }, sound: "", effect: "" });
   function normalizePage(page) {
     const text = typeof page.text === "string" ? { es: page.text, en: page.text } : (page.text || {});
-    return { image: page.image || "", text: { es: text.es || "", en: text.en || "" }, sound: page.sound || "" };
+    return { image: page.image || "", text: { es: text.es || "", en: text.en || "" }, sound: page.sound || "", effect: page.effect || "" };
   }
-  function sceneData() { return { pages: state.pages.map((p) => ({ image:p.image, text:{ es:p.text.es, en:p.text.en }, ...(p.sound ? {sound:p.sound} : {}) })) }; }
-  function exportData() {
-    const id = $("scene-id").value.trim() || "cinematic";
-    const pages = state.pages.map((page) => ({
+  function serializePages(pages) {
+    return pages.map((page) => ({
       image: page.image,
       text: { es: page.text.es, en: page.text.en },
-      ...(page.sound ? { sound: page.sound } : {})
+      ...(page.sound ? { sound: page.sound } : {}),
+      ...(page.effect ? { effect: page.effect } : {}),
     }));
-    if (!pages.length) throw new Error("La escena debe tener al menos una página.");
-    return { id, data: { [id]: { pages } } };
+  }
+  function currentSceneData() {
+    return { pages: serializePages(state.pages) };
+  }
+  function saveActiveScene() {
+    if (activeSceneId) state.scenes[activeSceneId] = currentSceneData();
+  }
+  function updateSceneOptions(selectedId = activeSceneId) {
+    const select = $("scene-select");
+    select.innerHTML = "";
+    Object.keys(state.scenes).forEach((id) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id;
+      select.appendChild(option);
+    });
+    select.value = selectedId;
+  }
+  function loadScenes(scenes, selectedId) {
+    const sceneIds = Object.keys(scenes);
+    if (!sceneIds.length || sceneIds.some((id) => !Array.isArray(scenes[id].pages) || !scenes[id].pages.length)) {
+      throw new Error("El archivo debe contener escenas con al menos una página.");
+    }
+    state.scenes = Object.fromEntries(sceneIds.map((id) => [id, { pages: serializePages(scenes[id].pages.map(normalizePage)) }]));
+    activeSceneId = state.scenes[selectedId] ? selectedId : sceneIds[0];
+    $("scene-id").value = activeSceneId;
+    state.pages = state.scenes[activeSceneId].pages.map(normalizePage);
+    state.page = 0;
+    updateSceneOptions();
+    renderPages();
+    renderPreview();
+    updateOutput();
+  }
+  function exportData() {
+    const id = $("scene-id").value.trim() || "cinematic";
+    if (activeSceneId && id !== activeSceneId) delete state.scenes[activeSceneId];
+    activeSceneId = id;
+    state.scenes[id] = currentSceneData();
+    if (!state.scenes[id].pages.length) throw new Error("La escena debe tener al menos una página.");
+    updateSceneOptions(id);
+    return { id, data: { ...state.scenes } };
   }
   function setStatus(message, error = false) { $("status").textContent = message; $("status").style.color = error ? "#f0a08a" : "#d5e6a1"; }
   function renderPages() {
     const host = $("pages"); host.innerHTML = "";
     state.pages.forEach((page, index) => {
       const card = document.createElement("article"); card.className = "page";
-      card.innerHTML = `<div class="page-title"><strong>Página ${index+1}</strong><div class="page-actions"><button class="small up" ${index===0?"disabled":""}>↑</button><button class="small down" ${index===state.pages.length-1?"disabled":""}>↓</button><button class="small danger remove" ${state.pages.length===1?"disabled":""}>Eliminar</button></div></div><div class="grid"><div><label>Imagen / clave de assets</label><input class="image" spellcheck="false"><input class="image-file" type="file" accept="image/png,image/webp,image/jpeg" hidden><button class="small choose-image" type="button">Importar imagen</button></div><div><label>Sonido</label><select class="sound"><option value="">Sin sonido</option><option value="open">open</option><option value="hit">hit</option><option value="coin">coin</option><option value="hurt">hurt</option></select></div></div><label>Texto en español</label><textarea class="es" placeholder="Texto de la página..." spellcheck="true"></textarea><label>Text in English</label><textarea class="en" placeholder="Page text..." spellcheck="true"></textarea>`;
-      card.querySelector(".image").value = page.image; card.querySelector(".sound").value = page.sound; card.querySelector(".es").value = page.text.es; card.querySelector(".en").value = page.text.en;
+      card.innerHTML = `<div class="page-title"><strong>Página ${index+1}</strong><div class="page-actions"><button class="small up" ${index===0?"disabled":""}>↑</button><button class="small down" ${index===state.pages.length-1?"disabled":""}>↓</button><button class="small danger remove" ${state.pages.length===1?"disabled":""}>Eliminar</button></div></div><div class="grid"><div><label>Imagen / clave de assets</label><input class="image" spellcheck="false"><input class="image-file" type="file" accept="image/png,image/webp,image/jpeg" hidden><button class="small choose-image" type="button">Importar imagen</button></div><div><label>Sonido</label><select class="sound"><option value="">Sin sonido</option><option value="open">open</option><option value="hit">hit</option><option value="coin">coin</option><option value="hurt">hurt</option></select></div><div><label>Efecto</label><select class="effect"><option value="">Sin fade</option><option value="fade-in">Fade in</option><option value="fade-out">Fade out</option></select></div></div><label>Texto en español</label><textarea class="es" placeholder="Texto de la página..." spellcheck="true"></textarea><label>Text in English</label><textarea class="en" placeholder="Page text..." spellcheck="true"></textarea>`;
+      card.querySelector(".image").value = page.image; card.querySelector(".sound").value = page.sound; card.querySelector(".effect").value = page.effect; card.querySelector(".es").value = page.text.es; card.querySelector(".en").value = page.text.en;
       card.querySelector(".choose-image").onclick = () => card.querySelector(".image-file").click();
       card.querySelector(".image-file").onchange = () => { const file=card.querySelector(".image-file").files[0]; if(!file)return; page.image=file.name; previewSources.set(file.name,URL.createObjectURL(file)); card.querySelector(".image").value=page.image; renderPreview(); updateOutput(); setStatus(`Imagen importada en la página ${index+1}: ${file.name}`); };
-      card.querySelectorAll("input, textarea, select").forEach((input) => input.addEventListener("input", () => { page.image=card.querySelector(".image").value.trim(); page.sound=card.querySelector(".sound").value; page.text.es=card.querySelector(".es").value; page.text.en=card.querySelector(".en").value; state.page=index; renderPreview(); updateOutput(); }));
+      card.querySelectorAll("input, textarea, select").forEach((input) => input.addEventListener("input", () => { page.image=card.querySelector(".image").value.trim(); page.sound=card.querySelector(".sound").value; page.effect=card.querySelector(".effect").value; page.text.es=card.querySelector(".es").value; page.text.en=card.querySelector(".en").value; state.page=index; renderPreview(); updateOutput(); }));
       card.querySelector(".up").onclick = () => { [state.pages[index-1],state.pages[index]]=[state.pages[index],state.pages[index-1]]; state.page--; renderPages(); renderPreview(); updateOutput(); };
       card.querySelector(".down").onclick = () => { [state.pages[index+1],state.pages[index]]=[state.pages[index],state.pages[index+1]]; state.page++; renderPages(); renderPreview(); updateOutput(); };
       card.querySelector(".remove").onclick = () => { state.pages.splice(index,1); state.page=Math.min(state.page,state.pages.length-1); renderPages(); renderPreview(); updateOutput(); };
@@ -91,23 +144,116 @@
     });
   }
   let previewToken = 0;
+  const previewImageCache = new Map();
   const knownImages = { selectionImage:"../../assets/selection%20Screen.png", profileImage:"../../assets/riders%20Profile.png", splashTiles:"../../assets/splash_tiles.png" };
+  function loadPreviewAsset(path) {
+    if (previewImageCache.has(path)) return previewImageCache.get(path);
+    const loading = (async () => {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status} al cargar la imagen de preview: ${path}`);
+      const blob = await response.blob();
+      try {
+        return await createImageBitmap(blob, { colorSpaceConversion: "none" });
+      } catch (error) {
+        throw new Error(`No se pudo decodificar la imagen de preview ${path}: ${error.message}`);
+      }
+    })();
+    previewImageCache.set(path, loading);
+    return loading.catch((error) => {
+      previewImageCache.delete(path);
+      throw error;
+    });
+  }
+  const knownPreviewAssets = Promise.all([
+    loadPreviewAsset("../../assets/font_8x8.png"),
+    loadPreviewAsset("../../assets/tileset_shop.png"),
+  ]).then(([fontImage, shopTileset]) => {
+    assets.fontImage = fontImage;
+    assets.shopTileset = shopTileset;
+    initCinematicPreviewFont(fontImage);
+  });
+  function previewImagePath(page) {
+    return previewSources.get(page.image) || knownImages[page.image] ||
+      (page.image.startsWith("assets/") ? `../../${page.image}` : (page.image ? `../../cinematics/${page.image}` : ""));
+  }
+  function prepareCinematicPreview() {
+    settings.lang = $("preview-language").value === "en" ? 1 : 0;
+    registerCinematics({ "editor-preview": { pages: state.pages } });
+    if (!startCinematic("editor-preview")) return;
+    cinematic.page = paginateCinematicPages(state.pages.slice(0, state.page)).length;
+    cinematic.page = Math.min(cinematic.page, cinematic.pages.length - 1);
+    cinematic.fadeTicks = 0;
+    cinematic.revealed = 0;
+    cinematic.revealProgress = 0;
+    $("counter").textContent = `Página ${cinematic.page + 1} de ${cinematic.pages.length}`;
+  }
+  function animateCinematicPreview(token, ctx) {
+    if (token !== previewToken || !cinematic) return;
+    if (cinematic.transition === "fade-out") {
+      cinematic.fadeTicks = Math.max(0, cinematic.fadeTicks - 1);
+      drawCinematic(ctx);
+      if (cinematic.fadeTicks > 0) requestAnimationFrame(() => animateCinematicPreview(token, ctx));
+      return;
+    }
+    updateCinematic();
+    const page = cinematic.pages[cinematic.page];
+    const textLength = Array.from(cinematicPageText(page)).length;
+    if (page.effect === "fade-out" && cinematic.revealed >= textLength) {
+      input.pressed[0] = BTN.A;
+      updateCinematic();
+      input.pressed[0] = 0;
+    }
+    drawCinematic(ctx);
+    if (cinematic.transition === "fade-out" || cinematic.fadeTicks < CINEMATIC_FADE_TICKS || cinematic.revealed < textLength) {
+      requestAnimationFrame(() => animateCinematicPreview(token, ctx));
+    }
+  }
   function renderPreview() {
-    const token=++previewToken, canvas=$("preview"), ctx=canvas.getContext("2d"), page=state.pages[state.page]||defaults(); ctx.imageSmoothingEnabled=false;
-    const draw = () => {
+    const token = ++previewToken;
+    const canvas = $("preview"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const page = state.pages[state.page] || defaults();
+    ctx.imageSmoothingEnabled = false;
+    knownPreviewAssets.then(async () => {
       if (token !== previewToken) return;
-      ctx.fillStyle="#0f380f"; ctx.fillRect(0,0,160,144); ctx.fillStyle="#2a4e19"; ctx.fillRect(8,8,144,96); ctx.fillStyle="#0f380f"; ctx.fillRect(4,104,152,36);
-      ctx.fillStyle="#d5e6a1"; ctx.font="8px monospace";
-      const words=(page.text.es||page.text.en||"").split(/\s+/), lines=[]; let line=""; for(const word of words){const next=line?`${line} ${word}`:word;if(next.length>26){lines.push(line);line=word;}else line=next;} if(line)lines.push(line); lines.slice(0,4).forEach((v,i)=>ctx.fillText(v,12,114+i*8));
-      ctx.fillText(`${state.page+1}/${state.pages.length}`,136,8); ctx.fillText("F CONTINUAR",8,137); $("counter").textContent=`Página ${state.page+1} de ${state.pages.length}`;
-    };
-    const imagePath = previewSources.get(page.image) || knownImages[page.image] || (page.image.startsWith("assets/") ? `../../${page.image}` : (page.image ? `../../cinematics/${page.image}` : ""));
-    if (!imagePath) { draw(); return; }
-    const image = new Image(); image.onload=()=>{ if(token===previewToken){ctx.fillStyle="#0f380f";ctx.fillRect(0,0,160,144);ctx.drawImage(image,0,0,160,104);}; draw(); }; image.onerror=draw; image.src=imagePath;
+      const imagePath = previewImagePath(page);
+      if (imagePath) assets[page.image] = await loadPreviewAsset(imagePath);
+      if (token !== previewToken) return;
+      prepareCinematicPreview();
+      drawCinematic(ctx);
+      requestAnimationFrame(() => animateCinematicPreview(token, ctx));
+    }).catch((error) => {
+      if (token === previewToken) setStatus(error.message, true);
+    });
   }
   function updateOutput() { try { const exported=exportData(); $("output").textContent=JSON.stringify(exported.data,null,2); } catch(error) { $("output").textContent=error.message; } }
-  function loadScene(data,id) { const source=data[id]||data; if(!source||!Array.isArray(source.pages)||!source.pages.length) throw new Error("El JSON debe contener pages con al menos una página."); $("scene-id").value=id||$("scene-id").value; state.pages=source.pages.map(normalizePage); state.page=0; renderPages(); renderPreview(); updateOutput(); }
-  $("scene-id").addEventListener("input",updateOutput);
+  function loadScene(data,id) {
+    let scenes;
+    if (data && Array.isArray(data.pages)) {
+      scenes = { [id || $("scene-id").value || "cinematic"]: data };
+    } else if (data && typeof data === "object") {
+      scenes = Object.fromEntries(Object.entries(data).filter(([, scene]) => scene && Array.isArray(scene.pages)));
+    }
+    if (!scenes || !Object.keys(scenes).length) throw new Error("El JSON debe contener escenas con pages.");
+    loadScenes(scenes, id);
+  }
+  $("scene-select").addEventListener("change", () => {
+    saveActiveScene();
+    activeSceneId = $("scene-select").value;
+    $("scene-id").value = activeSceneId;
+    state.pages = state.scenes[activeSceneId].pages.map(normalizePage);
+    state.page = 0;
+    renderPages();
+    renderPreview();
+    updateOutput();
+  });
+  $("scene-id").addEventListener("input", () => {
+    const id = $("scene-id").value.trim() || "cinematic";
+    if (activeSceneId && id !== activeSceneId) delete state.scenes[activeSceneId];
+    activeSceneId = id;
+    state.scenes[id] = currentSceneData();
+    updateSceneOptions(id);
+    updateOutput();
+  });
   function imageCandidates(page, index) {
     const id=$("scene-id").value.trim(), n=String(index+1).padStart(2,"0");
     return [...new Set([page.image, `${id}_${n}.png`, `${id.replace(/-intro|-outro/g, "")}_${n}.png`, `kathy_intro_${n}.png`].filter(Boolean))];
@@ -116,10 +262,28 @@
   $("find-images").onclick=async()=>{ let found=0; for(let i=0;i<state.pages.length;i++){const result=(await Promise.all(imageCandidates(state.pages[i],i).map(findImage))).find(Boolean); if(result){state.pages[i].image=result.name;previewSources.set(result.name,result.url);found++;}} renderPages();renderPreview();updateOutput();setStatus(found?`Encontradas ${found} imágenes en cinematics/.`:`No se encontraron imágenes. Puedes importarlas página a página.`,!found); };
   $("add-page").onclick=()=>{state.pages.push(defaults());state.page=state.pages.length-1;renderPages();renderPreview();updateOutput();};
   $("previous").onclick=()=>{state.page=Math.max(0,state.page-1);renderPreview();}; $("next").onclick=()=>{state.page=Math.min(state.pages.length-1,state.page+1);renderPreview();};
-  $("export").onclick=()=>{try{const exported=exportData();const blob=new Blob([JSON.stringify(exported.data,null,2)],{type:"application/json"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${exported.id}.json`;link.click();URL.revokeObjectURL(link.href);setStatus(`Exportadas ${exported.data[exported.id].pages.length} páginas en ${exported.id}.json`);}catch(error){setStatus(error.message,true);}};
-  $("copy").onclick=async()=>{try{const exported=exportData();await navigator.clipboard.writeText(JSON.stringify(exported.data,null,2));setStatus(`Copiadas ${exported.data[exported.id].pages.length} páginas al portapapeles.`);}catch(error){setStatus("No se pudo copiar; usa el bloque JSON exportado.",true);}};
-  $("import").onclick=()=>$("file").click(); $("file").onchange=async(e)=>{const file=e.target.files[0];if(!file)return;try{loadScene(JSON.parse(await file.text()));setStatus(`Importada ${file.name}`);}catch(error){setStatus(error.message,true);}e.target.value="";};
-  loadScene({pages:[{image:"",text:{es:"La ciudad vuelve a llenarse de criaturas.",en:"The city is filling with creatures again."},sound:"open"},{image:"",text:{es:"Kathy tendra que abrirse paso y encontrar la salida.",en:"Kathy must fight her way through and find the exit."},sound:"hit"}]});
+  $("preview-language").addEventListener("change", renderPreview);
+  $("export").onclick=()=>{try{const exported=exportData();const sceneCount=Object.keys(exported.data).length;const fileName=sceneCount>1?"kathy-01-intro.json":`${exported.id}.json`;const blob=new Blob([JSON.stringify(exported.data,null,2)],{type:"application/json"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=fileName;link.click();URL.revokeObjectURL(link.href);setStatus(`Exportadas ${sceneCount} escenas en ${fileName}`);}catch(error){setStatus(error.message,true);}};
+  $("copy").onclick=async()=>{try{const exported=exportData();await navigator.clipboard.writeText(JSON.stringify(exported.data,null,2));setStatus(`Copiadas ${Object.keys(exported.data).length} escenas al portapapeles.`);}catch(error){setStatus("No se pudo copiar; usa el bloque JSON exportado.",true);}};
+  $("import").onclick=()=>$("file").click(); $("file").onchange=async(e)=>{
+    const file=e.target.files[0];if(!file)return;
+    try {
+      if (/\.csv$/i.test(file.name)) {
+        const { levels, unsupportedEffects } = parseCinematicCsv(await file.text());
+        const scenes = Object.fromEntries(levels.map(({ id, pages }) => [id, { pages }]));
+        loadScenes(scenes);
+        const pages = levels.reduce((total, level) => total + level.pages.length, 0);
+        setStatus(`Importados ${levels.length} niveles y ${pages} páginas de ${file.name}.${unsupportedEffects ? ` Se omitieron ${unsupportedEffects} efectos desconocidos.` : ""}`);
+      } else {
+        loadScene(JSON.parse(await file.text()));
+        setStatus(`Importado ${file.name}`);
+      }
+    } catch(error) {
+      setStatus(error.message,true);
+    }
+    e.target.value="";
+  };
+  loadScenes({"kathy-01-intro":{pages:[{image:"",text:{es:"La ciudad vuelve a llenarse de criaturas.",en:"The city is filling with creatures again."},sound:"open"},{image:"",text:{es:"Kathy tendra que abrirse paso y encontrar la salida.",en:"Kathy must fight her way through and find the exit."},sound:"hit"}]}});
 </script>
 </body>
 </html>
