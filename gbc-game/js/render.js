@@ -753,7 +753,7 @@ function drawShopButtonIcon(ctx, button, x, y) {
 }
 
 function drawShopCard(ctx, upgrade, x, selected) {
-  if (typeof upgrade.value !== "string" || !upgrade.value)
+  if (!Number.isFinite(Number(upgrade.value)))
     throw new Error(`La mejora ${upgrade.key} no tiene un valor de incremento`);
   const firstTile = selected ? SHOP_SELECTED_CARD_TILE : SHOP_CARD_TILE;
   for (let row = 0; row < 11; row++) for (let col = 0; col < 6; col++)
@@ -765,7 +765,7 @@ function drawShopCard(ctx, upgrade, x, selected) {
       selected ? "#0f380f" : "#2a4e19");
   });
 
-  const valueTokens = hudFontTokens(upgrade.value);
+  const valueTokens = hudFontTokens(`+${upgrade.value}`);
   const valueWidth = valueTokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
   drawShopFont6Tokens(ctx, valueTokens, x + ((48 - valueWidth) >> 1), 64, "#0f380f");
 

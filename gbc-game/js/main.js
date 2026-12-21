@@ -180,7 +180,7 @@ function update() {
       if (p.hp > 0 && !p.tp && !p.dash && p.inv === 0 && p.shield === 0 && overlap(p.x >> 8, p.y >> 8, PBOX, e.x >> 8, e.y >> 8, e.box)) {
         p.hp--;
         sfx("hurt");
-        p.inv = invulnFrames();
+        p.inv = invulnFrames(p);
         p.hit = CFG.hurtFlash;
       }
     }
@@ -261,13 +261,13 @@ function updateBullets() {
             damageEnemy(e, 99);
           }
         } else if (b.direct && overlapHit) {
-          damageEnemy(e, 1 + (lv("dmg") >> 1));
+          damageEnemy(e, 1 + upgradeValue("dmg", b.owner) * upgradeLevel("dmg", b.owner));
           b.dead = true;
           break;
         } else if (!b.direct) {
           const dx = (e.x >> 8) + 4 - bx, dy = (e.y >> 8) + 4 - by;
           if (dx * dx + dy * dy <= CFG.fuseRadius * CFG.fuseRadius || overlapHit) {
-            explode(bx, by);
+            explode(bx, by, b.owner);
             sfx("explosion");
             b.dead = true;
             break;

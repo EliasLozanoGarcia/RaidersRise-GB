@@ -1,4 +1,4 @@
-sep=,,,,,,,,,,,
+sep=,
 key,Efecto,Personaje,Nombre,Icono,Descripcion,value,base,step,max,Total Upgrade,Total cost
 hp,hp,Kathy,VIDA MAX,Personaje,Limite de corazones que  puedes tener,1,8,6,4,4,32
 speed,speed,Kathy,VELOCIDAD PERSONAJE,Personaje,Velocidad de movimento.,12,6,4,3,36,18

@@ -3,9 +3,10 @@
 
 function newPlayer(i, x, y) {
   const ch = CHARS[chars[i]];
-  const p = { id: i, ch, x: x << 8, y: y << 8, facing: 7, hp: 0, coins: 0, crystals: 0, keys: 0, grenades: 0, tpCharges: 0, ultCharges: 0, ultCooldown: ultimateCooldownFrames(), shield: 0, cd: 0, ammo: 0, reloadT: 0, sp: null,
+  const p = { id: i, ch, x: x << 8, y: y << 8, facing: 7, hp: 0, coins: 0, crystals: 0, keys: 0, grenades: 0, tpCharges: 0, ultCharges: 0, ultCooldown: 0, shield: 0, cd: 0, ammo: 0, reloadT: 0, sp: null,
              inv: 0, animT: 0, row: 0, active: i === 0, hit: 0, tpCooldown: 0, slash: 0,
              pushing: false, pushFacing: 7, pushAnimT: 0, pushStatic: false };
+  p.ultCooldown = ultimateCooldownFrames(p);
   p.hp = maxHp(p);
   p.ammo = ammoMax(p);
   return p;
@@ -161,15 +162,15 @@ function damageEnemy(enemy, amount) {
   } else sfx("hit");
 }
 
-function explode(cx, cy) {
-  const radius = blastRadius();
+function explode(cx, cy, attacker) {
+  const radius = blastRadius(attacker);
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
     const dx = (enemy.x >> 8) + 4 - cx;
     const dy = (enemy.y >> 8) + 4 - cy;
     if (dx * dx + dy * dy <= radius * radius &&
         attackReachesBox(cx, cy + CFG.bulletGroundOffset, enemy.x >> 8, enemy.y >> 8, enemy.box, CFG.bulletGroundOffset))
-      damageEnemy(enemy, 1 + lv("dmg"));
+      damageEnemy(enemy, 1 + upgradeValue("dmg", attacker) * upgradeLevel("dmg", attacker));
   }
 
   for (let ty = (cy - radius) >> 3; ty <= (cy + radius) >> 3; ty++) {
@@ -189,7 +190,7 @@ function startTeleport(player, facing) {
   const [unitX, unitY] = DIRU[facing];
   const centerX = (player.x >> 8) + 8;
   const centerY = (player.y >> 8) + 9;
-  const distance = teleportDistance() * 8;
+  const distance = teleportDistance(player) * 8;
   const candidates = [];
   for (let radius = distance; radius <= distance + 24; radius += 2) candidates.push(radius);
   for (let radius = distance - 2; radius >= 4; radius -= 2) candidates.push(radius);
@@ -243,7 +244,7 @@ function updateTeleport(player) {
     player.y = teleport.destination[1] << 8;
   } else if (teleport.step >= 3) {
     player.tp = null;
-    player.tpCooldown = moveCooldownFrames();
+    player.tpCooldown = moveCooldownFrames(player);
   }
 }
 
@@ -383,9 +384,9 @@ function updatePlayer(p) {
   const moveChargeAvailable = Number.isFinite(p.tpCharges) && p.tpCharges > 0;
   if ((input.pressed[p.id] & BTN.B) && (p.tpCooldown === 0 || moveChargeAvailable)) {
     if (p.ch.dash) {
-      p.dash = { d: DIRS[p.facing], left: 240 + 20 * lv("tpDistance") };
+      p.dash = { d: DIRS[p.facing], left: 240 + 20 * upgradeLevel("alcanceMov", p) };
       if (moveChargeAvailable) p.tpCharges--;
-      p.tpCooldown = moveCooldownFrames();
+      p.tpCooldown = moveCooldownFrames(p);
       sfx("teleport");
       return;
     }
@@ -438,7 +439,7 @@ function updatePlayer(p) {
       for (const e of enemies) {
         if (e.hp > 0 && overlap(e.x >> 8, e.y >> 8, e.box, 0, 0, r) &&
             attackReachesBox(p.slashOrigin.x, p.slashOrigin.y, e.x >> 8, e.y >> 8, e.box))
-          damageEnemy(e, 1 + lv("dmg"));
+          damageEnemy(e, 1 + upgradeValue("dmg", p) * upgradeLevel("dmg", p));
       }
       const itemPoints = [[2, 2], [10, 2], [2, 10], [10, 10]]
         .map(([ox, oy]) => [r.x + ox + 2, r.y + oy + 2])
@@ -478,8 +479,9 @@ function updatePlayer(p) {
       const steps = Math.max(1, Math.ceil(Math.max(Math.abs(tipX - startX), Math.abs(tipY - startY)) / 256));
       const shot = {
         x: tipX, y: tipY, vx, vy,
-        life: bulletRange() << 8,
+        life: bulletRange(p) << 8,
         direct: gun,
+        owner: p,
         bulletFrame,
         mirror,
         img: gun ? "shotSmallImage" : "shotBigImage"
@@ -501,7 +503,7 @@ function updatePlayer(p) {
       p.cd = fireDelay(p);
       if (!gun || stats.shots % 3 === 0) sfx("shot");
       stats.shots++;
-      if (--p.ammo <= 0) { p.reloadT = reloadFrames(); sfx("empty"); }
+      if (--p.ammo <= 0) { p.reloadT = reloadFrames(p); sfx("empty"); }
     }
   }
 
@@ -556,12 +558,12 @@ function grantUltimateCharge(p) {
 
 function consumeUltimateCharge(p) {
   p.ultCharges = Math.max(0, p.ultCharges - 1);
-  if (p.ultCooldown <= 0) p.ultCooldown = ultimateChargeDuration();
+  if (p.ultCooldown <= 0) p.ultCooldown = ultimateChargeDuration(p);
 }
 
-function ultimateChargeDuration() {
+function ultimateChargeDuration(p) {
   return typeof ultimateCooldownFrames === "function"
-    ? ultimateCooldownFrames()
+    ? ultimateCooldownFrames(p)
     : Math.max(1, CFG.ultimateChargeFrames || Math.round(59 * 59.73));
 }
 
@@ -571,10 +573,10 @@ function updateUltimateCharge(p) {
     p.ultCooldown = 0;
     return;
   }
-  const cooldown = Number.isFinite(p.ultCooldown) ? p.ultCooldown : ultimateChargeDuration();
+  const cooldown = Number.isFinite(p.ultCooldown) ? p.ultCooldown : ultimateChargeDuration(p);
   if (cooldown <= 1) {
     grantUltimateCharge(p);
-    p.ultCooldown = p.ultCharges < 9 ? ultimateChargeDuration() : 0;
+    p.ultCooldown = p.ultCharges < 9 ? ultimateChargeDuration(p) : 0;
   } else p.ultCooldown = cooldown - 1;
 }
 
@@ -721,28 +723,28 @@ function specialHit(p, sp, mult, hurtPlayers) {
         bottom > (a.minU - a.maxV) * 4 && t < (a.maxU - a.minV) * 4;
     };
     for (const e of enemies) if (e.hp > 0 && intersects(e.x >> 8, e.y >> 8, e.box))
-      damageEnemy(e, specialDamage() * mult);
+      damageEnemy(e, specialDamage(p) * mult);
     for (const cell of diagonalCells(a)) {
       if (cell.tx >= 0 && cell.ty >= 0 && cell.tx < MAP_W && cell.ty < MAP_H)
         checkBulletHitItems(cell.tx * 8 + 4, cell.ty * 8 + 4);
     }
     if (hurtPlayers) for (const q of players) {
       if (q.active && q.hp > 0 && !q.tp && !q.dash && q.shield === 0 && intersects(q.x >> 8, q.y >> 8, PBOX)) {
-        q.hp -= specialDamage();
+        q.hp -= specialDamage(p);
         q.hit = CFG.hurtFlash;
       }
     }
     return;
   }
   for (const e of enemies) {
-    if (e.hp > 0 && overlap(e.x >> 8, e.y >> 8, e.box, 0, 0, r)) damageEnemy(e, specialDamage() * mult);
+    if (e.hp > 0 && overlap(e.x >> 8, e.y >> 8, e.box, 0, 0, r)) damageEnemy(e, specialDamage(p) * mult);
   }
   for (let k = 0; k < sp.w * sp.h; k++) {
     checkBulletHitItems((sp.tx + (k % sp.w)) * 8 + 4, (sp.ty + ((k / sp.w) | 0)) * 8 + 4);
   }
   if (hurtPlayers) for (const q of players) {
     if (q.active && q.hp > 0 && !q.tp && !q.dash && q.shield === 0 && overlap(q.x >> 8, q.y >> 8, PBOX, 0, 0, r)) {
-      q.hp -= specialDamage();
+      q.hp -= specialDamage(p);
       q.hit = CFG.hurtFlash;
     }
   }
@@ -769,14 +771,14 @@ function updateSpecial(p, held) {
       return;
     }
     if (++sp.t % CFG.specialTickFrames === 0) specialHit(p, sp, 1, true);
-    if (sp.t >= specialFrames()) p.sp = null;
+    if (sp.t >= specialFrames(p)) p.sp = null;
     return;
   }
   if (sel && (p.sp || p.ultCharges > 0)) {
     const d = DIRS[p.facing], u = DIRU[p.facing];
-    let w = specialSize(), h = w;
+    let w = specialSize(p), h = w;
     if (ult === "burst") {
-      const long = 5 + lv("spArea");
+      const long = 5 + upgradeLevel("spArea", p);
       // Kurt ultimate: área girada 90 grados
       [w, h] = d[0] ? [2, long] : [long, 2];
     }
@@ -785,7 +787,7 @@ function updateSpecial(p, held) {
     const cy = (p.y >> 8) + 9 + ((u[1] * dist + 128) >> 8);
     p.sp = { state: "aim", w, h, tx: (cx >> 3) - (w >> 1), ty: (cy >> 3) - (h >> 1), t: 0 };
     if (d[0] && d[1]) {
-      const long = ult === "burst" ? 5 + lv("spArea") : specialSize();
+      const long = ult === "burst" ? 5 + upgradeLevel("spArea", p) : specialSize(p);
       const short = ult === "burst" ? 2 : long;
       p.sp.diagonal = diagonalArea(cx, cy, d[0] === d[1] ? short : long, d[0] === d[1] ? long : short);
     }
@@ -809,7 +811,7 @@ function continueGame() {
     if (!p.active) return;
     p.hp = maxHp(p);
     [p.x, p.y] = startPos(i).map((v) => v << 8);
-    p.inv = invulnFrames();
+    p.inv = invulnFrames(p);
     p.shield = 0;
     p.hit = 0;
     p.tp = null;

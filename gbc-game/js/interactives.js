@@ -403,7 +403,7 @@ function updateInteractives() {
             overlap(p.x >> 8, p.y >> 8, PBOX, 0, 0, sBox)) {
           p.hp--;
           sfx("hurt");
-          p.inv = invulnFrames();
+          p.inv = invulnFrames(p);
           p.hit = CFG.hurtFlash;
         }
       }

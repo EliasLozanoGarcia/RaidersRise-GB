@@ -65,12 +65,16 @@ un píxel de separación.
 
 Las mejoras de la tienda se cargan desde `content/upgrades.csv`. Puedes abrirlo en
 Excel para cambiar nombres y valores, quitar filas o añadir nuevas filas con
-una `key` única y un `effect` existente. La página también permite exportar el
-CSV actual e importar un archivo editado para probarlo durante la sesión; para
-conservar esos cambios al reiniciar, sustituye `content/upgrades.csv` por el archivo
-editado. Los efectos disponibles son los que ya implementa el juego; añadir
-un efecto nuevo requiere programar su comportamiento. El máximo de Cadencia es
-4 y el de Recarga rápida es 6 para respetar los límites de sus cálculos.
+una `key` única y un `Efecto` existente. `value`, `base`, `step` y `max`
+controlan el incremento, el coste y el límite de compra; el campo `Personaje`
+restringe la mejora al personaje indicado. `Icono` y `Descripcion` son metadatos,
+y `Total Upgrade` y `Total cost` solo sirven como referencia. La página también
+permite exportar el CSV actual e importar un archivo editado para probarlo durante
+la sesión; para conservar esos cambios al reiniciar, sustituye
+`content/upgrades.csv` por el archivo editado. Los efectos disponibles son los que
+ya implementa el juego; añadir un efecto nuevo requiere programar su comportamiento.
+Cadencia admite hasta 4 niveles y los máximos de Recarga y Distancia Teleport son
+4 para respetar los límites de sus cálculos.
 
 Para abrir un cofre o una puerta, mantente empujándolo en su dirección durante
 1,5 segundos. La hoja de la puerta gira junto al marco y deja libre el paso. Si

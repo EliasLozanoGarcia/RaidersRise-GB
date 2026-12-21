@@ -10,11 +10,13 @@ const context = vm.createContext({ fetch: async () => ({ ok: true, text: async (
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "upgrades.js"), "utf8"), context);
 const run = (code) => vm.runInContext(code, context);
 
-test("el CSV se exporta y reimporta con los catorce upgrades y los efectos actuales", () => {
+test("el CSV se exporta y reimporta con las quince mejoras y todos sus metadatos", () => {
   const upgrades = JSON.parse(run("JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv()))"));
-  assert.equal(upgrades.length, 14);
-  assert.equal(upgrades[0].name, "DAÑO BALA");
-  assert.equal(upgrades[13].effect, "moveCd");
+  assert.equal(upgrades.length, 15);
+  assert.equal(upgrades[0].name, "VIDA MAX");
+  assert.equal(upgrades[14].effect, "alcanceMov");
+  assert.equal(upgrades[0].character, "Kathy");
+  assert.equal(upgrades[0].totalCost, 32);
 });
 
 test("el CSV permite filas nuevas con ids propios y un efecto existente", () => {
@@ -26,6 +28,25 @@ test("el CSV permite filas nuevas con ids propios y un efecto existente", () => 
   ].join("\\r\\n"))`);
   assert.equal(rows.length, 2);
   assert.equal(rows[1].key, "dmgPremium");
+});
+
+test("el CSV actual conserva campos auxiliares y valores numéricos de la hoja de cálculo", () => {
+  const csv = fs.readFileSync(path.join(__dirname, "..", "content", "upgrades.csv"), "utf8");
+  const upgrades = JSON.parse(run(`JSON.stringify(parseUpgradeCsv(${JSON.stringify(csv)}))`));
+  assert.equal(upgrades.length, 15);
+  assert.deepEqual(upgrades[0], {
+    key: "hp", effect: "hp", character: "Kathy", name: "VIDA MAX",
+    icon: "Personaje", description: "Limite de corazones que  puedes tener",
+    value: 1, base: 8, step: 6, max: 4, totalUpgrade: 4, totalCost: 32,
+  });
+  assert.equal(upgrades[14].effect, "alcanceMov");
+  assert.equal(upgrades[14].value, 1);
+  run(`UPGRADES = parseUpgradeCsv(${JSON.stringify(csv)})`);
+  assert.equal(run('upgradeValue("dmg", { ch: { name: "KATHY" } })'), 2);
+  assert.equal(run('upgradeValue("dmg", { ch: { name: "KURT" } })'), 0);
+  run("globalThis.CFG = { teleportDistance: 2 }; upg.alcanceMov = 1;");
+  assert.equal(run('teleportDistance({ ch: { name: "KATHY" } })'), 3);
+  assert.equal(run('teleportDistance({ ch: { name: "KURT" } })'), 2);
 });
 
 test("el import rechaza ids duplicados, efectos desconocidos y valores inválidos", () => {
@@ -40,7 +61,7 @@ test("el import rechaza ids duplicados, efectos desconocidos y valores inválido
 });
 
 test("el CSV escapa delimitadores, comillas y saltos de línea en textos", () => {
-  const rows = [{ key: "custom", effect: "dmg", name: 'DAÑO; "PRO"', value: "+1",
+  const rows = [{ key: "custom", effect: "dmg", name: 'DAÑO, "PRO"', value: "+1",
     base: 2, step: 1, max: 5 }];
   const parsed = JSON.parse(run(`JSON.stringify(parseUpgradeCsv(serializeUpgradeCsv(${JSON.stringify(rows)})))`));
   assert.equal(parsed[0].name, rows[0].name);

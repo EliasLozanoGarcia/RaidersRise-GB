@@ -83,47 +83,42 @@ test("dash diagonal reduce ambos ejes a la mitad y se detiene al chocar", () => 
   assert.equal(run("player.dash"), null);
 });
 
-test("la mejora de distancia aumenta un tile el teletransporte y el dash", () => {
+test("la mejora de distancia solo aumenta el teletransporte del personaje asignado", () => {
   const run = setup(0, 5);
   assert.equal(run("player.tp.destination[0]"), 16);
-  run("upg.tpDistance = 1; startTeleport(player, 5)");
+  run("upg.alcanceMov = 1; startTeleport(player, 5)");
   assert.equal(run("player.tp.destination[0]"), 24);
 
   const dashRun = setup(1, 5);
-  dashRun("player.dash = null; upg.tpDistance = 1; input.pressed[0] = BTN.B; updatePlayer(player)");
-  assert.equal(dashRun("player.dash.left"), 260);
-  dashRun("input.pressed[0] = 0; for (let i = 0; i < 65; i++) updatePlayer(player)");
-  assert.equal(dashRun("player.dash"), null);
-  assert.equal(dashRun("player.x"), 65 * 4 * (205 >> 1));
+  dashRun("player.dash = null; upg.alcanceMov = 1; input.pressed[0] = BTN.B; updatePlayer(player)");
+  assert.equal(dashRun("player.dash.left"), 240);
 });
 
-test("cada mejora reduce cinco segundos el cooldown hasta llegar a cero", () => {
-  const run = setup(1, 5, 1792);
-  assert.equal(run("moveCooldownFrames()"), 1792);
+test("cada nivel reduce ocho segundos el cooldown de movimiento", () => {
+  const run = setup(0, 5, 1792);
+  assert.equal(run("moveCooldownFrames(player)"), 1792);
   run("upg.moveCd = 1");
-  assert.equal(run("moveCooldownFrames()"), 1493);
-  run("upg.moveCd = 6");
-  assert.equal(run("moveCooldownFrames()"), 0);
-  run("upg.moveCd = 7");
-  assert.equal(run("moveCooldownFrames()"), 0);
+  assert.equal(run("moveCooldownFrames(player)"), 1314);
+  run("upg.moveCd = 3");
+  assert.equal(run("moveCooldownFrames(player)"), 358);
 });
 
 test("comprar la mejora tambien reduce el cooldown que ya esta en marcha", () => {
-  const run = setup(1, 5, 1792);
+  const run = setup(0, 5, 1792);
   run(`
-    players = [{ active: true, coins: 100, tpCooldown: 600 }];
+    players = [{ active: true, ch: CHARS[0], coins: 100, tpCooldown: 600 }];
     shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "moveCd")] };
     input.pressed[0] = BTN.A;
     updateShop();
   `);
   assert.equal(run("upg.moveCd"), 1);
-  assert.equal(run("players[0].tpCooldown"), 301);
+  assert.equal(run("players[0].tpCooldown"), 122);
 });
 
 test("la tienda abre en la tarjeta central y se navega horizontalmente", () => {
   const run = setup(1, 5);
   run(`
-    players = [{ active: true, coins: 100 }];
+    players = [{ active: true, ch: CHARS[0], coins: 100 }];
     openShop("pause");
   `);
   assert.equal(run("shop.offers.length"), 3);
@@ -168,9 +163,9 @@ test("una carga tambien habilita y consume el dash del otro Move Ability", () =>
 });
 
 test("la mejora de vida no reduce la vida acumulada por encima del maximo inicial", () => {
-  const run = setup(1, 5);
+  const run = setup(0, 5);
   run(`
-    players = [{ active: true, hp: 8, coins: 100 }];
+    players = [{ active: true, ch: CHARS[0], hp: 8, coins: 100 }];
     shop = { sel: 0, offers: [UPGRADES.find((upgrade) => upgrade.key === "hp")] };
     input.pressed[0] = BTN.A;
     updateShop();
