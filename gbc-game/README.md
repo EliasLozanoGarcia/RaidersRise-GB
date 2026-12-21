@@ -12,6 +12,15 @@ python -m http.server 8000 --directory .\gbc-game
 Luego abre `http://localhost:8000`. El navegador bloquea la carga de los CSV
 cuando se abre la pagina directamente con `file://`.
 
+## Editor de cinemáticas
+
+Abre `tools/cinematics/` desde el servidor local para importar JSON o
+`cinematics/Cinematicas-Kathy.csv`. El CSV agrupa imágenes y textos en páginas
+por nivel; al exportar varios niveles genera `kathy-01-intro.json`, el archivo
+que carga el juego. La fila `Efecto` admite `Fade in` y `Fade out` por página.
+La preview reutiliza el renderizador del juego, incluidos su fuente, iconos,
+encuadre, animación de texto y transiciones.
+
 El mapa, los avisos y los efectos usan directamente los tiles del atlas activo,
 sin crear tiles compuestos. El texto se rasteriza bajo demanda desde sus
 fuentes. `composite-observations.json` se conserva como archivo histórico, pero

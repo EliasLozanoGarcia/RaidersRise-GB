@@ -44,7 +44,7 @@ function startCinematic(id, done = () => {}) {
   if (!scene || !scene.pages || !scene.pages.length) { done(); return false; }
   cinematic = {
     id, scene, pages: paginateCinematicPages(scene.pages),
-    page: 0, done, revealed: 0, revealProgress: 0, fadeTicks: 0,
+    page: 0, done, revealed: 0, revealProgress: 0, fadeTicks: 0, transition: null,
   };
   screen = "cinematic";
   return true;
@@ -93,6 +93,8 @@ function paginateCinematicPages(pages) {
         ...page,
         text: chunkText,
         sound: lineIndex === 0 ? page.sound : undefined,
+        effect: lineIndex === 0 && page.effect === "fade-in" ? "fade-in" :
+          lineIndex + 4 >= lines.length && page.effect === "fade-out" ? "fade-out" : undefined,
       });
     }
     return pagesForText;
@@ -108,6 +110,9 @@ function cinematicVisibleLines(text, revealed) {
 }
 
 function cinematicFadeStage() {
+  const page = cinematic.pages[cinematic.page];
+  const fadesIn = page.effect === "fade-in" || (!page.effect && cinematic.page === 0);
+  if (cinematic.transition !== "fade-out" && !fadesIn) return CINEMATIC_FADE_PALETTES.length - 1;
   const stageDuration = CINEMATIC_FADE_TICKS / (CINEMATIC_FADE_PALETTES.length - 1);
   return Math.min(CINEMATIC_FADE_PALETTES.length - 1, Math.floor(cinematic.fadeTicks / stageDuration));
 }
@@ -139,19 +144,37 @@ function applyCinematicPaletteFade(imageData, stage) {
   }
 }
 
-function advanceCinematicPage() {
+function advanceCinematicPage(finishFadeOut = false) {
   const page = cinematic.pages[cinematic.page];
-  if (page.sound) sfx(page.sound);
+  if (!finishFadeOut && page.effect === "fade-out") {
+    if (page.sound) sfx(page.sound);
+    cinematic.transition = "fade-out";
+    cinematic.fadeTicks = CINEMATIC_FADE_TICKS;
+    return;
+  }
+  if (!finishFadeOut && page.sound) sfx(page.sound);
   if (++cinematic.page >= cinematic.pages.length) { finishCinematic(); return; }
+  cinematic.transition = null;
+  cinematic.fadeTicks = cinematic.pages[cinematic.page].effect === "fade-in"
+    ? 0
+    : CINEMATIC_FADE_TICKS;
   cinematic.revealed = 0;
   cinematic.revealProgress = 0;
 }
 
 function updateCinematic() {
   if (!cinematic) { screen = "game"; return; }
-  cinematic.fadeTicks = Math.min(CINEMATIC_FADE_TICKS, cinematic.fadeTicks + 1);
   const pressed = input.pressed[0] | input.pressed[1];
   if (pressed & BTN.B) { finishCinematic(); return; }
+  if (cinematic.transition === "fade-out") {
+    cinematic.fadeTicks = Math.max(0, cinematic.fadeTicks - 1);
+    if (cinematic.fadeTicks === 0) advanceCinematicPage(true);
+    return;
+  }
+  const page = cinematic.pages[cinematic.page];
+  if (page.effect === "fade-in" || (!page.effect && cinematic.page === 0)) {
+    cinematic.fadeTicks = Math.min(CINEMATIC_FADE_TICKS, cinematic.fadeTicks + 1);
+  }
   const aHeld = !!((input.held[0] | input.held[1]) & BTN.A);
   const characterCount = Array.from(cinematicPageText(cinematic.pages[cinematic.page])).length;
   if (cinematic.revealed >= characterCount) {

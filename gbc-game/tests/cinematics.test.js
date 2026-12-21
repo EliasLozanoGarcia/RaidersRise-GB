@@ -142,9 +142,15 @@ test("el texto que supera cuatro lineas continua en otra pagina con la misma ima
     "AAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBB", "CCCCCCCCCCCCCCCC",
     "DDDDDDDDDDDDDDDD", "EEEEEEEEEEEEEEEE",
   ];
-  const state = setup([{ image: "scene", text: { es: words.join(" "), en: words.join(" ") } }], { scene: image });
+  const state = setup([{
+    image: "scene",
+    text: { es: words.join(" "), en: words.join(" ") },
+    effect: "fade-in",
+  }], { scene: image });
 
   assert.equal(state.run("cinematic.pages.length"), 2);
+  assert.equal(state.run("cinematic.pages[0].effect"), "fade-in");
+  assert.equal(state.run("cinematic.pages[1].effect"), undefined);
   assert.equal(state.run("cinematic.pages[1].image"), "scene");
   state.run("cinematic.revealed = 100; drawCinematic(ctx)");
   assert.ok(state.textCalls.some(([text, , y]) => text === words[0] && y === 82));
@@ -158,6 +164,14 @@ test("el texto que supera cuatro lineas continua en otra pagina con la misma ima
   assert.equal(state.run("cinematic.page"), 1);
   assert.ok(state.textCalls.some(([text, , y]) => text === words[4] && y === 82));
   assert.equal(state.imageCalls[0][0], image);
+
+  const fadeOut = setup([{
+    image: "scene",
+    text: { es: words.join(" "), en: words.join(" ") },
+    effect: "fade-out",
+  }], { scene: image });
+  assert.equal(fadeOut.run("cinematic.pages[0].effect"), undefined);
+  assert.equal(fadeOut.run("cinematic.pages[1].effect"), "fade-out");
 });
 
 test("el fade recorre las paletas de Game Boy durante un maximo de un segundo", () => {
@@ -189,4 +203,23 @@ test("el fade recorre las paletas de Game Boy durante un maximo de un segundo", 
     state.run(`cinematic.fadeTicks = ${tick}`);
     assert.equal(state.run("cinematicFadeStage()"), stage);
   }
+});
+
+test("fade-in se aplica al entrar en una pagina y fade-out antes de avanzar", () => {
+  const fadeIn = setup([{ text: "", effect: "fade-in" }, { text: "" }]);
+  assert.equal(fadeIn.run("cinematicFadeStage()"), 0);
+  for (let i = 0; i < 60; i++) fadeIn.run("updateCinematic()");
+  assert.equal(fadeIn.run("cinematicFadeStage()"), 3);
+
+  const fadeOut = setup([{ text: "", effect: "fade-out" }, { text: "" }]);
+  fadeOut.run("input.pressed[0] = BTN.A; updateCinematic()");
+  assert.equal(fadeOut.run("cinematic.page"), 0);
+  assert.equal(fadeOut.run("cinematic.transition"), "fade-out");
+  assert.equal(fadeOut.run("cinematicFadeStage()"), 3);
+  for (let i = 0; i < 60; i++) {
+    fadeOut.run("input.pressed[0] = 0; updateCinematic()");
+  }
+  assert.equal(fadeOut.run("cinematic.page"), 1);
+  assert.equal(fadeOut.run("cinematic.transition"), null);
+  assert.equal(fadeOut.run("cinematicFadeStage()"), 3);
 });
