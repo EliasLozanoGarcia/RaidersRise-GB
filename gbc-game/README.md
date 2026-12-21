@@ -29,7 +29,7 @@ la resolución interna sigue siendo 160 × 144.
 | Mover | WASD | Flechas |
 | Disparar | F | `,` |
 | Apuntar / activar especial | Mantener / soltar R | Mantener / soltar `/` |
-| Teletransportarse (2 tiles, animado y con enfriamiento) | G | `.` |
+| Teletransportarse (2 tiles iniciales, ampliable con mejoras) | G | `.` |
 | Unirse | Activo al iniciar | Activo en Multiplayer |
 
 Kurt y Skreek hacen un dash de aproximadamente 1 segundo en lugar de teletransportarse.
@@ -45,7 +45,8 @@ completa el nivel 4 aparece la tienda de upgrades antes de la cinemática de
 transición, si existe. La opción **Upgrades**
 del menú de pausa sigue disponible desde el nivel 1. La habilidad de movimiento
 (teletransporte de Kathy y dash de Kurt/Skreek) empieza con 30 segundos de
-cooldown; cada mejora lo reduce 5 segundos hasta cero. La ultimate empieza sin
+cooldown; cada mejora lo reduce 5 segundos hasta cero. La mejora Alcance Mov.
+aumenta un tile la distancia del teletransporte y del dash por nivel. La ultimate empieza sin
 cargas, se recarga cada 59 segundos y almacena hasta nueve usos; los premios de
 mana de las cajas dan una carga. La mejora Ultimate Rapida acorta el tiempo de
 recarga. La tienda muestra tres tarjetas; Izquierda/Derecha cambia la

@@ -45,12 +45,13 @@ function setup() {
     const CFG = { ultimateChargeFrames: 120, enemyAnimFrames: 14, hurtFlash: 6, maxSprites: 40, maxSpritesPerLine: 10, specialExplosionFrameTicks: 12, enemyTypes: {
       slime: { sprite: "enemyImage", size: 8 }
     }};
+    function maxHp(player) { return player.maxHp; }
     const PICKUP = { heart: 152, coin: 153, mana: 154, clock: 155, teleport: 151, shield: 160, key: 161, grenade: 162 };
     const LUCKY_DROPS = Object.values(PICKUP);
     const ALERT_CRYSTAL = [126, 127];
     let frame = 0, selFrame = -1, screen = "game", gameOver = false, shop = null, paused = false, wallShake = 0, wave = 1;
     const cam = { x: 0, y: 0 };
-    let players = [{ id: 0, active: true, hp: 5, mana: 50, coins: 10, crystals: 2, x: 32 << 8, y: 32 << 8, facing: 0, row: 0, inv: 0, hit: 0, ch: { img: "playerImage" } }];
+    let players = [{ id: 0, active: true, hp: 5, maxHp: 5, mana: 50, coins: 10, crystals: 2, x: 32 << 8, y: 32 << 8, facing: 0, row: 0, inv: 0, hit: 0, ch: { img: "playerImage" } }];
     let enemies = [{ type: "slime", sprite: "enemyImage", size: 8, x: 48 << 8, y: 48 << 8, dir: 0, hp: 2, hit: 0, moving: true, animT: 5 }];
     let bullets = [], luckyBoxes = [], teleportEffects = [], specialExplosions = [], enemyDeathEffects = [];
     const blasts = new Map(), barrierHit = new Map(), tileOffY = new Map(), tileOffX = new Map(), coinAnim = new Map();

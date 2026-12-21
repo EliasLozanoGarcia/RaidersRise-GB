@@ -189,7 +189,7 @@ function startTeleport(player, facing) {
   const [unitX, unitY] = DIRU[facing];
   const centerX = (player.x >> 8) + 8;
   const centerY = (player.y >> 8) + 9;
-  const distance = CFG.teleportDistance * 8;
+  const distance = teleportDistance() * 8;
   const candidates = [];
   for (let radius = distance; radius <= distance + 24; radius += 2) candidates.push(radius);
   for (let radius = distance - 2; radius >= 4; radius -= 2) candidates.push(radius);
@@ -383,7 +383,7 @@ function updatePlayer(p) {
   const moveChargeAvailable = Number.isFinite(p.tpCharges) && p.tpCharges > 0;
   if ((input.pressed[p.id] & BTN.B) && (p.tpCooldown === 0 || moveChargeAvailable)) {
     if (p.ch.dash) {
-      p.dash = { d: DIRS[p.facing], left: 240 };
+      p.dash = { d: DIRS[p.facing], left: 240 + 20 * lv("tpDistance") };
       if (moveChargeAvailable) p.tpCharges--;
       p.tpCooldown = moveCooldownFrames();
       sfx("teleport");

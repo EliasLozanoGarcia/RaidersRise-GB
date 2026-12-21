@@ -16,12 +16,13 @@ function setup() {
     const CAMPAIGN_TIME_LIMIT_FRAMES = Math.round((9 * 60 + 59) * 59.73);
     const CAMPAIGN_TIME_BONUS_FRAMES = Math.floor(30 * 59.73);
     let campaignTimeRemaining = CAMPAIGN_TIME_LIMIT_FRAMES;
+    function maxHp(player) { return player.maxHp; }
     let frame = 0, level = 16, screen = "game";
     let storyActive = true;
     const storyModeActive = () => storyActive;
     const currentCampaign = () => ({ levels: Array(16) });
     let players = [{
-      id: 0, active: true, hp: 9, ultCharges: 0, ultCooldown: 1200, coins: 99, crystals: 99,
+      id: 0, active: true, hp: 9, maxHp: 5, ultCharges: 0, ultCooldown: 1200, coins: 99, crystals: 99,
       tpCooldown: Math.round(30 * 59.73), tpCharges: 0
     }];
     const palette = [0x7a953a, 0x4b6e1a, 0x0f380f, 0x002204];
@@ -84,8 +85,8 @@ test("el HUD muestra vida, monedas, nivel, cuenta atrás y los valores iniciales
   assert.equal(run("[[48, HUD_DECOR_VRAM_IDS[10]], [96, HUD_DECOR_VRAM_IDS[16]], [104, HUD_DECOR_VRAM_IDS[17]]].every(([x, tile]) => calls.some(c => c.kind === 'image' && c.tile === tile && c.x === x && c.y === 128))"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96 + 16) * 4]"), true);
   assert.equal(run("HUD_IMAGE_BY_TILE.get(HUD_EXTRA_DECOR_VRAM_IDS[0]).pixels[0] === assets.hudTilesImage.pixels[(24 * 96) * 4]"), true);
-  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9,coin99,LV16/16,9:59,21,30");
-  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'heart9').x"), 4);
+  assert.equal(run("calls.filter(c => c.kind === 'text').map(c => c.text).join(',')"), "heart9/5,coin99,LV16/16,9:59,21,30");
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'heart9/5').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'coin99').x"), 4);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === '9:59').x"), 73);
   assert.equal(run("calls.find(c => c.kind === 'text' && c.text === 'LV16/16').x"), 4);
@@ -242,5 +243,11 @@ test("el HUD limita vida y monedas a la capacidad de sus campos", () => {
     calls.length = 0;
     drawHud(ctx);
   `);
-  assert.equal(run("calls.filter(c => c.kind === 'text').slice(0, 2).map(c => c.text).join(',')"), "heart99,coin999999");
+  assert.equal(run("calls.filter(c => c.kind === 'text').slice(0, 2).map(c => c.text).join(',')"), "heart99/5,coin999999");
+});
+
+test("el indicador de vida muestra la vida actual y el máximo junto al corazón", () => {
+  const run = setup();
+  run("players[0].hp = 1; players[0].maxHp = 3; drawHud(ctx)");
+  assert.equal(run("calls.find(c => c.kind === 'text' && c.text.startsWith('heart')).text"), "heart1/3");
 });

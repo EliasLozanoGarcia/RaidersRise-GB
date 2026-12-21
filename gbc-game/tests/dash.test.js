@@ -83,6 +83,20 @@ test("dash diagonal reduce ambos ejes a la mitad y se detiene al chocar", () => 
   assert.equal(run("player.dash"), null);
 });
 
+test("la mejora de distancia aumenta un tile el teletransporte y el dash", () => {
+  const run = setup(0, 5);
+  assert.equal(run("player.tp.destination[0]"), 16);
+  run("upg.tpDistance = 1; startTeleport(player, 5)");
+  assert.equal(run("player.tp.destination[0]"), 24);
+
+  const dashRun = setup(1, 5);
+  dashRun("player.dash = null; upg.tpDistance = 1; input.pressed[0] = BTN.B; updatePlayer(player)");
+  assert.equal(dashRun("player.dash.left"), 260);
+  dashRun("input.pressed[0] = 0; for (let i = 0; i < 65; i++) updatePlayer(player)");
+  assert.equal(dashRun("player.dash"), null);
+  assert.equal(dashRun("player.x"), 65 * 4 * (205 >> 1));
+});
+
 test("cada mejora reduce cinco segundos el cooldown hasta llegar a cero", () => {
   const run = setup(1, 5, 1792);
   assert.equal(run("moveCooldownFrames()"), 1792);

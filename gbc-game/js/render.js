@@ -1305,13 +1305,14 @@ function drawHud(ctx) {
   hudFontSlotCursor = 0;
   const p = active[Math.floor(frame / 180) % active.length];
   const hp = Math.min(99, Math.max(0, Math.floor(p.hp)));
+  const hpMax = Math.min(99, Math.max(1, Math.floor(maxHp(p))));
   const coins = Math.min(999999, Math.max(0, Math.floor(p.coins)));
   const campaign = typeof storyModeActive === "function" && storyModeActive() &&
     typeof currentCampaign === "function" ? currentCampaign() : null;
   const levelMax = campaign ? campaign.levels.length : 16;
   const currentLevel = Math.min(levelMax, Math.max(1, typeof level === "number" ? level : 1));
 
-  drawHudFontIconField(ctx, "heart", String(hp), 4, top, 2);
+  drawHudFontIconField(ctx, "heart", `${hp}/${hpMax}`, 4, top, 5);
   drawHudFontIconField(ctx, "coin", String(coins), 4, top + 8, 6);
   drawHudFontLabeledField(ctx, "LV", `${currentLevel}/${levelMax}`, 4, top + 16, 5);
 
