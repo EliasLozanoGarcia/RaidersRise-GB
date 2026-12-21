@@ -18,14 +18,14 @@ El disparo de kathy, no da a los enemigos q estan en su misma fila, y si esta en
 
 General
 Sacar todos los textos a un Excel
-Al sumar una abilidad en el HUD, que hagfa un flash o algo para que se note.
+Al sumar una abilidad en el HUD, que haga un flash o algo para que se note.
 
 
 Shop:
 Sacar todos los upgrades a un excel
 
 
-
 Levels:
 10- poner colision en el hueco final para que no se llene de moscas.
 Revisar puertas salida, algunas no se ven
+Cofre ? si da monedas ha de ser almenos 4, no solor una.
