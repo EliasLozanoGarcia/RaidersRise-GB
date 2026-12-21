@@ -765,7 +765,8 @@ function drawShopCard(ctx, upgrade, x, selected) {
       selected ? "#0f380f" : "#2a4e19");
   });
 
-  const valueTokens = hudFontTokens(`+${upgrade.value}`);
+  const valueText = String(upgrade.value);
+  const valueTokens = hudFontTokens(valueText.startsWith("+") ? valueText : `+${valueText}`);
   const valueWidth = valueTokens.reduce((sum, token) => sum + HUD_FONT_GLYPHS[token].advance, 0);
   drawShopFont6Tokens(ctx, valueTokens, x + ((48 - valueWidth) >> 1), 64, "#0f380f");
 

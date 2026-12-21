@@ -23,7 +23,6 @@ const CHARS = [
             en: { weapon: "Sword, 5 hits per second, 2 tile reach. Fast and sturdy.", special: "Projectile pierces enemies and stops at obstacles." } } },
 ];
 const chars = [0, 1];
-const RATE_MUL = [256, 205, 171, 146, 128]; // 1 / (1 + 0.25 * nivel) en 8.8
 const maxHp = (p) => ((CFG.playerHp * p.ch.hp + 128) >> 8) + upgradeValue("hp", p) * upgradeLevel("hp", p);
 const ammoMax = (p) => (((CFG.ammoMax + upgradeValue("mag", p) * upgradeLevel("mag", p)) * p.ch.ammo) + 128) >> 8;
 const fireDelay = (p) => {
@@ -57,7 +56,7 @@ const UPGRADE_EFFECT_KEYS = new Set([
   "dmg", "mag", "rate", "speed", "spDmg", "spArea", "spTime", "hp",
   "blast", "range", "reload", "mana", "invuln", "moveCd", "alcanceMov",
 ]);
-const UPGRADE_EFFECT_MAX_LEVELS = { rate: RATE_MUL.length - 1, reload: 6, alcanceMov: 4 };
+const UPGRADE_EFFECT_MAX_LEVELS = { rate: 4, reload: 6, alcanceMov: 4 };
 const UPGRADE_CSV_COLUMNS = [
   "key", "effect", "character", "name", "icon", "description",
   "value", "base", "step", "max", "totalUpgrade", "totalCost",
@@ -200,7 +199,9 @@ const upgradeEffect = (u) => u.effect || u.key;
 const upgradeRow = (effect) => UPGRADES.find((row) => upgradeEffect(row) === effect);
 const upgradeAppliesTo = (effect, player) => {
   const upgrade = upgradeRow(effect);
-  return !!upgrade && (!player || !upgrade.character ||
+  if (!upgrade) return false;
+  if (!upgrade.character) return true;
+  return !!(player && player.ch && player.ch.name &&
     upgrade.character.trim().toLowerCase() === player.ch.name.trim().toLowerCase());
 };
 const upgradeLevel = (effect, player) => upgradeAppliesTo(effect, player) ? lv(effect) : 0;
