@@ -3,26 +3,26 @@
     "pages": [
       {
         "image": "Kathy_Serious.png",
-        "effect": "fade-in",
         "text": {
-          "es": "Vale, tengo 10 minutos para cumplir esta mission.... \r\nCreo que sera suficiente.",
-          "en": "Vale, tengo 10 minutos para cumplir esta mission.... \r\nCreo que sera suficiente."
-        }
+          "es": "Vale, tengo 10 minutos para cumplir esta misión...\nCreo que será suficiente.",
+          "en": "Ok, I have 10 minutes to complete this mission...\nI think it will be enough."
+        },
+        "effect": "fade-in"
       },
       {
         "image": "Slugs.png",
         "text": {
-          "es": "Solo tengo que ir matando a todos los bichos para que se abránn las compuertas y poder avanzar...",
-          "en": "Solo tengo que ir matando a todos los bichos para que se abránn las compuertas y poder avanzar..."
+          "es": "Solo tengo que ir matando a todos los bichos para que se abran las compuertas y poder avanzar...",
+          "en": "I just have to keep killing all the bugs so the gates open and I can move forward..."
         }
       },
       {
         "image": "Slugs_Targeted.png",
-        "effect": "fade-out",
         "text": {
-          "es": "Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado A para mantener la misma direccion al moverte.",
-          "en": "Mi bazooka hace daño de area, asi que esto sera pan comimdo!! Manten pulsado A para mantener la misma direccion al moverte."
-        }
+          "es": "Mi bazuca hace daño de área, así que esto será pan comido. Mantén pulsado A para mantener la misma dirección al moverte.",
+          "en": "My bazooka deals area damage, so this will be a piece of cake! Hold down A to keep facing the same direction while moving."
+        },
+        "effect": "fade-out"
       }
     ]
   },
@@ -30,11 +30,11 @@
     "pages": [
       {
         "image": "Kathy_Serious.png",
-        "effect": "fade-in",
         "text": {
           "es": "Esto es demasiado facil...",
           "en": "Esto es demasiado facil..."
-        }
+        },
+        "effect": "fade-in"
       },
       {
         "image": "Kathy_Open_Door.png",
@@ -45,11 +45,11 @@
       },
       {
         "image": "Teleport.png",
-        "effect": "fade-out",
         "text": {
           "es": "Aunque con mi TELEPORT (Boton B) puede atravesar paredes sin problema, solo que tendré que esperar a que se recargue.",
           "en": "Aunque con mi TELEPORT (Boton B) puede atravesar paredes sin problema, solo que tendré que esperar a que se recargue."
-        }
+        },
+        "effect": "fade-out"
       }
     ]
   },
@@ -57,11 +57,11 @@
     "pages": [
       {
         "image": "Ultimate.png",
-        "effect": "fade-in",
         "text": {
           "es": "Si la cosa se pone fea, puedo usar mi ULTIMATE que crea un area de daño continuo.",
           "en": "Si la cosa se pone fea, puedo usar mi ULTIMATE que crea un area de daño continuo."
-        }
+        },
+        "effect": "fade-in"
       },
       {
         "image": "Ultimate.png",
@@ -76,11 +76,11 @@
     "pages": [
       {
         "image": "Cofres.png",
-        "effect": "fade-in",
         "text": {
           "es": "\"Empuja\" los COFRES para abrirlos y conseguir más monedas.",
           "en": "\"Empuja\" los COFRES para abrirlos y conseguir más monedas."
-        }
+        },
+        "effect": "fade-in"
       },
       {
         "image": "Upgrades.png",
@@ -91,11 +91,11 @@
       },
       {
         "image": "",
-        "effect": "fade-out",
         "text": {
           "es": "Elige bien que UPGRADE compras!!",
           "en": "Elige bien que UPGRADE compras!!"
-        }
+        },
+        "effect": "fade-out"
       }
     ]
   },
@@ -103,19 +103,19 @@
     "pages": [
       {
         "image": "Luckyblock.png",
-        "effect": "fade-in",
         "text": {
           "es": "Disparale a los LUCKY BLOCKS para ronperlos.",
           "en": "Disparale a los LUCKY BLOCKS para ronperlos."
-        }
+        },
+        "effect": "fade-in"
       },
       {
         "image": "",
-        "effect": "fade-out",
         "text": {
           "es": "Puede darte MONEDAS, una VIDA, una ULTIMATE, TIEMPO extra o un TELEPORT.",
           "en": "Puede darte MONEDAS, una VIDA, una ULTIMATE, TIEMPO extra o un TELEPORT."
-        }
+        },
+        "effect": "fade-out"
       }
     ]
   },
@@ -123,11 +123,11 @@
     "pages": [
       {
         "image": "Kathy_Serious.png",
-        "effect": "fade-in",
         "text": {
           "es": "Este ya es el último nivel",
           "en": "Este ya es el último nivel"
-        }
+        },
+        "effect": "fade-in"
       },
       {
         "image": "Kathy_Open_Door.png",
@@ -138,11 +138,11 @@
       },
       {
         "image": "Kathy_Smile.png",
-        "effect": "fade-out",
         "text": {
           "es": "Cuando salga de aqui, quizas ya pueda probar el multijugador!",
           "en": "Cuando salga de aqui, quizas ya pueda probar el multijugador!"
-        }
+        },
+        "effect": "fade-out"
       }
     ]
   }
